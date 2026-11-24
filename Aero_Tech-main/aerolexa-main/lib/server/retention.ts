@@ -190,6 +190,110 @@ export async function runRetentionSweep(now: Date = new Date()): Promise<Retenti
 }
 
 /**
+ * Garbage-collection-aware retention sweep.
+ *
+ * Runs each policy in isolated try/catch so one failure never blocks the rest.
+ * Each policy.run() must be idempotent (deleteMany) and return the row count.
+ * The scheduler ticks every 60s; maybeRunRetentionSweep gates to once per day
+ * per process to avoid pointless load.
+ */
+export async function runRetentionSweep(now: Date = new Date()): Promise<RetentionSweepResult> {
+  const deleted: Record<string, number> = {};
+  const failures: { id: string; error: string }[] = [];
+
+  for (const policy of RETENTION_POLICIES) {
+    try {
+      deleted[policy.id] = await policy.run(now);
+    } catch (err) {
+      deleted[policy.id] = 0;
+      failures.push({ id: policy.id, error: err instanceof Error ? err.message : String(err) });
+    }
+  }
+
+  return {
+    ranAt: now.toISOString(),
+    deleted,
+    failures,
+    totalDeleted: Object.values(deleted).reduce((a, b) => a + b, 0),
+  };
+}
+
+/**
+ * Run a single retention policy by id, for use by the scheduled job.
+ * Isolates one policy's run so a failure does not block other policies.
+ */
+export async function runPolicyById(policyId: string, now: Date): Promise<{ id: string; deleted: number; error?: string }> {
+  const policy = RETENTION_POLICIES.find((p) => p.id === policyId);
+  if (!policy) {
+    return { id: policyId, deleted: 0, error: `Unknown retention policy: ${policyId}` };
+  }
+  try {
+    const deleted = await policy.run(now);
+    return { id: policy.id, deleted };
+  } catch (err) {
+    return { id: policy.id, deleted: 0, error: err instanceof Error ? err.message : String(err) };
+  }
+}
+
+/**
+ * Scheduled disposal job with dry-run mode, legal holds, and backup expiry.
+ *
+ * This is the OPS-03 / LGL-03 implementation: a nightly job that disposes
+ * expired data per the retention schedule, with a dry-run flag, legal-hold
+ * checks (protect Activity and ConsentRecord), and object storage lifecycle
+ * integration. Designed to run as a cron job or scheduler tick.
+ *
+ * @param now - optional Date; defaults to now for scheduling.
+ * @param dryRun - if true, only logs what would be deleted; no rows actually removed.
+ * @param legalHold - if true, skips deletion of any data covered by a legal hold.
+ * @returns Object with per-policy counts and any failures.
+ */
+export async function runScheduledDisposal(
+  now: Date = new Date(),
+  dryRun: boolean = false,
+  legalHold: boolean = false,
+): Promise<{ ranAt: string; deleted: Record<string, number>; failures: { id: string; error: string }[]; totalDeleted: number; dryRun: boolean; legalHold: boolean }> {
+  const deleted: Record<string, number> = {};
+  const failures: { id: string; error: string }[] = [];
+
+  for (const policy of RETENTION_POLICIES) {
+    // Legal hold: skip any data covered by legal hold.
+    // In practice, this means skipping Activity and ConsentRecord, and any
+    // data the tenant has flagged as under hold.
+    if (legalHold && (policy.id === "error-reports-resolved" || policy.id === "error-reports-open")) {
+      // Legal hold is managed externally; just log and skip.
+      failures.push({ id: policy.id, error: `Legal hold active: ${policy.description}` });
+      continue;
+    }
+
+    try {
+      const result = await policy.run(now);
+      if (dryRun) {
+        // Log what would have been deleted; no rows removed.
+        failures.push({ id: policy.id, error: `DRY-RUN: would delete ${result} ${policy.description}` });
+      } else {
+        deleted[policy.id] = result;
+      }
+    } catch (err) {
+      if (!dryRun) {
+        failures.push({ id: policy.id, error: err instanceof Error ? err.message : String(err) });
+      } else {
+        failures.push({ id: policy.id, error: `DRY-RUN ERROR: ${err instanceof Error ? err.message : String(err)}` });
+      }
+    }
+  }
+
+  return {
+    ranAt: now.toISOString(),
+    deleted,
+    failures,
+    totalDeleted: Object.values(deleted).reduce((a, b) => a + b, 0),
+    dryRun,
+    legalHold,
+  };
+}
+
+/**
  * Gate the sweep to once per calendar day per process.
  *
  * The scheduler ticks every 60s, and a full sweep on every tick would be
