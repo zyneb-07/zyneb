@@ -1,0 +1,29 @@
+{
+  "date": "2026-11-23",
+  "metrics": {
+    "anyEscapes": 207,
+    "boundaryViolations": 36,
+    "coveragePercent": 73.5,
+    "criticalCves": null,
+    "deniedLicenses": 0,
+    "emptyCatches": 0,
+    "failingTests": null,
+    "markersCompliance": 10,
+    "markersSecurity": 4,
+    "markersTotal": 232,
+    "migrationDirectories": {
+      "main": 0,
+      "postgres": 0,
+      "sqlite": 0
+    },
+    "owner": "platform-architecture",
+    "routesWithoutEnvelope": 58,
+    "runtimeDeps": 64,
+    "schemaViolations": 236,
+    "skippedTests": null,
+    "tsExpectError": 2,
+    "tsIgnore": 0,
+    "unusedRuntimeDeps": 0
+  },
+  "schemaVersion": 1
+}

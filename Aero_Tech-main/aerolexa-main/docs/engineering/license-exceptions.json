@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "note": "Reviewed exceptions to the allowed-license policy. Each entry needs an owner, reason and expiry; expiry is enforced by scripts/dependency-audit.mjs.",
+  "exceptions": [
+    {
+      "package": "react-apexcharts",
+      "license": "SEE LICENSE IN LICENSE",
+      "reason": "ApexCharts is dual-licensed (free for non-commercial use, commercial licence required for commercial products). Tracked for commercial-licence purchase before GA; the declaration is not a copyleft risk.",
+      "owner": "product-web",
+      "expires": "2027-03-31"
+    }
+  ]
+}

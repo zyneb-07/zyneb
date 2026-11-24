@@ -1,0 +1,19 @@
+{
+  "event": "trial.started",
+  "payload": {
+    "trial": {
+      "id": "trial_WEBSITE123",
+      "order_id": "order_WEBSITE123",
+      "amount": 0,
+      "currency": "INR",
+      "status": "active",
+      "start_date": "2026-11-22",
+      "end_date": "2026-12-06",
+      "receiver_email": null,
+      "receiver_id": null,
+      "expires_at": null,
+      "created_at": 1699930000,
+      "updated_at": 1699930000
+    }
+  }
+}

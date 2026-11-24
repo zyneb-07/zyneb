@@ -1,0 +1,3566 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-11-21T00:00:00.000Z",
+  "source": "app/**/page.tsx + app/api/**/route.ts + lib/features/registry.ts",
+  "features": [
+    {
+      "id": "feature-registry",
+      "name": "Feature registry",
+      "domain": "Product architecture",
+      "surface": "api",
+      "path": "/api/features",
+      "status": "beta",
+      "evidence": {
+        "test": "__tests__/unit/feature-registry.test.ts",
+        "route": "/api/features",
+        "ui": "/features"
+      },
+      "owner": "platform-architecture",
+      "since": "2026-11-21",
+      "lastVerified": "2026-11-21",
+      "notes": "Machine-readable surface inventory; CI gate blocks unmapped routes and pages."
+    },
+    {
+      "id": "gst-reconciliation",
+      "name": "GST reconciliation workbench",
+      "domain": "GST",
+      "surface": "api",
+      "path": "/api/gst/reconciliation",
+      "status": "beta",
+      "evidence": {
+        "test": "__tests__/unit/gst-reconciliation-dashboard.test.ts",
+        "route": "/api/gst/reconciliation",
+        "ui": "/dashboard/gst-reconciliation"
+      },
+      "owner": "gst-compliance",
+      "since": "2026-11-21",
+      "lastVerified": "2026-11-21",
+      "notes": "Computes matches from workspace books and GSTR-2B data; it does not file with GSTN."
+    },
+    {
+      "id": "gst-compliance",
+      "name": "GST compliance suite",
+      "domain": "GST",
+      "surface": "api",
+      "path": "/api/gst",
+      "status": "beta",
+      "evidence": {
+        "docs": "docs/feature-registry.md"
+      },
+      "owner": "gst-compliance",
+      "since": "2026-11-21",
+      "lastVerified": "2026-11-21",
+      "notes": "Returns, ITC, notices, e-way bill and supplier checks. Capability labels vary by route."
+    },
+    {
+      "id": "gst-filing",
+      "name": "GST filing runs",
+      "domain": "Filing",
+      "surface": "api",
+      "path": "/api/books/[id]/gst-filing",
+      "status": "beta",
+      "evidence": {
+        "docs": "docs/feature-registry.md"
+      },
+      "owner": "filing-platform",
+      "since": "2026-11-21",
+      "lastVerified": "2026-11-21",
+      "notes": "Filing mode is provider-dependent; live portal success requires credentials and proof."
+    },
+    {
+      "id": "e-invoicing",
+      "name": "E-invoice generation",
+      "domain": "GST",
+      "surface": "api",
+      "path": "/api/e-invoicing",
+      "status": "simulation",
+      "evidence": {
+        "test": "__tests__/unit/e-invoicing.test.ts",
+        "route": "/api/e-invoicing/generate",
+        "docs": "docs/MARKET_EXCELLENCE_BLUEPRINT.md"
+      },
+      "owner": "gst-compliance",
+      "since": "2026-11-21",
+      "lastVerified": "2026-11-21",
+      "notes": "Emits an internal-sha256-reference until a live IRP provider is configured; never claim a GSTN IRN."
+    },
+    {
+      "id": "dsc-signing",
+      "name": "DSC certificate status and sign-off",
+      "domain": "DSC and evidence",
+      "surface": "api",
+      "path": "/api/dsc",
+      "status": "beta",
+      "evidence": {
+        "test": "__tests__/unit/dsc-status.test.ts",
+        "route": "/api/dsc/validate",
+        "ui": "components/dsc-certificate-status.tsx"
+      },
+      "owner": "dsc-evidence",
+      "since": "2026-11-21",
+      "lastVerified": "2026-11-21",
+      "notes": "Revocation checking is reported honestly when no provider is configured."
+    },
+    {
+      "id": "filing-evidence",
+      "name": "Filing proof and verification",
+      "domain": "DSC and evidence",
+      "surface": "api",
+      "path": "/api/filing-proof",
+      "status": "beta",
+      "evidence": {
+        "docs": "docs/feature-registry.md"
+      },
+      "owner": "dsc-evidence",
+      "since": "2026-11-21",
+      "lastVerified": "2026-11-21",
+      "notes": "Proof verification is separate from portal acceptance."
+    },
+    {
+      "id": "audit-evidence",
+      "name": "Audit trail and evidence export",
+      "domain": "DSC and evidence",
+      "surface": "api",
+      "path": "/api/reports/audit-trail",
+      "status": "beta",
+      "evidence": {
+        "test": "__tests__/unit/audit-trail-export.test.ts",
+        "route": "/api/reports/audit-trail",
+        "ui": "/audit"
+      },
+      "owner": "dsc-evidence",
+      "since": "2026-11-21",
+      "lastVerified": "2026-11-21",
+      "notes": "Exports the append-only sign-off ledger; an export is not proof of portal acceptance."
+    },
+    {
+      "id": "payroll",
+      "name": "Payroll calculation",
+      "domain": "Payroll and TDS",
+      "surface": "api",
+      "path": "/api/payroll",
+      "status": "beta",
+      "evidence": {
+        "test": "__tests__/unit/payroll.test.ts",
+        "route": "/api/payroll/calculate",
+        "ui": "/books"
+      },
+      "owner": "payroll-compliance",
+      "since": "2026-11-21",
+      "lastVerified": "2026-11-21",
+      "notes": "Gross-to-net calculation with statutory deductions; persistence depends on the caller."
+    },
+    {
+      "id": "form-16",
+      "name": "Form 16 generation",
+      "domain": "Payroll and TDS",
+      "surface": "api",
+      "path": "/api/tax/form-16",
+      "status": "beta",
+      "evidence": {
+        "test": "__tests__/unit/form16-pdf.test.ts",
+        "route": "/api/tax/form-16",
+        "ui": "/books"
+      },
+      "owner": "payroll-compliance",
+      "since": "2026-11-21",
+      "lastVerified": "2026-11-21",
+      "notes": "Generated PDF carries a system reference; it is not a TRACES-issued certificate."
+    },
+    {
+      "id": "books",
+      "name": "Client books and ledger",
+      "domain": "Books and ledger",
+      "surface": "api",
+      "path": "/api/books",
+      "status": "internal",
+      "evidence": {
+        "docs": "docs/feature-registry.md"
+      },
+      "owner": "books-platform",
+      "since": "2026-11-21",
+      "lastVerified": "2026-11-21"
+    },
+    {
+      "id": "coa",
+      "name": "Chart of accounts",
+      "domain": "Books and ledger",
+      "surface": "page",
+      "path": "/coa",
+      "status": "internal",
+      "evidence": {
+        "docs": "docs/feature-registry.md"
+      },
+      "owner": "books-platform",
+      "since": "2026-11-21",
+      "lastVerified": "2026-11-21"
+    },
+    {
+      "id": "firm-collaboration",
+      "name": "Firm collaboration",
+      "domain": "Identity and tenancy",
+      "surface": "api",
+      "path": "/api/organization",
+      "status": "beta",
+      "evidence": {
+        "test": "__tests__/unit/firm-collaboration.test.ts",
+        "route": "/api/organization/firm",
+        "docs": "docs/feature-registry.md"
+      },
+      "owner": "firm-platform",
+      "since": "2026-11-21",
+      "lastVerified": "2026-11-21"
+    },
+    {
+      "id": "client-portal",
+      "name": "Client portal",
+      "domain": "Identity and tenancy",
+      "surface": "page",
+      "path": "/portal",
+      "status": "beta",
+      "evidence": {
+        "docs": "docs/feature-registry.md"
+      },
+      "owner": "firm-platform",
+      "since": "2026-11-21",
+      "lastVerified": "2026-11-21"
+    },
+    {
+      "id": "mobile-capture",
+      "name": "Mobile invoice capture",
+      "domain": "GST",
+      "surface": "api",
+      "path": "/api/mobile/invoice-capture",
+      "status": "beta",
+      "evidence": {
+        "test": "__tests__/unit/mobile-capture.test.ts",
+        "route": "/api/mobile/invoice-capture"
+      },
+      "owner": "gst-compliance",
+      "since": "2026-11-21",
+      "lastVerified": "2026-11-21"
+    },
+    {
+      "id": "compliance-operations",
+      "name": "Compliance calendar and filing operations",
+      "domain": "Filing",
+      "surface": "page",
+      "path": "/compliance",
+      "status": "beta",
+      "evidence": {
+        "docs": "docs/feature-registry.md"
+      },
+      "owner": "filing-platform",
+      "since": "2026-11-21",
+      "lastVerified": "2026-11-21"
+    },
+    {
+      "id": "notices",
+      "name": "GST notices",
+      "domain": "GST",
+      "surface": "api",
+      "path": "/api/gst/notices",
+      "status": "beta",
+      "evidence": {
+        "docs": "docs/feature-registry.md"
+      },
+      "owner": "gst-compliance",
+      "since": "2026-11-21",
+      "lastVerified": "2026-11-21"
+    },
+    {
+      "id": "tds-recon",
+      "name": "TDS credit reconciliation",
+      "domain": "Payroll and TDS",
+      "surface": "page",
+      "path": "/tds-recon",
+      "status": "beta",
+      "evidence": {
+        "docs": "docs/feature-registry.md"
+      },
+      "owner": "payroll-compliance",
+      "since": "2026-11-21",
+      "lastVerified": "2026-11-21"
+    },
+    {
+      "id": "working-papers",
+      "name": "Audit working papers",
+      "domain": "DSC and evidence",
+      "surface": "page",
+      "path": "/working-papers",
+      "status": "beta",
+      "evidence": {
+        "docs": "docs/feature-registry.md"
+      },
+      "owner": "audit-practice",
+      "since": "2026-11-21",
+      "lastVerified": "2026-11-21"
+    },
+    {
+      "id": "deliverables",
+      "name": "Deliverables and sign-off",
+      "domain": "DSC and evidence",
+      "surface": "page",
+      "path": "/deliverables",
+      "status": "beta",
+      "evidence": {
+        "docs": "docs/feature-registry.md"
+      },
+      "owner": "audit-practice",
+      "since": "2026-11-21",
+      "lastVerified": "2026-11-21"
+    },
+    {
+      "id": "engagements",
+      "name": "Engagements",
+      "domain": "Firm operations",
+      "surface": "page",
+      "path": "/engagements",
+      "status": "beta",
+      "evidence": {
+        "docs": "docs/feature-registry.md"
+      },
+      "owner": "firm-platform",
+      "since": "2026-11-21",
+      "lastVerified": "2026-11-21"
+    },
+    {
+      "id": "statutes",
+      "name": "Rule and rate registry",
+      "domain": "Tax",
+      "surface": "api",
+      "path": "/api/statutes",
+      "status": "beta",
+      "evidence": {
+        "docs": "docs/feature-registry.md"
+      },
+      "owner": "tax-content",
+      "since": "2026-11-21",
+      "lastVerified": "2026-11-21"
+    },
+    {
+      "id": "ca-sources",
+      "name": "Client imports",
+      "domain": "Books and ledger",
+      "surface": "page",
+      "path": "/ca-sources",
+      "status": "beta",
+      "evidence": {
+        "docs": "docs/feature-registry.md"
+      },
+      "owner": "books-platform",
+      "since": "2026-11-21",
+      "lastVerified": "2026-11-21"
+    },
+    {
+      "id": "ca-compute",
+      "name": "Tax computations",
+      "domain": "Tax",
+      "surface": "page",
+      "path": "/ca-compute",
+      "status": "beta",
+      "evidence": {
+        "docs": "docs/feature-registry.md"
+      },
+      "owner": "tax-content",
+      "since": "2026-11-21",
+      "lastVerified": "2026-11-21"
+    },
+    {
+      "id": "documents",
+      "name": "Document requests",
+      "domain": "Firm operations",
+      "surface": "page",
+      "path": "/document-requests",
+      "status": "internal",
+      "evidence": {
+        "docs": "docs/feature-registry.md"
+      },
+      "owner": "firm-platform",
+      "since": "2026-11-21",
+      "lastVerified": "2026-11-21"
+    },
+    {
+      "id": "reports",
+      "name": "Reports",
+      "domain": "Analytics",
+      "surface": "page",
+      "path": "/reports",
+      "status": "internal",
+      "evidence": {
+        "docs": "docs/feature-registry.md"
+      },
+      "owner": "analytics-platform",
+      "since": "2026-11-21",
+      "lastVerified": "2026-11-21"
+    },
+    {
+      "id": "analytics",
+      "name": "Analytics workspace",
+      "domain": "Analytics",
+      "surface": "page",
+      "path": "/analyses",
+      "status": "internal",
+      "evidence": {
+        "docs": "docs/feature-registry.md"
+      },
+      "owner": "analytics-platform",
+      "since": "2026-11-21",
+      "lastVerified": "2026-11-21"
+    },
+    {
+      "id": "copilot",
+      "name": "Copilot and AI assistant",
+      "domain": "Analytics",
+      "surface": "api",
+      "path": "/api/copilot",
+      "status": "internal",
+      "evidence": {
+        "docs": "docs/feature-registry.md"
+      },
+      "owner": "ai-platform",
+      "since": "2026-11-21",
+      "lastVerified": "2026-11-21"
+    },
+    {
+      "id": "projects",
+      "name": "Projects",
+      "domain": "Firm operations",
+      "surface": "page",
+      "path": "/projects",
+      "status": "internal",
+      "evidence": {
+        "docs": "docs/feature-registry.md"
+      },
+      "owner": "firm-platform",
+      "since": "2026-11-21",
+      "lastVerified": "2026-11-21"
+    },
+    {
+      "id": "notebooks",
+      "name": "Notebooks and SQL lab",
+      "domain": "Analytics",
+      "surface": "page",
+      "path": "/notebooks",
+      "status": "internal",
+      "evidence": {
+        "docs": "docs/feature-registry.md"
+      },
+      "owner": "analytics-platform",
+      "since": "2026-11-21",
+      "lastVerified": "2026-11-21"
+    },
+    {
+      "id": "models",
+      "name": "Models and training",
+      "domain": "Analytics",
+      "surface": "api",
+      "path": "/api/models",
+      "status": "stub",
+      "evidence": {
+        "docs": "docs/feature-registry.md"
+      },
+      "owner": "ai-platform",
+      "since": "2026-11-21",
+      "lastVerified": "2026-11-21",
+      "notes": "Inventory entry only; no certification or customer-facing truth is claimed here."
+    },
+    {
+      "id": "growth",
+      "name": "Growth funnel",
+      "domain": "Non-wedge",
+      "surface": "page",
+      "path": "/growth",
+      "status": "stub",
+      "evidence": {
+        "docs": "docs/product-surface-decisions.md"
+      },
+      "owner": "growth",
+      "since": "2026-11-21",
+      "lastVerified": "2026-11-21"
+    },
+    {
+      "id": "prompts",
+      "name": "Prompt library",
+      "domain": "Non-wedge",
+      "surface": "page",
+      "path": "/prompts",
+      "status": "internal",
+      "evidence": {
+        "docs": "docs/elite-prompt-library/00-MASTER-INDEX.md"
+      },
+      "owner": "platform-architecture",
+      "since": "2026-11-21",
+      "lastVerified": "2026-11-21"
+    },
+    {
+      "id": "scheduled-reports",
+      "name": "Scheduled reports",
+      "domain": "Analytics",
+      "surface": "api",
+      "path": "/api/scheduled-reports",
+      "status": "internal",
+      "evidence": {
+        "docs": "docs/feature-registry.md"
+      },
+      "owner": "analytics-platform",
+      "since": "2026-11-21",
+      "lastVerified": "2026-11-21"
+    },
+    {
+      "id": "settings",
+      "name": "Workspace settings",
+      "domain": "Platform",
+      "surface": "page",
+      "path": "/settings",
+      "status": "internal",
+      "evidence": {
+        "docs": "docs/feature-registry.md"
+      },
+      "owner": "platform-architecture",
+      "since": "2026-11-21",
+      "lastVerified": "2026-11-21"
+    },
+    {
+      "id": "auth",
+      "name": "Authentication and onboarding",
+      "domain": "Identity and tenancy",
+      "surface": "api",
+      "path": "/api/auth",
+      "status": "internal",
+      "evidence": {
+        "docs": "docs/feature-registry.md"
+      },
+      "owner": "identity-platform",
+      "since": "2026-11-21",
+      "lastVerified": "2026-11-21"
+    },
+    {
+      "id": "billing",
+      "name": "Billing and plans",
+      "domain": "Billing",
+      "surface": "api",
+      "path": "/api/billing",
+      "status": "internal",
+      "evidence": {
+        "docs": "docs/feature-registry.md"
+      },
+      "owner": "billing",
+      "since": "2026-11-21",
+      "lastVerified": "2026-11-21"
+    },
+    {
+      "id": "integrations",
+      "name": "Connectors and imports",
+      "domain": "Integrations",
+      "surface": "api",
+      "path": "/api/connectors",
+      "status": "internal",
+      "evidence": {
+        "docs": "docs/feature-registry.md"
+      },
+      "owner": "integrations",
+      "since": "2026-11-21",
+      "lastVerified": "2026-11-21"
+    },
+    {
+      "id": "marketplace",
+      "name": "Marketplace and vertical extensions",
+      "domain": "Integrations",
+      "surface": "api",
+      "path": "/api/marketplace",
+      "status": "stub",
+      "evidence": {
+        "docs": "docs/product-surface-decisions.md"
+      },
+      "owner": "marketplace",
+      "since": "2026-11-21",
+      "lastVerified": "2026-11-21"
+    },
+    {
+      "id": "platform",
+      "name": "Platform services",
+      "domain": "Platform",
+      "surface": "api",
+      "path": "/api/health",
+      "status": "internal",
+      "evidence": {
+        "docs": "docs/feature-registry.md"
+      },
+      "owner": "platform-architecture",
+      "since": "2026-11-21",
+      "lastVerified": "2026-11-21"
+    },
+    {
+      "id": "public-api",
+      "name": "Public API and docs",
+      "domain": "Integrations",
+      "surface": "api",
+      "path": "/api/public",
+      "status": "beta",
+      "evidence": {
+        "docs": "docs/architecture/route-contract.md"
+      },
+      "owner": "platform-architecture",
+      "since": "2026-11-21",
+      "lastVerified": "2026-11-21"
+    },
+    {
+      "id": "developer-tools",
+      "name": "Developer tools",
+      "domain": "Platform",
+      "surface": "api",
+      "path": "/api/docs",
+      "status": "internal",
+      "evidence": {
+        "docs": "docs/feature-registry.md"
+      },
+      "owner": "platform-architecture",
+      "since": "2026-11-21",
+      "lastVerified": "2026-11-21"
+    },
+    {
+      "id": "operations",
+      "name": "Firm operations",
+      "domain": "Firm operations",
+      "surface": "page",
+      "path": "/operations",
+      "status": "internal",
+      "evidence": {
+        "docs": "docs/feature-registry.md"
+      },
+      "owner": "firm-platform",
+      "since": "2026-11-21",
+      "lastVerified": "2026-11-21"
+    },
+    {
+      "id": "apps",
+      "name": "Shared apps and embeds",
+      "domain": "Platform",
+      "surface": "page",
+      "path": "/apps",
+      "status": "internal",
+      "evidence": {
+        "docs": "docs/feature-registry.md"
+      },
+      "owner": "platform-architecture",
+      "since": "2026-11-21",
+      "lastVerified": "2026-11-21"
+    },
+    {
+      "id": "experiments",
+      "name": "Experiments and studio",
+      "domain": "Non-wedge",
+      "surface": "page",
+      "path": "/studio",
+      "status": "stub",
+      "evidence": {
+        "docs": "docs/product-surface-decisions.md"
+      },
+      "owner": "growth",
+      "since": "2026-11-21",
+      "lastVerified": "2026-11-21"
+    },
+    {
+      "id": "tax",
+      "name": "Tax engines",
+      "domain": "Tax",
+      "surface": "api",
+      "path": "/api/tax",
+      "status": "internal",
+      "evidence": {
+        "docs": "docs/feature-registry.md"
+      },
+      "owner": "tax-content",
+      "since": "2026-11-21",
+      "lastVerified": "2026-11-21"
+    }
+  ],
+  "surfaces": [
+    {
+      "path": "/api/advisor",
+      "kind": "api",
+      "featureId": "copilot",
+      "status": "internal"
+    },
+    {
+      "path": "/api/ai/ab-test-integration",
+      "kind": "api",
+      "featureId": "copilot",
+      "status": "internal"
+    },
+    {
+      "path": "/api/ai/agent-marketplace",
+      "kind": "api",
+      "featureId": "copilot",
+      "status": "internal"
+    },
+    {
+      "path": "/api/ai/agent-orchestration",
+      "kind": "api",
+      "featureId": "copilot",
+      "status": "internal"
+    },
+    {
+      "path": "/api/ai/analyze-document",
+      "kind": "api",
+      "featureId": "copilot",
+      "status": "internal"
+    },
+    {
+      "path": "/api/ai/autonomous-decision-engine",
+      "kind": "api",
+      "featureId": "copilot",
+      "status": "internal"
+    },
+    {
+      "path": "/api/ai/chat",
+      "kind": "api",
+      "featureId": "copilot",
+      "status": "internal"
+    },
+    {
+      "path": "/api/ai/enterprise-ai-governance",
+      "kind": "api",
+      "featureId": "copilot",
+      "status": "internal"
+    },
+    {
+      "path": "/api/ai/industry-knowledge-bases",
+      "kind": "api",
+      "featureId": "copilot",
+      "status": "internal"
+    },
+    {
+      "path": "/api/ai/industry-models",
+      "kind": "api",
+      "featureId": "copilot",
+      "status": "internal"
+    },
+    {
+      "path": "/api/alerts",
+      "kind": "api",
+      "featureId": "platform",
+      "status": "internal"
+    },
+    {
+      "path": "/api/alerts/[id]",
+      "kind": "api",
+      "featureId": "platform",
+      "status": "internal"
+    },
+    {
+      "path": "/api/analyses/[id]",
+      "kind": "api",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/api/analyses/[id]/diff",
+      "kind": "api",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/api/analyses/[id]/export-python",
+      "kind": "api",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/api/analyses/[id]/versions",
+      "kind": "api",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/api/analyses/[id]/versions/[versionId]",
+      "kind": "api",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/api/analytics/collaborative-workspaces",
+      "kind": "api",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/api/analytics/predictive-engine",
+      "kind": "api",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/api/analytics/scenario-modeling",
+      "kind": "api",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/api/analytics/usage-tracking",
+      "kind": "api",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/api/appearance",
+      "kind": "api",
+      "featureId": "platform",
+      "status": "internal"
+    },
+    {
+      "path": "/api/apps/[shareToken]",
+      "kind": "api",
+      "featureId": "apps",
+      "status": "internal"
+    },
+    {
+      "path": "/api/assistant",
+      "kind": "api",
+      "featureId": "copilot",
+      "status": "internal"
+    },
+    {
+      "path": "/api/assistant/settings",
+      "kind": "api",
+      "featureId": "copilot",
+      "status": "internal"
+    },
+    {
+      "path": "/api/audit",
+      "kind": "api",
+      "featureId": "audit-evidence",
+      "status": "beta"
+    },
+    {
+      "path": "/api/audit/export",
+      "kind": "api",
+      "featureId": "audit-evidence",
+      "status": "beta"
+    },
+    {
+      "path": "/api/auth/[...nextauth]",
+      "kind": "api",
+      "featureId": "auth",
+      "status": "internal"
+    },
+    {
+      "path": "/api/auth/api-keys",
+      "kind": "api",
+      "featureId": "auth",
+      "status": "internal"
+    },
+    {
+      "path": "/api/auth/api-keys/[keyId]",
+      "kind": "api",
+      "featureId": "auth",
+      "status": "internal"
+    },
+    {
+      "path": "/api/auth/forgot",
+      "kind": "api",
+      "featureId": "auth",
+      "status": "internal"
+    },
+    {
+      "path": "/api/auth/login",
+      "kind": "api",
+      "featureId": "auth",
+      "status": "internal"
+    },
+    {
+      "path": "/api/auth/logout",
+      "kind": "api",
+      "featureId": "auth",
+      "status": "internal"
+    },
+    {
+      "path": "/api/auth/mfa/verify",
+      "kind": "api",
+      "featureId": "auth",
+      "status": "internal"
+    },
+    {
+      "path": "/api/auth/oidc/authorize",
+      "kind": "api",
+      "featureId": "auth",
+      "status": "internal"
+    },
+    {
+      "path": "/api/auth/oidc/callback",
+      "kind": "api",
+      "featureId": "auth",
+      "status": "internal"
+    },
+    {
+      "path": "/api/auth/phone/request",
+      "kind": "api",
+      "featureId": "auth",
+      "status": "internal"
+    },
+    {
+      "path": "/api/auth/phone/verify",
+      "kind": "api",
+      "featureId": "auth",
+      "status": "internal"
+    },
+    {
+      "path": "/api/auth/resend",
+      "kind": "api",
+      "featureId": "auth",
+      "status": "internal"
+    },
+    {
+      "path": "/api/auth/reset",
+      "kind": "api",
+      "featureId": "auth",
+      "status": "internal"
+    },
+    {
+      "path": "/api/auth/saml/acs",
+      "kind": "api",
+      "featureId": "auth",
+      "status": "internal"
+    },
+    {
+      "path": "/api/auth/saml/authorize",
+      "kind": "api",
+      "featureId": "auth",
+      "status": "internal"
+    },
+    {
+      "path": "/api/auth/signin",
+      "kind": "api",
+      "featureId": "auth",
+      "status": "internal"
+    },
+    {
+      "path": "/api/auth/signup",
+      "kind": "api",
+      "featureId": "auth",
+      "status": "internal"
+    },
+    {
+      "path": "/api/auth/verify",
+      "kind": "api",
+      "featureId": "auth",
+      "status": "internal"
+    },
+    {
+      "path": "/api/bank/match",
+      "kind": "api",
+      "featureId": "books",
+      "status": "internal"
+    },
+    {
+      "path": "/api/billing/checkout",
+      "kind": "api",
+      "featureId": "billing",
+      "status": "internal"
+    },
+    {
+      "path": "/api/billing/manual",
+      "kind": "api",
+      "featureId": "billing",
+      "status": "internal"
+    },
+    {
+      "path": "/api/billing/plans",
+      "kind": "api",
+      "featureId": "billing",
+      "status": "internal"
+    },
+    {
+      "path": "/api/billing/verify",
+      "kind": "api",
+      "featureId": "billing",
+      "status": "internal"
+    },
+    {
+      "path": "/api/billing/webhook",
+      "kind": "api",
+      "featureId": "billing",
+      "status": "internal"
+    },
+    {
+      "path": "/api/books",
+      "kind": "api",
+      "featureId": "books",
+      "status": "internal"
+    },
+    {
+      "path": "/api/books/[id]",
+      "kind": "api",
+      "featureId": "books",
+      "status": "internal"
+    },
+    {
+      "path": "/api/books/[id]/accounts",
+      "kind": "api",
+      "featureId": "books",
+      "status": "internal"
+    },
+    {
+      "path": "/api/books/[id]/adjustment-journals",
+      "kind": "api",
+      "featureId": "books",
+      "status": "internal"
+    },
+    {
+      "path": "/api/books/[id]/audit",
+      "kind": "api",
+      "featureId": "books",
+      "status": "internal"
+    },
+    {
+      "path": "/api/books/[id]/bank-feeds",
+      "kind": "api",
+      "featureId": "books",
+      "status": "internal"
+    },
+    {
+      "path": "/api/books/[id]/carry-forward",
+      "kind": "api",
+      "featureId": "books",
+      "status": "internal"
+    },
+    {
+      "path": "/api/books/[id]/closing-entries",
+      "kind": "api",
+      "featureId": "books",
+      "status": "internal"
+    },
+    {
+      "path": "/api/books/[id]/coa-mapping",
+      "kind": "api",
+      "featureId": "books",
+      "status": "internal"
+    },
+    {
+      "path": "/api/books/[id]/expense-rules",
+      "kind": "api",
+      "featureId": "books",
+      "status": "internal"
+    },
+    {
+      "path": "/api/books/[id]/fixed-assets",
+      "kind": "api",
+      "featureId": "books",
+      "status": "internal"
+    },
+    {
+      "path": "/api/books/[id]/gst-filing",
+      "kind": "api",
+      "featureId": "gst-filing",
+      "status": "beta"
+    },
+    {
+      "path": "/api/books/[id]/gst-invoices",
+      "kind": "api",
+      "featureId": "books",
+      "status": "internal"
+    },
+    {
+      "path": "/api/books/[id]/inventory",
+      "kind": "api",
+      "featureId": "books",
+      "status": "internal"
+    },
+    {
+      "path": "/api/books/[id]/ledger",
+      "kind": "api",
+      "featureId": "books",
+      "status": "internal"
+    },
+    {
+      "path": "/api/books/[id]/payroll",
+      "kind": "api",
+      "featureId": "books",
+      "status": "internal"
+    },
+    {
+      "path": "/api/books/[id]/period-locks",
+      "kind": "api",
+      "featureId": "books",
+      "status": "internal"
+    },
+    {
+      "path": "/api/books/[id]/reconciliation",
+      "kind": "api",
+      "featureId": "books",
+      "status": "internal"
+    },
+    {
+      "path": "/api/books/[id]/statements",
+      "kind": "api",
+      "featureId": "books",
+      "status": "internal"
+    },
+    {
+      "path": "/api/books/[id]/tds",
+      "kind": "api",
+      "featureId": "books",
+      "status": "internal"
+    },
+    {
+      "path": "/api/books/[id]/vehicles",
+      "kind": "api",
+      "featureId": "books",
+      "status": "internal"
+    },
+    {
+      "path": "/api/books/[id]/vouchers",
+      "kind": "api",
+      "featureId": "books",
+      "status": "internal"
+    },
+    {
+      "path": "/api/ca/compute",
+      "kind": "api",
+      "featureId": "ca-compute",
+      "status": "beta"
+    },
+    {
+      "path": "/api/ca/mapping-profiles",
+      "kind": "api",
+      "featureId": "ca-compute",
+      "status": "beta"
+    },
+    {
+      "path": "/api/ca/mapping-profiles/[id]",
+      "kind": "api",
+      "featureId": "ca-compute",
+      "status": "beta"
+    },
+    {
+      "path": "/api/ca/sources",
+      "kind": "api",
+      "featureId": "ca-compute",
+      "status": "beta"
+    },
+    {
+      "path": "/api/ca/sources/[id]",
+      "kind": "api",
+      "featureId": "ca-compute",
+      "status": "beta"
+    },
+    {
+      "path": "/api/ca/sources/[id]/documents",
+      "kind": "api",
+      "featureId": "ca-compute",
+      "status": "beta"
+    },
+    {
+      "path": "/api/ca/sources/[id]/ingest",
+      "kind": "api",
+      "featureId": "ca-compute",
+      "status": "beta"
+    },
+    {
+      "path": "/api/ca/sources/[id]/profile",
+      "kind": "api",
+      "featureId": "ca-compute",
+      "status": "beta"
+    },
+    {
+      "path": "/api/ca/sources/[id]/runs",
+      "kind": "api",
+      "featureId": "ca-compute",
+      "status": "beta"
+    },
+    {
+      "path": "/api/ca/tds-credit-recon",
+      "kind": "api",
+      "featureId": "ca-compute",
+      "status": "beta"
+    },
+    {
+      "path": "/api/chat",
+      "kind": "api",
+      "featureId": "copilot",
+      "status": "internal"
+    },
+    {
+      "path": "/api/chat/[id]",
+      "kind": "api",
+      "featureId": "copilot",
+      "status": "internal"
+    },
+    {
+      "path": "/api/chat/config",
+      "kind": "api",
+      "featureId": "copilot",
+      "status": "internal"
+    },
+    {
+      "path": "/api/client/documents",
+      "kind": "api",
+      "featureId": "client-portal",
+      "status": "beta"
+    },
+    {
+      "path": "/api/client/token",
+      "kind": "api",
+      "featureId": "client-portal",
+      "status": "beta"
+    },
+    {
+      "path": "/api/coa/tree",
+      "kind": "api",
+      "featureId": "coa",
+      "status": "internal"
+    },
+    {
+      "path": "/api/comments",
+      "kind": "api",
+      "featureId": "projects",
+      "status": "internal"
+    },
+    {
+      "path": "/api/comments/[id]",
+      "kind": "api",
+      "featureId": "projects",
+      "status": "internal"
+    },
+    {
+      "path": "/api/compliance",
+      "kind": "api",
+      "featureId": "compliance-operations",
+      "status": "beta"
+    },
+    {
+      "path": "/api/compliance/continuous-monitoring",
+      "kind": "api",
+      "featureId": "compliance-operations",
+      "status": "beta"
+    },
+    {
+      "path": "/api/connectors",
+      "kind": "api",
+      "featureId": "integrations",
+      "status": "internal"
+    },
+    {
+      "path": "/api/connectors/[id]",
+      "kind": "api",
+      "featureId": "integrations",
+      "status": "internal"
+    },
+    {
+      "path": "/api/connectors/[id]/aggregate",
+      "kind": "api",
+      "featureId": "integrations",
+      "status": "internal"
+    },
+    {
+      "path": "/api/connectors/[id]/import",
+      "kind": "api",
+      "featureId": "integrations",
+      "status": "internal"
+    },
+    {
+      "path": "/api/connectors/[id]/sample",
+      "kind": "api",
+      "featureId": "integrations",
+      "status": "internal"
+    },
+    {
+      "path": "/api/connectors/[id]/sync",
+      "kind": "api",
+      "featureId": "integrations",
+      "status": "internal"
+    },
+    {
+      "path": "/api/connectors/[id]/syncs",
+      "kind": "api",
+      "featureId": "integrations",
+      "status": "internal"
+    },
+    {
+      "path": "/api/connectors/[id]/tables",
+      "kind": "api",
+      "featureId": "integrations",
+      "status": "internal"
+    },
+    {
+      "path": "/api/connectors/[id]/test",
+      "kind": "api",
+      "featureId": "integrations",
+      "status": "internal"
+    },
+    {
+      "path": "/api/connectors/[id]/watermark",
+      "kind": "api",
+      "featureId": "integrations",
+      "status": "internal"
+    },
+    {
+      "path": "/api/connectors/rest/import",
+      "kind": "api",
+      "featureId": "integrations",
+      "status": "internal"
+    },
+    {
+      "path": "/api/connectors/webhook/[id]",
+      "kind": "api",
+      "featureId": "integrations",
+      "status": "internal"
+    },
+    {
+      "path": "/api/copilot",
+      "kind": "api",
+      "featureId": "copilot",
+      "status": "internal"
+    },
+    {
+      "path": "/api/dashboards",
+      "kind": "api",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/api/dashboards/[id]",
+      "kind": "api",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/api/dashboards/[id]/collab",
+      "kind": "api",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/api/dashboards/[id]/collab/update",
+      "kind": "api",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/api/dashboards/[id]/copilot",
+      "kind": "api",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/api/dashboards/[id]/duplicate",
+      "kind": "api",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/api/dashboards/[id]/embed",
+      "kind": "api",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/api/dashboards/[id]/presence",
+      "kind": "api",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/api/dashboards/[id]/publish",
+      "kind": "api",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/api/dashboards/[id]/render",
+      "kind": "api",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/api/datasets/[id]",
+      "kind": "api",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/api/datasets/[id]/ai-visuals",
+      "kind": "api",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/api/datasets/[id]/analyses",
+      "kind": "api",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/api/datasets/[id]/custom-metrics",
+      "kind": "api",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/api/datasets/[id]/custom-metrics/[metricId]",
+      "kind": "api",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/api/datasets/[id]/dax",
+      "kind": "api",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/api/datasets/[id]/dax-eval",
+      "kind": "api",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/api/datasets/[id]/export/xlsx",
+      "kind": "api",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/api/datasets/[id]/hypothesis",
+      "kind": "api",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/api/datasets/[id]/hypothesis/export",
+      "kind": "api",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/api/datasets/[id]/hypothesis/export-python",
+      "kind": "api",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/api/datasets/[id]/insights",
+      "kind": "api",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/api/datasets/[id]/kpi",
+      "kind": "api",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/api/datasets/[id]/materialize",
+      "kind": "api",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/api/datasets/[id]/measures",
+      "kind": "api",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/api/datasets/[id]/metrics",
+      "kind": "api",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/api/datasets/[id]/model/drill",
+      "kind": "api",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/api/datasets/[id]/model/field-well",
+      "kind": "api",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/api/datasets/[id]/pivot",
+      "kind": "api",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/api/datasets/[id]/query",
+      "kind": "api",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/api/datasets/[id]/replace",
+      "kind": "api",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/api/datasets/[id]/rows",
+      "kind": "api",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/api/datasets/[id]/schema",
+      "kind": "api",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/api/datasets/[id]/summary",
+      "kind": "api",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/api/datasets/[id]/transform",
+      "kind": "api",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/api/datasets/[id]/transform/save",
+      "kind": "api",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/api/datasets/[id]/values",
+      "kind": "api",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/api/datasets/[id]/versions",
+      "kind": "api",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/api/datasets/[id]/whatif",
+      "kind": "api",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/api/datasets/[id]/whatif/export",
+      "kind": "api",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/api/datasets/[id]/whatif/export-python",
+      "kind": "api",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/api/docs",
+      "kind": "api",
+      "featureId": "developer-tools",
+      "status": "internal"
+    },
+    {
+      "path": "/api/document-requests",
+      "kind": "api",
+      "featureId": "documents",
+      "status": "internal"
+    },
+    {
+      "path": "/api/document-requests/[id]",
+      "kind": "api",
+      "featureId": "documents",
+      "status": "internal"
+    },
+    {
+      "path": "/api/dsc/sign",
+      "kind": "api",
+      "featureId": "dsc-signing",
+      "status": "beta"
+    },
+    {
+      "path": "/api/dsc/validate",
+      "kind": "api",
+      "featureId": "dsc-signing",
+      "status": "beta"
+    },
+    {
+      "path": "/api/e-invoicing",
+      "kind": "api",
+      "featureId": "e-invoicing",
+      "status": "simulation"
+    },
+    {
+      "path": "/api/e-invoicing/generate",
+      "kind": "api",
+      "featureId": "e-invoicing",
+      "status": "simulation"
+    },
+    {
+      "path": "/api/e-invoicing/status/[irn]",
+      "kind": "api",
+      "featureId": "e-invoicing",
+      "status": "simulation"
+    },
+    {
+      "path": "/api/embed",
+      "kind": "api",
+      "featureId": "apps",
+      "status": "internal"
+    },
+    {
+      "path": "/api/embed/status",
+      "kind": "api",
+      "featureId": "apps",
+      "status": "internal"
+    },
+    {
+      "path": "/api/errors",
+      "kind": "api",
+      "featureId": "platform",
+      "status": "internal"
+    },
+    {
+      "path": "/api/export/browser-health",
+      "kind": "api",
+      "featureId": "integrations",
+      "status": "internal"
+    },
+    {
+      "path": "/api/export/presentations/[id]/html",
+      "kind": "api",
+      "featureId": "integrations",
+      "status": "internal"
+    },
+    {
+      "path": "/api/export/presentations/[id]/pdf",
+      "kind": "api",
+      "featureId": "integrations",
+      "status": "internal"
+    },
+    {
+      "path": "/api/export/reports/[id]/html",
+      "kind": "api",
+      "featureId": "integrations",
+      "status": "internal"
+    },
+    {
+      "path": "/api/export/reports/[id]/pdf",
+      "kind": "api",
+      "featureId": "integrations",
+      "status": "internal"
+    },
+    {
+      "path": "/api/features",
+      "kind": "api",
+      "featureId": "feature-registry",
+      "status": "beta"
+    },
+    {
+      "path": "/api/features/schema",
+      "kind": "api",
+      "featureId": "feature-registry",
+      "status": "beta"
+    },
+    {
+      "path": "/api/feedback",
+      "kind": "api",
+      "featureId": "platform",
+      "status": "internal"
+    },
+    {
+      "path": "/api/filing-proof/verify",
+      "kind": "api",
+      "featureId": "filing-evidence",
+      "status": "beta"
+    },
+    {
+      "path": "/api/governance/audit-management",
+      "kind": "api",
+      "featureId": "compliance-operations",
+      "status": "beta"
+    },
+    {
+      "path": "/api/growth/funnel",
+      "kind": "api",
+      "featureId": "growth",
+      "status": "stub"
+    },
+    {
+      "path": "/api/gst/entities",
+      "kind": "api",
+      "featureId": "gst-compliance",
+      "status": "beta"
+    },
+    {
+      "path": "/api/gst/eway-bill/generate-payload",
+      "kind": "api",
+      "featureId": "gst-compliance",
+      "status": "beta"
+    },
+    {
+      "path": "/api/gst/eway-bill/penalty",
+      "kind": "api",
+      "featureId": "gst-compliance",
+      "status": "beta"
+    },
+    {
+      "path": "/api/gst/eway-bill/validate",
+      "kind": "api",
+      "featureId": "gst-compliance",
+      "status": "beta"
+    },
+    {
+      "path": "/api/gst/eway-bill/validate-link",
+      "kind": "api",
+      "featureId": "gst-compliance",
+      "status": "beta"
+    },
+    {
+      "path": "/api/gst/itc-recon",
+      "kind": "api",
+      "featureId": "gst-compliance",
+      "status": "beta"
+    },
+    {
+      "path": "/api/gst/multi-gstin/isd-distribution",
+      "kind": "api",
+      "featureId": "gst-compliance",
+      "status": "beta"
+    },
+    {
+      "path": "/api/gst/multi-gstin/return-plan",
+      "kind": "api",
+      "featureId": "gst-compliance",
+      "status": "beta"
+    },
+    {
+      "path": "/api/gst/multi-gstin/validate-supply",
+      "kind": "api",
+      "featureId": "gst-compliance",
+      "status": "beta"
+    },
+    {
+      "path": "/api/gst/notices",
+      "kind": "api",
+      "featureId": "notices",
+      "status": "beta"
+    },
+    {
+      "path": "/api/gst/notices/[id]",
+      "kind": "api",
+      "featureId": "notices",
+      "status": "beta"
+    },
+    {
+      "path": "/api/gst/notices/[id]/responses",
+      "kind": "api",
+      "featureId": "notices",
+      "status": "beta"
+    },
+    {
+      "path": "/api/gst/notices/generate-response",
+      "kind": "api",
+      "featureId": "notices",
+      "status": "beta"
+    },
+    {
+      "path": "/api/gst/notices/link-reconciliation",
+      "kind": "api",
+      "featureId": "notices",
+      "status": "beta"
+    },
+    {
+      "path": "/api/gst/notices/worklist",
+      "kind": "api",
+      "featureId": "notices",
+      "status": "beta"
+    },
+    {
+      "path": "/api/gst/rcm/calculate",
+      "kind": "api",
+      "featureId": "gst-compliance",
+      "status": "beta"
+    },
+    {
+      "path": "/api/gst/rcm/itc-eligibility",
+      "kind": "api",
+      "featureId": "gst-compliance",
+      "status": "beta"
+    },
+    {
+      "path": "/api/gst/reconciliation",
+      "kind": "api",
+      "featureId": "gst-reconciliation",
+      "status": "beta"
+    },
+    {
+      "path": "/api/gst/return",
+      "kind": "api",
+      "featureId": "gst-compliance",
+      "status": "beta"
+    },
+    {
+      "path": "/api/gst/suppliers/compliance-score",
+      "kind": "api",
+      "featureId": "gst-compliance",
+      "status": "beta"
+    },
+    {
+      "path": "/api/gst/suppliers/monitoring/run",
+      "kind": "api",
+      "featureId": "gst-compliance",
+      "status": "beta"
+    },
+    {
+      "path": "/api/gst/suppliers/onboarding/approve",
+      "kind": "api",
+      "featureId": "gst-compliance",
+      "status": "beta"
+    },
+    {
+      "path": "/api/gst/suppliers/onboarding/complete-step",
+      "kind": "api",
+      "featureId": "gst-compliance",
+      "status": "beta"
+    },
+    {
+      "path": "/api/gst/suppliers/onboarding/initiate",
+      "kind": "api",
+      "featureId": "gst-compliance",
+      "status": "beta"
+    },
+    {
+      "path": "/api/gst/suppliers/onboarding/reject",
+      "kind": "api",
+      "featureId": "gst-compliance",
+      "status": "beta"
+    },
+    {
+      "path": "/api/gst/suppliers/validate-gstin",
+      "kind": "api",
+      "featureId": "gst-compliance",
+      "status": "beta"
+    },
+    {
+      "path": "/api/health",
+      "kind": "api",
+      "featureId": "platform",
+      "status": "internal"
+    },
+    {
+      "path": "/api/i18n/locale-fallback",
+      "kind": "api",
+      "featureId": "platform",
+      "status": "internal"
+    },
+    {
+      "path": "/api/industry",
+      "kind": "api",
+      "featureId": "marketplace",
+      "status": "stub"
+    },
+    {
+      "path": "/api/industry/benchmarking-dashboards",
+      "kind": "api",
+      "featureId": "marketplace",
+      "status": "stub"
+    },
+    {
+      "path": "/api/industry/complete",
+      "kind": "api",
+      "featureId": "marketplace",
+      "status": "stub"
+    },
+    {
+      "path": "/api/industry/compliance",
+      "kind": "api",
+      "featureId": "marketplace",
+      "status": "stub"
+    },
+    {
+      "path": "/api/industry/data-models",
+      "kind": "api",
+      "featureId": "marketplace",
+      "status": "stub"
+    },
+    {
+      "path": "/api/industry/data-templates",
+      "kind": "api",
+      "featureId": "marketplace",
+      "status": "stub"
+    },
+    {
+      "path": "/api/industry/integrations",
+      "kind": "api",
+      "featureId": "marketplace",
+      "status": "stub"
+    },
+    {
+      "path": "/api/insights/[id]",
+      "kind": "api",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/api/insights/[id]/add-to-report",
+      "kind": "api",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/api/insights/add-to-report/reports",
+      "kind": "api",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/api/integrations/xero/authorize",
+      "kind": "api",
+      "featureId": "integrations",
+      "status": "internal"
+    },
+    {
+      "path": "/api/integrations/xero/callback",
+      "kind": "api",
+      "featureId": "integrations",
+      "status": "internal"
+    },
+    {
+      "path": "/api/integrations/xero/sync",
+      "kind": "api",
+      "featureId": "integrations",
+      "status": "internal"
+    },
+    {
+      "path": "/api/llm/chart",
+      "kind": "api",
+      "featureId": "copilot",
+      "status": "internal"
+    },
+    {
+      "path": "/api/llm/code",
+      "kind": "api",
+      "featureId": "copilot",
+      "status": "internal"
+    },
+    {
+      "path": "/api/llm/status",
+      "kind": "api",
+      "featureId": "copilot",
+      "status": "internal"
+    },
+    {
+      "path": "/api/llm/validate",
+      "kind": "api",
+      "featureId": "copilot",
+      "status": "internal"
+    },
+    {
+      "path": "/api/me",
+      "kind": "api",
+      "featureId": "platform",
+      "status": "internal"
+    },
+    {
+      "path": "/api/me/active-organization",
+      "kind": "api",
+      "featureId": "platform",
+      "status": "internal"
+    },
+    {
+      "path": "/api/me/consent",
+      "kind": "api",
+      "featureId": "platform",
+      "status": "internal"
+    },
+    {
+      "path": "/api/me/erase",
+      "kind": "api",
+      "featureId": "platform",
+      "status": "internal"
+    },
+    {
+      "path": "/api/me/export",
+      "kind": "api",
+      "featureId": "platform",
+      "status": "internal"
+    },
+    {
+      "path": "/api/me/mfa",
+      "kind": "api",
+      "featureId": "platform",
+      "status": "internal"
+    },
+    {
+      "path": "/api/me/mfa/disable",
+      "kind": "api",
+      "featureId": "platform",
+      "status": "internal"
+    },
+    {
+      "path": "/api/me/mfa/enable",
+      "kind": "api",
+      "featureId": "platform",
+      "status": "internal"
+    },
+    {
+      "path": "/api/me/mfa/setup",
+      "kind": "api",
+      "featureId": "platform",
+      "status": "internal"
+    },
+    {
+      "path": "/api/me/password",
+      "kind": "api",
+      "featureId": "platform",
+      "status": "internal"
+    },
+    {
+      "path": "/api/me/phone",
+      "kind": "api",
+      "featureId": "platform",
+      "status": "internal"
+    },
+    {
+      "path": "/api/me/phone/verify",
+      "kind": "api",
+      "featureId": "platform",
+      "status": "internal"
+    },
+    {
+      "path": "/api/me/sessions/revoke",
+      "kind": "api",
+      "featureId": "platform",
+      "status": "internal"
+    },
+    {
+      "path": "/api/metrics",
+      "kind": "api",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/api/mobile/invoice-capture",
+      "kind": "api",
+      "featureId": "mobile-capture",
+      "status": "beta"
+    },
+    {
+      "path": "/api/mobile/native-features",
+      "kind": "api",
+      "featureId": "mobile-capture",
+      "status": "beta"
+    },
+    {
+      "path": "/api/models/[id]",
+      "kind": "api",
+      "featureId": "models",
+      "status": "stub"
+    },
+    {
+      "path": "/api/models/[id]/download",
+      "kind": "api",
+      "featureId": "models",
+      "status": "stub"
+    },
+    {
+      "path": "/api/models/[id]/explain",
+      "kind": "api",
+      "featureId": "models",
+      "status": "stub"
+    },
+    {
+      "path": "/api/models/[id]/export-code",
+      "kind": "api",
+      "featureId": "models",
+      "status": "stub"
+    },
+    {
+      "path": "/api/models/[id]/export-python",
+      "kind": "api",
+      "featureId": "models",
+      "status": "stub"
+    },
+    {
+      "path": "/api/models/[id]/predict",
+      "kind": "api",
+      "featureId": "models",
+      "status": "stub"
+    },
+    {
+      "path": "/api/models/[id]/predict/batch",
+      "kind": "api",
+      "featureId": "models",
+      "status": "stub"
+    },
+    {
+      "path": "/api/models/[id]/promote",
+      "kind": "api",
+      "featureId": "models",
+      "status": "stub"
+    },
+    {
+      "path": "/api/notebooks/[id]",
+      "kind": "api",
+      "featureId": "notebooks",
+      "status": "internal"
+    },
+    {
+      "path": "/api/notebooks/[id]/ai",
+      "kind": "api",
+      "featureId": "notebooks",
+      "status": "internal"
+    },
+    {
+      "path": "/api/notebooks/[id]/collab",
+      "kind": "api",
+      "featureId": "notebooks",
+      "status": "internal"
+    },
+    {
+      "path": "/api/notebooks/[id]/collab/update",
+      "kind": "api",
+      "featureId": "notebooks",
+      "status": "internal"
+    },
+    {
+      "path": "/api/notebooks/[id]/export",
+      "kind": "api",
+      "featureId": "notebooks",
+      "status": "internal"
+    },
+    {
+      "path": "/api/notebooks/[id]/export.ipynb",
+      "kind": "api",
+      "featureId": "notebooks",
+      "status": "internal"
+    },
+    {
+      "path": "/api/notebooks/[id]/export/html",
+      "kind": "api",
+      "featureId": "notebooks",
+      "status": "internal"
+    },
+    {
+      "path": "/api/notebooks/[id]/export/pdf",
+      "kind": "api",
+      "featureId": "notebooks",
+      "status": "internal"
+    },
+    {
+      "path": "/api/notebooks/[id]/publish",
+      "kind": "api",
+      "featureId": "notebooks",
+      "status": "internal"
+    },
+    {
+      "path": "/api/notebooks/[id]/rerun-plan",
+      "kind": "api",
+      "featureId": "notebooks",
+      "status": "internal"
+    },
+    {
+      "path": "/api/notebooks/[id]/run",
+      "kind": "api",
+      "featureId": "notebooks",
+      "status": "internal"
+    },
+    {
+      "path": "/api/notebooks/[id]/versions",
+      "kind": "api",
+      "featureId": "notebooks",
+      "status": "internal"
+    },
+    {
+      "path": "/api/notifications",
+      "kind": "api",
+      "featureId": "platform",
+      "status": "internal"
+    },
+    {
+      "path": "/api/notifications/read",
+      "kind": "api",
+      "featureId": "platform",
+      "status": "internal"
+    },
+    {
+      "path": "/api/onboarding",
+      "kind": "api",
+      "featureId": "platform",
+      "status": "internal"
+    },
+    {
+      "path": "/api/ops/alerts",
+      "kind": "api",
+      "featureId": "operations",
+      "status": "internal"
+    },
+    {
+      "path": "/api/organization",
+      "kind": "api",
+      "featureId": "firm-collaboration",
+      "status": "beta"
+    },
+    {
+      "path": "/api/organization/compliance",
+      "kind": "api",
+      "featureId": "compliance-operations",
+      "status": "beta"
+    },
+    {
+      "path": "/api/organization/compliance/filing-pilot",
+      "kind": "api",
+      "featureId": "compliance-operations",
+      "status": "beta"
+    },
+    {
+      "path": "/api/organization/compliance/filings",
+      "kind": "api",
+      "featureId": "compliance-operations",
+      "status": "beta"
+    },
+    {
+      "path": "/api/organization/compliance/filings/[id]",
+      "kind": "api",
+      "featureId": "compliance-operations",
+      "status": "beta"
+    },
+    {
+      "path": "/api/organization/compliance/filings/[id]/approval-receipt",
+      "kind": "api",
+      "featureId": "compliance-operations",
+      "status": "beta"
+    },
+    {
+      "path": "/api/organization/compliance/filings/[id]/audit-bundle",
+      "kind": "api",
+      "featureId": "compliance-operations",
+      "status": "beta"
+    },
+    {
+      "path": "/api/organization/compliance/filings/[id]/proof",
+      "kind": "api",
+      "featureId": "compliance-operations",
+      "status": "beta"
+    },
+    {
+      "path": "/api/organization/compliance/filings/[id]/shadow",
+      "kind": "api",
+      "featureId": "compliance-operations",
+      "status": "beta"
+    },
+    {
+      "path": "/api/organization/compliance/filings/[id]/verify",
+      "kind": "api",
+      "featureId": "compliance-operations",
+      "status": "beta"
+    },
+    {
+      "path": "/api/organization/compliance/filings/bulk",
+      "kind": "api",
+      "featureId": "compliance-operations",
+      "status": "beta"
+    },
+    {
+      "path": "/api/organization/compliance/filings/drift",
+      "kind": "api",
+      "featureId": "compliance-operations",
+      "status": "beta"
+    },
+    {
+      "path": "/api/organization/compliance/nudges",
+      "kind": "api",
+      "featureId": "compliance-operations",
+      "status": "beta"
+    },
+    {
+      "path": "/api/organization/compliance/reports/monthly",
+      "kind": "api",
+      "featureId": "compliance-operations",
+      "status": "beta"
+    },
+    {
+      "path": "/api/organization/deliverables",
+      "kind": "api",
+      "featureId": "firm-collaboration",
+      "status": "beta"
+    },
+    {
+      "path": "/api/organization/document-requests/remind",
+      "kind": "api",
+      "featureId": "firm-collaboration",
+      "status": "beta"
+    },
+    {
+      "path": "/api/organization/engagements",
+      "kind": "api",
+      "featureId": "firm-collaboration",
+      "status": "beta"
+    },
+    {
+      "path": "/api/organization/engagements/[id]",
+      "kind": "api",
+      "featureId": "firm-collaboration",
+      "status": "beta"
+    },
+    {
+      "path": "/api/organization/engagements/[id]/access",
+      "kind": "api",
+      "featureId": "firm-collaboration",
+      "status": "beta"
+    },
+    {
+      "path": "/api/organization/engagements/[id]/changes",
+      "kind": "api",
+      "featureId": "firm-collaboration",
+      "status": "beta"
+    },
+    {
+      "path": "/api/organization/engagements/[id]/changes/[changeId]",
+      "kind": "api",
+      "featureId": "firm-collaboration",
+      "status": "beta"
+    },
+    {
+      "path": "/api/organization/engagements/[id]/compliance",
+      "kind": "api",
+      "featureId": "firm-collaboration",
+      "status": "beta"
+    },
+    {
+      "path": "/api/organization/engagements/[id]/compliance/status",
+      "kind": "api",
+      "featureId": "firm-collaboration",
+      "status": "beta"
+    },
+    {
+      "path": "/api/organization/engagements/[id]/consents",
+      "kind": "api",
+      "featureId": "firm-collaboration",
+      "status": "beta"
+    },
+    {
+      "path": "/api/organization/engagements/[id]/data-posture",
+      "kind": "api",
+      "featureId": "firm-collaboration",
+      "status": "beta"
+    },
+    {
+      "path": "/api/organization/engagements/[id]/deliverables",
+      "kind": "api",
+      "featureId": "firm-collaboration",
+      "status": "beta"
+    },
+    {
+      "path": "/api/organization/engagements/[id]/deliverables/[versionId]/render",
+      "kind": "api",
+      "featureId": "firm-collaboration",
+      "status": "beta"
+    },
+    {
+      "path": "/api/organization/engagements/[id]/deliverables/[versionId]/working-paper-trace",
+      "kind": "api",
+      "featureId": "firm-collaboration",
+      "status": "beta"
+    },
+    {
+      "path": "/api/organization/engagements/[id]/document-requests",
+      "kind": "api",
+      "featureId": "firm-collaboration",
+      "status": "beta"
+    },
+    {
+      "path": "/api/organization/engagements/[id]/erasure",
+      "kind": "api",
+      "featureId": "firm-collaboration",
+      "status": "beta"
+    },
+    {
+      "path": "/api/organization/engagements/[id]/export",
+      "kind": "api",
+      "featureId": "firm-collaboration",
+      "status": "beta"
+    },
+    {
+      "path": "/api/organization/engagements/[id]/filing-go-live",
+      "kind": "api",
+      "featureId": "firm-collaboration",
+      "status": "beta"
+    },
+    {
+      "path": "/api/organization/engagements/[id]/filing-rollout",
+      "kind": "api",
+      "featureId": "firm-collaboration",
+      "status": "beta"
+    },
+    {
+      "path": "/api/organization/engagements/[id]/ledger",
+      "kind": "api",
+      "featureId": "firm-collaboration",
+      "status": "beta"
+    },
+    {
+      "path": "/api/organization/engagements/[id]/overview",
+      "kind": "api",
+      "featureId": "firm-collaboration",
+      "status": "beta"
+    },
+    {
+      "path": "/api/organization/engagements/[id]/portal",
+      "kind": "api",
+      "featureId": "firm-collaboration",
+      "status": "beta"
+    },
+    {
+      "path": "/api/organization/engagements/[id]/portal/[tokenId]",
+      "kind": "api",
+      "featureId": "firm-collaboration",
+      "status": "beta"
+    },
+    {
+      "path": "/api/organization/engagements/[id]/portal/accounts",
+      "kind": "api",
+      "featureId": "firm-collaboration",
+      "status": "beta"
+    },
+    {
+      "path": "/api/organization/engagements/[id]/portal/uploads/[uploadId]",
+      "kind": "api",
+      "featureId": "firm-collaboration",
+      "status": "beta"
+    },
+    {
+      "path": "/api/organization/engagements/[id]/working-papers",
+      "kind": "api",
+      "featureId": "firm-collaboration",
+      "status": "beta"
+    },
+    {
+      "path": "/api/organization/engagements/[id]/working-papers/[wpId]",
+      "kind": "api",
+      "featureId": "firm-collaboration",
+      "status": "beta"
+    },
+    {
+      "path": "/api/organization/engagements/[id]/working-papers/[wpId]/upload",
+      "kind": "api",
+      "featureId": "firm-collaboration",
+      "status": "beta"
+    },
+    {
+      "path": "/api/organization/engagements/import",
+      "kind": "api",
+      "featureId": "firm-collaboration",
+      "status": "beta"
+    },
+    {
+      "path": "/api/organization/firm",
+      "kind": "api",
+      "featureId": "firm-collaboration",
+      "status": "beta"
+    },
+    {
+      "path": "/api/organization/members",
+      "kind": "api",
+      "featureId": "firm-collaboration",
+      "status": "beta"
+    },
+    {
+      "path": "/api/organization/members/[userId]",
+      "kind": "api",
+      "featureId": "firm-collaboration",
+      "status": "beta"
+    },
+    {
+      "path": "/api/organization/operations",
+      "kind": "api",
+      "featureId": "firm-collaboration",
+      "status": "beta"
+    },
+    {
+      "path": "/api/organization/partner",
+      "kind": "api",
+      "featureId": "billing",
+      "status": "internal"
+    },
+    {
+      "path": "/api/organization/partner/auto-assign",
+      "kind": "api",
+      "featureId": "billing",
+      "status": "internal"
+    },
+    {
+      "path": "/api/organization/practice",
+      "kind": "api",
+      "featureId": "firm-collaboration",
+      "status": "beta"
+    },
+    {
+      "path": "/api/organization/practice/economics",
+      "kind": "api",
+      "featureId": "firm-collaboration",
+      "status": "beta"
+    },
+    {
+      "path": "/api/organization/practice/invoices",
+      "kind": "api",
+      "featureId": "firm-collaboration",
+      "status": "beta"
+    },
+    {
+      "path": "/api/organization/practice/invoices/[id]",
+      "kind": "api",
+      "featureId": "firm-collaboration",
+      "status": "beta"
+    },
+    {
+      "path": "/api/organization/practice/time-entries",
+      "kind": "api",
+      "featureId": "firm-collaboration",
+      "status": "beta"
+    },
+    {
+      "path": "/api/organization/settings",
+      "kind": "api",
+      "featureId": "firm-collaboration",
+      "status": "beta"
+    },
+    {
+      "path": "/api/organization/settings/report-templates",
+      "kind": "api",
+      "featureId": "firm-collaboration",
+      "status": "beta"
+    },
+    {
+      "path": "/api/partnership",
+      "kind": "api",
+      "featureId": "billing",
+      "status": "internal"
+    },
+    {
+      "path": "/api/partnership/advanced",
+      "kind": "api",
+      "featureId": "billing",
+      "status": "internal"
+    },
+    {
+      "path": "/api/payroll",
+      "kind": "api",
+      "featureId": "payroll",
+      "status": "beta"
+    },
+    {
+      "path": "/api/payroll/calculate",
+      "kind": "api",
+      "featureId": "payroll",
+      "status": "beta"
+    },
+    {
+      "path": "/api/portal/[token]",
+      "kind": "api",
+      "featureId": "client-portal",
+      "status": "beta"
+    },
+    {
+      "path": "/api/portal/[token]/compliance-report",
+      "kind": "api",
+      "featureId": "client-portal",
+      "status": "beta"
+    },
+    {
+      "path": "/api/portal/[token]/deliverables/[versionId]",
+      "kind": "api",
+      "featureId": "client-portal",
+      "status": "beta"
+    },
+    {
+      "path": "/api/portal/[token]/filings/[id]/approval-receipt",
+      "kind": "api",
+      "featureId": "client-portal",
+      "status": "beta"
+    },
+    {
+      "path": "/api/portal/[token]/filings/[id]/approve",
+      "kind": "api",
+      "featureId": "client-portal",
+      "status": "beta"
+    },
+    {
+      "path": "/api/portal/[token]/invoices/[id]/pay",
+      "kind": "api",
+      "featureId": "client-portal",
+      "status": "beta"
+    },
+    {
+      "path": "/api/portal/[token]/invoices/[id]/verify",
+      "kind": "api",
+      "featureId": "client-portal",
+      "status": "beta"
+    },
+    {
+      "path": "/api/portal/[token]/login/request",
+      "kind": "api",
+      "featureId": "client-portal",
+      "status": "beta"
+    },
+    {
+      "path": "/api/portal/[token]/login/verify",
+      "kind": "api",
+      "featureId": "client-portal",
+      "status": "beta"
+    },
+    {
+      "path": "/api/portal/[token]/uploads",
+      "kind": "api",
+      "featureId": "client-portal",
+      "status": "beta"
+    },
+    {
+      "path": "/api/presentations",
+      "kind": "api",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/api/presentations/[id]",
+      "kind": "api",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/api/projects",
+      "kind": "api",
+      "featureId": "projects",
+      "status": "internal"
+    },
+    {
+      "path": "/api/projects/[id]",
+      "kind": "api",
+      "featureId": "projects",
+      "status": "internal"
+    },
+    {
+      "path": "/api/projects/[id]/demo",
+      "kind": "api",
+      "featureId": "projects",
+      "status": "internal"
+    },
+    {
+      "path": "/api/projects/[id]/joins",
+      "kind": "api",
+      "featureId": "projects",
+      "status": "internal"
+    },
+    {
+      "path": "/api/projects/[id]/members",
+      "kind": "api",
+      "featureId": "projects",
+      "status": "internal"
+    },
+    {
+      "path": "/api/projects/[id]/members/[userId]",
+      "kind": "api",
+      "featureId": "projects",
+      "status": "internal"
+    },
+    {
+      "path": "/api/projects/[id]/model",
+      "kind": "api",
+      "featureId": "projects",
+      "status": "internal"
+    },
+    {
+      "path": "/api/projects/[id]/model/evaluate",
+      "kind": "api",
+      "featureId": "projects",
+      "status": "internal"
+    },
+    {
+      "path": "/api/projects/[id]/model/relationships/[relationshipId]",
+      "kind": "api",
+      "featureId": "projects",
+      "status": "internal"
+    },
+    {
+      "path": "/api/projects/[id]/models",
+      "kind": "api",
+      "featureId": "projects",
+      "status": "internal"
+    },
+    {
+      "path": "/api/projects/[id]/notebooks",
+      "kind": "api",
+      "featureId": "notebooks",
+      "status": "internal"
+    },
+    {
+      "path": "/api/prompts",
+      "kind": "api",
+      "featureId": "prompts",
+      "status": "internal"
+    },
+    {
+      "path": "/api/prompts/[id]",
+      "kind": "api",
+      "featureId": "prompts",
+      "status": "internal"
+    },
+    {
+      "path": "/api/public/openapi.json",
+      "kind": "api",
+      "featureId": "public-api",
+      "status": "beta"
+    },
+    {
+      "path": "/api/public/v1/datasets",
+      "kind": "api",
+      "featureId": "public-api",
+      "status": "beta"
+    },
+    {
+      "path": "/api/public/v1/datasets/[id]",
+      "kind": "api",
+      "featureId": "public-api",
+      "status": "beta"
+    },
+    {
+      "path": "/api/public/v1/datasets/[id]/dax",
+      "kind": "api",
+      "featureId": "public-api",
+      "status": "beta"
+    },
+    {
+      "path": "/api/public/v1/datasets/[id]/rows",
+      "kind": "api",
+      "featureId": "public-api",
+      "status": "beta"
+    },
+    {
+      "path": "/api/public/v1/datasets/[id]/sql",
+      "kind": "api",
+      "featureId": "public-api",
+      "status": "beta"
+    },
+    {
+      "path": "/api/public/v1/reports",
+      "kind": "api",
+      "featureId": "public-api",
+      "status": "beta"
+    },
+    {
+      "path": "/api/region/data-residency",
+      "kind": "api",
+      "featureId": "platform",
+      "status": "internal"
+    },
+    {
+      "path": "/api/render/dashboard",
+      "kind": "api",
+      "featureId": "apps",
+      "status": "internal"
+    },
+    {
+      "path": "/api/render/widget",
+      "kind": "api",
+      "featureId": "apps",
+      "status": "internal"
+    },
+    {
+      "path": "/api/reports",
+      "kind": "api",
+      "featureId": "reports",
+      "status": "internal"
+    },
+    {
+      "path": "/api/reports/[id]",
+      "kind": "api",
+      "featureId": "reports",
+      "status": "internal"
+    },
+    {
+      "path": "/api/reports/[id]/publish",
+      "kind": "api",
+      "featureId": "reports",
+      "status": "internal"
+    },
+    {
+      "path": "/api/reports/[id]/render",
+      "kind": "api",
+      "featureId": "reports",
+      "status": "internal"
+    },
+    {
+      "path": "/api/reports/audit-trail",
+      "kind": "api",
+      "featureId": "audit-evidence",
+      "status": "beta"
+    },
+    {
+      "path": "/api/rls/rules",
+      "kind": "api",
+      "featureId": "platform",
+      "status": "internal"
+    },
+    {
+      "path": "/api/sample-data",
+      "kind": "api",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/api/scheduled-notebooks",
+      "kind": "api",
+      "featureId": "notebooks",
+      "status": "internal"
+    },
+    {
+      "path": "/api/scheduled-notebooks/[id]",
+      "kind": "api",
+      "featureId": "notebooks",
+      "status": "internal"
+    },
+    {
+      "path": "/api/scheduled-notebooks/[id]/artifact",
+      "kind": "api",
+      "featureId": "notebooks",
+      "status": "internal"
+    },
+    {
+      "path": "/api/scheduled-notebooks/[id]/run",
+      "kind": "api",
+      "featureId": "notebooks",
+      "status": "internal"
+    },
+    {
+      "path": "/api/scheduled-reports",
+      "kind": "api",
+      "featureId": "scheduled-reports",
+      "status": "internal"
+    },
+    {
+      "path": "/api/scheduled-reports/[id]",
+      "kind": "api",
+      "featureId": "scheduled-reports",
+      "status": "internal"
+    },
+    {
+      "path": "/api/scheduled-reports/[id]/artifact",
+      "kind": "api",
+      "featureId": "scheduled-reports",
+      "status": "internal"
+    },
+    {
+      "path": "/api/scheduled-reports/[id]/run",
+      "kind": "api",
+      "featureId": "scheduled-reports",
+      "status": "internal"
+    },
+    {
+      "path": "/api/search",
+      "kind": "api",
+      "featureId": "platform",
+      "status": "internal"
+    },
+    {
+      "path": "/api/search/analytics",
+      "kind": "api",
+      "featureId": "platform",
+      "status": "internal"
+    },
+    {
+      "path": "/api/search/saved",
+      "kind": "api",
+      "featureId": "platform",
+      "status": "internal"
+    },
+    {
+      "path": "/api/search/status",
+      "kind": "api",
+      "featureId": "platform",
+      "status": "internal"
+    },
+    {
+      "path": "/api/signoff",
+      "kind": "api",
+      "featureId": "dsc-signing",
+      "status": "beta"
+    },
+    {
+      "path": "/api/sql-lab",
+      "kind": "api",
+      "featureId": "notebooks",
+      "status": "internal"
+    },
+    {
+      "path": "/api/statements/import",
+      "kind": "api",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/api/statements/match",
+      "kind": "api",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/api/statements/test/precision-recall",
+      "kind": "api",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/api/statements/validation/report",
+      "kind": "api",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/api/statutes",
+      "kind": "api",
+      "featureId": "statutes",
+      "status": "beta"
+    },
+    {
+      "path": "/api/statutes/ingest",
+      "kind": "api",
+      "featureId": "statutes",
+      "status": "beta"
+    },
+    {
+      "path": "/api/statutes/notifications",
+      "kind": "api",
+      "featureId": "statutes",
+      "status": "beta"
+    },
+    {
+      "path": "/api/statutes/notifications/[id]/draft",
+      "kind": "api",
+      "featureId": "statutes",
+      "status": "beta"
+    },
+    {
+      "path": "/api/statutes/review-queue",
+      "kind": "api",
+      "featureId": "statutes",
+      "status": "beta"
+    },
+    {
+      "path": "/api/statutes/rules",
+      "kind": "api",
+      "featureId": "statutes",
+      "status": "beta"
+    },
+    {
+      "path": "/api/statutes/rules/resolve",
+      "kind": "api",
+      "featureId": "statutes",
+      "status": "beta"
+    },
+    {
+      "path": "/api/statutes/seed",
+      "kind": "api",
+      "featureId": "statutes",
+      "status": "beta"
+    },
+    {
+      "path": "/api/statutes/sources",
+      "kind": "api",
+      "featureId": "statutes",
+      "status": "beta"
+    },
+    {
+      "path": "/api/streaming/real-time-integrations",
+      "kind": "api",
+      "featureId": "platform",
+      "status": "internal"
+    },
+    {
+      "path": "/api/studio",
+      "kind": "api",
+      "featureId": "apps",
+      "status": "internal"
+    },
+    {
+      "path": "/api/studio/meta",
+      "kind": "api",
+      "featureId": "apps",
+      "status": "internal"
+    },
+    {
+      "path": "/api/tax/form-16",
+      "kind": "api",
+      "featureId": "form-16",
+      "status": "beta"
+    },
+    {
+      "path": "/api/training",
+      "kind": "api",
+      "featureId": "models",
+      "status": "stub"
+    },
+    {
+      "path": "/api/training/progress",
+      "kind": "api",
+      "featureId": "models",
+      "status": "stub"
+    },
+    {
+      "path": "/api/upload",
+      "kind": "api",
+      "featureId": "integrations",
+      "status": "internal"
+    },
+    {
+      "path": "/api/verify/approval-receipt",
+      "kind": "api",
+      "featureId": "filing-evidence",
+      "status": "beta"
+    },
+    {
+      "path": "/api/vertical-extensions",
+      "kind": "api",
+      "featureId": "marketplace",
+      "status": "stub"
+    },
+    {
+      "path": "/api/webhooks",
+      "kind": "api",
+      "featureId": "integrations",
+      "status": "internal"
+    },
+    {
+      "path": "/api/workflow/industry-automations",
+      "kind": "api",
+      "featureId": "platform",
+      "status": "internal"
+    },
+    {
+      "path": "/api/workspace",
+      "kind": "api",
+      "featureId": "platform",
+      "status": "internal"
+    },
+    {
+      "path": "/api/workspace/custom-metrics",
+      "kind": "api",
+      "featureId": "platform",
+      "status": "internal"
+    },
+    {
+      "path": "/api/workspace/custom-metrics/[metricId]",
+      "kind": "api",
+      "featureId": "platform",
+      "status": "internal"
+    },
+    {
+      "path": "/",
+      "kind": "page",
+      "featureId": "platform",
+      "status": "internal"
+    },
+    {
+      "path": "/advisor",
+      "kind": "page",
+      "featureId": "copilot",
+      "status": "internal"
+    },
+    {
+      "path": "/ai/chat",
+      "kind": "page",
+      "featureId": "copilot",
+      "status": "internal"
+    },
+    {
+      "path": "/analyses",
+      "kind": "page",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/analyses/[id]",
+      "kind": "page",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/analyses/new",
+      "kind": "page",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/apps/[shareToken]",
+      "kind": "page",
+      "featureId": "apps",
+      "status": "internal"
+    },
+    {
+      "path": "/audit",
+      "kind": "page",
+      "featureId": "audit-evidence",
+      "status": "beta"
+    },
+    {
+      "path": "/books",
+      "kind": "page",
+      "featureId": "books",
+      "status": "internal"
+    },
+    {
+      "path": "/ca-compute",
+      "kind": "page",
+      "featureId": "ca-compute",
+      "status": "beta"
+    },
+    {
+      "path": "/ca-sources",
+      "kind": "page",
+      "featureId": "ca-sources",
+      "status": "beta"
+    },
+    {
+      "path": "/channel-partners",
+      "kind": "page",
+      "featureId": "billing",
+      "status": "internal"
+    },
+    {
+      "path": "/client/portal",
+      "kind": "page",
+      "featureId": "client-portal",
+      "status": "beta"
+    },
+    {
+      "path": "/coa/management",
+      "kind": "page",
+      "featureId": "coa",
+      "status": "internal"
+    },
+    {
+      "path": "/coa/onboarding",
+      "kind": "page",
+      "featureId": "coa",
+      "status": "internal"
+    },
+    {
+      "path": "/coa/reconciliation-dashboard",
+      "kind": "page",
+      "featureId": "coa",
+      "status": "internal"
+    },
+    {
+      "path": "/coa/signoff",
+      "kind": "page",
+      "featureId": "dsc-signing",
+      "status": "beta"
+    },
+    {
+      "path": "/compliance",
+      "kind": "page",
+      "featureId": "compliance-operations",
+      "status": "beta"
+    },
+    {
+      "path": "/compliance/filings",
+      "kind": "page",
+      "featureId": "compliance-operations",
+      "status": "beta"
+    },
+    {
+      "path": "/compliance/pilot",
+      "kind": "page",
+      "featureId": "compliance-operations",
+      "status": "beta"
+    },
+    {
+      "path": "/compliance/reports",
+      "kind": "page",
+      "featureId": "compliance-operations",
+      "status": "beta"
+    },
+    {
+      "path": "/connectors",
+      "kind": "page",
+      "featureId": "integrations",
+      "status": "internal"
+    },
+    {
+      "path": "/copilot",
+      "kind": "page",
+      "featureId": "copilot",
+      "status": "internal"
+    },
+    {
+      "path": "/dashboard",
+      "kind": "page",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/dashboard/gst-reconciliation",
+      "kind": "page",
+      "featureId": "gst-reconciliation",
+      "status": "beta"
+    },
+    {
+      "path": "/dashboards",
+      "kind": "page",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/dashboards/[id]",
+      "kind": "page",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/dashboards/new",
+      "kind": "page",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/datasets",
+      "kind": "page",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/datasets/[id]",
+      "kind": "page",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/datasets/[id]/detail",
+      "kind": "page",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/datasets/[id]/query",
+      "kind": "page",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/datasets/[id]/studio",
+      "kind": "page",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/datasets/[id]/transform",
+      "kind": "page",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/datasets/[id]/whatif",
+      "kind": "page",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/deliverables",
+      "kind": "page",
+      "featureId": "deliverables",
+      "status": "beta"
+    },
+    {
+      "path": "/document-requests",
+      "kind": "page",
+      "featureId": "documents",
+      "status": "internal"
+    },
+    {
+      "path": "/embed/[token]",
+      "kind": "page",
+      "featureId": "apps",
+      "status": "internal"
+    },
+    {
+      "path": "/engagements",
+      "kind": "page",
+      "featureId": "engagements",
+      "status": "beta"
+    },
+    {
+      "path": "/features",
+      "kind": "page",
+      "featureId": "feature-registry",
+      "status": "beta"
+    },
+    {
+      "path": "/forgot-password",
+      "kind": "page",
+      "featureId": "auth",
+      "status": "internal"
+    },
+    {
+      "path": "/growth",
+      "kind": "page",
+      "featureId": "growth",
+      "status": "stub"
+    },
+    {
+      "path": "/gst-recon",
+      "kind": "page",
+      "featureId": "gst-compliance",
+      "status": "beta"
+    },
+    {
+      "path": "/login",
+      "kind": "page",
+      "featureId": "auth",
+      "status": "internal"
+    },
+    {
+      "path": "/models",
+      "kind": "page",
+      "featureId": "models",
+      "status": "stub"
+    },
+    {
+      "path": "/notebooks",
+      "kind": "page",
+      "featureId": "notebooks",
+      "status": "internal"
+    },
+    {
+      "path": "/notices",
+      "kind": "page",
+      "featureId": "notices",
+      "status": "beta"
+    },
+    {
+      "path": "/notifications",
+      "kind": "page",
+      "featureId": "settings",
+      "status": "internal"
+    },
+    {
+      "path": "/offline",
+      "kind": "page",
+      "featureId": "settings",
+      "status": "internal"
+    },
+    {
+      "path": "/onboarding",
+      "kind": "page",
+      "featureId": "auth",
+      "status": "internal"
+    },
+    {
+      "path": "/operations",
+      "kind": "page",
+      "featureId": "operations",
+      "status": "internal"
+    },
+    {
+      "path": "/portal/[token]",
+      "kind": "page",
+      "featureId": "client-portal",
+      "status": "beta"
+    },
+    {
+      "path": "/portal/[token]/login",
+      "kind": "page",
+      "featureId": "client-portal",
+      "status": "beta"
+    },
+    {
+      "path": "/portal/[token]/report",
+      "kind": "page",
+      "featureId": "client-portal",
+      "status": "beta"
+    },
+    {
+      "path": "/portal/signed-in",
+      "kind": "page",
+      "featureId": "client-portal",
+      "status": "beta"
+    },
+    {
+      "path": "/presentations",
+      "kind": "page",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/presentations/[id]",
+      "kind": "page",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/presentations/new",
+      "kind": "page",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/pricing",
+      "kind": "page",
+      "featureId": "billing",
+      "status": "internal"
+    },
+    {
+      "path": "/projects",
+      "kind": "page",
+      "featureId": "projects",
+      "status": "internal"
+    },
+    {
+      "path": "/projects/[id]",
+      "kind": "page",
+      "featureId": "projects",
+      "status": "internal"
+    },
+    {
+      "path": "/prompts",
+      "kind": "page",
+      "featureId": "prompts",
+      "status": "internal"
+    },
+    {
+      "path": "/published-notebook",
+      "kind": "page",
+      "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/reports",
+      "kind": "page",
+      "featureId": "reports",
+      "status": "internal"
+    },
+    {
+      "path": "/reports/[id]",
+      "kind": "page",
+      "featureId": "reports",
+      "status": "internal"
+    },
+    {
+      "path": "/reports/new",
+      "kind": "page",
+      "featureId": "reports",
+      "status": "internal"
+    },
+    {
+      "path": "/reset-password",
+      "kind": "page",
+      "featureId": "auth",
+      "status": "internal"
+    },
+    {
+      "path": "/scheduled-reports",
+      "kind": "page",
+      "featureId": "scheduled-reports",
+      "status": "internal"
+    },
+    {
+      "path": "/search",
+      "kind": "page",
+      "featureId": "settings",
+      "status": "internal"
+    },
+    {
+      "path": "/settings",
+      "kind": "page",
+      "featureId": "settings",
+      "status": "internal"
+    },
+    {
+      "path": "/signup",
+      "kind": "page",
+      "featureId": "auth",
+      "status": "internal"
+    },
+    {
+      "path": "/sql-lab",
+      "kind": "page",
+      "featureId": "notebooks",
+      "status": "internal"
+    },
+    {
+      "path": "/statutes",
+      "kind": "page",
+      "featureId": "statutes",
+      "status": "beta"
+    },
+    {
+      "path": "/studio",
+      "kind": "page",
+      "featureId": "notebooks",
+      "status": "internal"
+    },
+    {
+      "path": "/tds-recon",
+      "kind": "page",
+      "featureId": "tds-recon",
+      "status": "beta"
+    },
+    {
+      "path": "/templates",
+      "kind": "page",
+      "featureId": "apps",
+      "status": "internal"
+    },
+    {
+      "path": "/templates/[id]",
+      "kind": "page",
+      "featureId": "apps",
+      "status": "internal"
+    },
+    {
+      "path": "/verify-email",
+      "kind": "page",
+      "featureId": "auth",
+      "status": "internal"
+    },
+    {
+      "path": "/verify/filing-proof",
+      "kind": "page",
+      "featureId": "filing-evidence",
+      "status": "beta"
+    },
+    {
+      "path": "/verify/receipt",
+      "kind": "page",
+      "featureId": "filing-evidence",
+      "status": "beta"
+    },
+    {
+      "path": "/working-papers",
+      "kind": "page",
+      "featureId": "working-papers",
+      "status": "beta"
+    }
+  ],
+  "excluded": [],
+  "summary": {
+    "features": 46,
+    "pages": 81,
+    "routes": 397,
+    "mapped": 478,
+    "excluded": 0,
+    "unmapped": 0,
+    "byStatus": {
+      "live": 0,
+      "beta": 22,
+      "simulation": 1,
+      "internal": 19,
+      "stub": 4,
+      "deprecated": 0
+    }
+  }
+}

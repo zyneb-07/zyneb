@@ -1,0 +1,38 @@
+{
+  "event": "payment.succeeded",
+  "payload": {
+    "payment": {
+      "entity": {
+        "id": "pay_GHI789JKL",
+        "order_id": "order_WEBSITE789",
+        "amount": 99900,
+        "currency": "INR",
+        "status": "captured",
+        "bank": "test",
+        "method": "netbanking",
+        "signature": "0tZvYfGb7f6k3vE4Q5W6T7U8V9W0X1Y2Z3",
+        "instructions": null,
+        "card": null,
+        "wallet": null,
+        "emi_option": null,
+        "vault_id": null,
+        "status": "captured"
+      },
+      "amount": 99900,
+      "currency": "INR",
+      "status": "captured"
+    },
+    "order": {
+      "id": "order_WEBSITE789",
+      "entity": "order",
+      "amount": 99900,
+      "currency": "INR",
+      "status": "authorized",
+      "receipt": "Ledgerly-ws-e2e-0abc1234",
+      "offer_id": null,
+      "expires_at": 1700000000,
+      "created_at": 1699930000,
+      "url": "https://api.razorpay.com/v1/orders/order_WEBSITE789"
+    }
+  }
+}

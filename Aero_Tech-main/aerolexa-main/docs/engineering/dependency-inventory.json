@@ -1,0 +1,775 @@
+{
+  "byLicense": {
+    "Apache-2.0": 14,
+    "Apache-2.0 OR MIT": 2,
+    "BSD-2-Clause": 2,
+    "Hippocratic-2.1": 1,
+    "ISC": 3,
+    "MIT": 73,
+    "MIT-0": 1,
+    "MPL-2.0": 3,
+    "SEE LICENSE IN LICENSE": 1,
+    "Zlib": 1
+  },
+  "denied": [],
+  "direct": {
+    "dev": 37,
+    "runtime": 64
+  },
+  "installed": 101,
+  "inventory": [
+    {
+      "license": "MIT",
+      "name": "@anthropic-ai/sdk",
+      "scope": "runtime",
+      "used": true,
+      "version": "0.137.0"
+    },
+    {
+      "license": "Apache-2.0",
+      "name": "@aws-sdk/client-s3",
+      "scope": "runtime",
+      "used": true,
+      "version": "3.1175.0"
+    },
+    {
+      "license": "MPL-2.0",
+      "name": "@axe-core/playwright",
+      "scope": "dev",
+      "used": false,
+      "version": "4.14.0"
+    },
+    {
+      "license": "MIT",
+      "name": "@duckdb/duckdb-wasm",
+      "scope": "runtime",
+      "used": true,
+      "version": "1.33.1-dev57.0"
+    },
+    {
+      "license": "MIT",
+      "name": "@jest/globals",
+      "scope": "dev",
+      "used": false,
+      "version": "30.5.2"
+    },
+    {
+      "license": "MIT",
+      "name": "@napi-rs/canvas",
+      "scope": "dev",
+      "used": true,
+      "version": "1.2.0"
+    },
+    {
+      "license": "MIT",
+      "name": "@next/bundle-analyzer",
+      "scope": "dev",
+      "used": true,
+      "version": "15.5.29"
+    },
+    {
+      "license": "Apache-2.0",
+      "name": "@playwright/test",
+      "scope": "dev",
+      "used": true,
+      "version": "1.65.1"
+    },
+    {
+      "license": "Apache-2.0",
+      "name": "@prisma/adapter-better-sqlite3",
+      "scope": "runtime",
+      "used": true,
+      "version": "7.10.1"
+    },
+    {
+      "license": "Apache-2.0",
+      "name": "@prisma/adapter-pg",
+      "scope": "runtime",
+      "used": true,
+      "version": "7.10.1"
+    },
+    {
+      "license": "Apache-2.0",
+      "name": "@prisma/client",
+      "scope": "runtime",
+      "used": true,
+      "version": "7.10.1"
+    },
+    {
+      "license": "MIT",
+      "name": "@react-three/drei",
+      "scope": "runtime",
+      "used": true,
+      "version": "10.7.8"
+    },
+    {
+      "license": "MIT",
+      "name": "@react-three/fiber",
+      "scope": "runtime",
+      "used": true,
+      "version": "9.7.0"
+    },
+    {
+      "license": "MIT",
+      "name": "@react-three/postprocessing",
+      "scope": "runtime",
+      "used": true,
+      "version": "3.0.4"
+    },
+    {
+      "license": "MIT",
+      "name": "@supabase/supabase-js",
+      "scope": "runtime",
+      "used": true,
+      "version": "2.119.2"
+    },
+    {
+      "license": "MIT",
+      "name": "@swc/jest",
+      "scope": "dev",
+      "used": true,
+      "version": "0.2.39"
+    },
+    {
+      "license": "MIT",
+      "name": "@tailwindcss/postcss",
+      "scope": "dev",
+      "used": true,
+      "version": "4.3.5"
+    },
+    {
+      "license": "MIT",
+      "name": "@tanstack/react-virtual",
+      "scope": "runtime",
+      "used": false,
+      "version": "3.14.26"
+    },
+    {
+      "license": "Apache-2.0 OR MIT",
+      "name": "@tauri-apps/api",
+      "scope": "runtime",
+      "used": false,
+      "version": "2.12.5"
+    },
+    {
+      "license": "Apache-2.0 OR MIT",
+      "name": "@tauri-apps/cli",
+      "scope": "runtime",
+      "used": true,
+      "version": "2.12.6"
+    },
+    {
+      "license": "MIT",
+      "name": "@testing-library/dom",
+      "scope": "dev",
+      "used": false,
+      "version": "10.4.2"
+    },
+    {
+      "license": "MIT",
+      "name": "@testing-library/jest-dom",
+      "scope": "dev",
+      "used": false,
+      "version": "6.9.1"
+    },
+    {
+      "license": "MIT",
+      "name": "@testing-library/react",
+      "scope": "dev",
+      "used": false,
+      "version": "16.3.3"
+    },
+    {
+      "license": "MIT",
+      "name": "@testing-library/user-event",
+      "scope": "dev",
+      "used": false,
+      "version": "14.6.13"
+    },
+    {
+      "license": "MIT",
+      "name": "@types/bcryptjs",
+      "scope": "dev",
+      "used": true,
+      "version": "2.4.6"
+    },
+    {
+      "license": "MIT",
+      "name": "@types/csv-parse",
+      "scope": "runtime",
+      "used": true,
+      "version": "1.1.12"
+    },
+    {
+      "license": "MIT",
+      "name": "@types/jest",
+      "scope": "dev",
+      "used": true,
+      "version": "30.0.0"
+    },
+    {
+      "license": "MIT",
+      "name": "@types/leaflet",
+      "scope": "runtime",
+      "used": true,
+      "version": "1.9.22"
+    },
+    {
+      "license": "MIT",
+      "name": "@types/node",
+      "scope": "dev",
+      "used": true,
+      "version": "20.19.43"
+    },
+    {
+      "license": "MIT",
+      "name": "@types/nodemailer",
+      "scope": "dev",
+      "used": true,
+      "version": "7.0.12"
+    },
+    {
+      "license": "MIT",
+      "name": "@types/papaparse",
+      "scope": "dev",
+      "used": true,
+      "version": "5.5.2"
+    },
+    {
+      "license": "MIT",
+      "name": "@types/pg",
+      "scope": "dev",
+      "used": true,
+      "version": "8.23.1"
+    },
+    {
+      "license": "MIT",
+      "name": "@types/react",
+      "scope": "dev",
+      "used": true,
+      "version": "19.3.0"
+    },
+    {
+      "license": "MIT",
+      "name": "@types/react-dom",
+      "scope": "dev",
+      "used": true,
+      "version": "19.3.0"
+    },
+    {
+      "license": "MIT",
+      "name": "@types/supertest",
+      "scope": "dev",
+      "used": true,
+      "version": "6.0.3"
+    },
+    {
+      "license": "MIT",
+      "name": "@types/three",
+      "scope": "dev",
+      "used": true,
+      "version": "0.165.0"
+    },
+    {
+      "license": "MIT",
+      "name": "@types/xlsx",
+      "scope": "runtime",
+      "used": true,
+      "version": "0.0.35"
+    },
+    {
+      "license": "MIT",
+      "name": "@types/xml2js",
+      "scope": "runtime",
+      "used": true,
+      "version": "0.4.14"
+    },
+    {
+      "license": "MIT",
+      "name": "@typescript-eslint/eslint-plugin",
+      "scope": "dev",
+      "used": false,
+      "version": "8.73.0"
+    },
+    {
+      "license": "MIT",
+      "name": "@typescript-eslint/parser",
+      "scope": "dev",
+      "used": false,
+      "version": "8.73.0"
+    },
+    {
+      "license": "Apache-2.0",
+      "name": "apache-arrow",
+      "scope": "runtime",
+      "used": true,
+      "version": "17.0.0"
+    },
+    {
+      "license": "MIT",
+      "name": "apexcharts",
+      "scope": "runtime",
+      "used": true,
+      "version": "4.7.0"
+    },
+    {
+      "license": "MPL-2.0",
+      "name": "axe-core",
+      "scope": "dev",
+      "used": false,
+      "version": "4.14.1"
+    },
+    {
+      "license": "MIT",
+      "name": "bcryptjs",
+      "scope": "runtime",
+      "used": true,
+      "version": "2.4.3"
+    },
+    {
+      "license": "MIT",
+      "name": "clsx",
+      "scope": "runtime",
+      "used": true,
+      "version": "2.1.1"
+    },
+    {
+      "license": "MIT",
+      "name": "csv-parse",
+      "scope": "runtime",
+      "used": true,
+      "version": "7.0.3"
+    },
+    {
+      "license": "MIT",
+      "name": "decimal.js",
+      "scope": "runtime",
+      "used": true,
+      "version": "10.6.0"
+    },
+    {
+      "license": "BSD-2-Clause",
+      "name": "dotenv",
+      "scope": "dev",
+      "used": true,
+      "version": "18.0.10"
+    },
+    {
+      "license": "Apache-2.0",
+      "name": "echarts",
+      "scope": "runtime",
+      "used": true,
+      "version": "6.1.0"
+    },
+    {
+      "license": "MIT",
+      "name": "esbuild",
+      "scope": "runtime",
+      "used": true,
+      "version": "0.28.2"
+    },
+    {
+      "license": "MIT",
+      "name": "eslint",
+      "scope": "dev",
+      "used": true,
+      "version": "8.57.1"
+    },
+    {
+      "license": "MIT",
+      "name": "eslint-config-next",
+      "scope": "dev",
+      "used": false,
+      "version": "14.2.35"
+    },
+    {
+      "license": "MIT",
+      "name": "eslint-config-prettier",
+      "scope": "dev",
+      "used": false,
+      "version": "9.1.2"
+    },
+    {
+      "license": "MIT",
+      "name": "eslint-plugin-import",
+      "scope": "dev",
+      "used": false,
+      "version": "2.32.0"
+    },
+    {
+      "license": "MIT",
+      "name": "framer-motion",
+      "scope": "runtime",
+      "used": true,
+      "version": "11.18.2"
+    },
+    {
+      "license": "ISC",
+      "name": "idb",
+      "scope": "runtime",
+      "used": true,
+      "version": "8.0.4"
+    },
+    {
+      "license": "MIT",
+      "name": "jest",
+      "scope": "dev",
+      "used": true,
+      "version": "30.5.2"
+    },
+    {
+      "license": "MIT",
+      "name": "jest-environment-jsdom",
+      "scope": "dev",
+      "used": false,
+      "version": "30.5.2"
+    },
+    {
+      "license": "MIT",
+      "name": "jose",
+      "scope": "runtime",
+      "used": true,
+      "version": "5.10.0"
+    },
+    {
+      "license": "BSD-2-Clause",
+      "name": "leaflet",
+      "scope": "runtime",
+      "used": true,
+      "version": "1.9.4"
+    },
+    {
+      "license": "ISC",
+      "name": "lucide-react",
+      "scope": "runtime",
+      "used": true,
+      "version": "0.469.0"
+    },
+    {
+      "license": "Apache-2.0",
+      "name": "mongodb",
+      "scope": "runtime",
+      "used": true,
+      "version": "7.9.1"
+    },
+    {
+      "license": "MIT",
+      "name": "mysql2",
+      "scope": "runtime",
+      "used": true,
+      "version": "3.24.6"
+    },
+    {
+      "license": "MIT",
+      "name": "next",
+      "scope": "runtime",
+      "used": true,
+      "version": "15.5.29"
+    },
+    {
+      "license": "ISC",
+      "name": "next-auth",
+      "scope": "runtime",
+      "used": true,
+      "version": "4.24.15"
+    },
+    {
+      "license": "MIT-0",
+      "name": "nodemailer",
+      "scope": "runtime",
+      "used": true,
+      "version": "10.6.1"
+    },
+    {
+      "license": "MIT",
+      "name": "papaparse",
+      "scope": "runtime",
+      "used": true,
+      "version": "5.7.1"
+    },
+    {
+      "license": "MIT",
+      "name": "pg",
+      "scope": "runtime",
+      "used": true,
+      "version": "8.23.1"
+    },
+    {
+      "license": "MIT",
+      "name": "pino",
+      "scope": "runtime",
+      "used": true,
+      "version": "10.4.0"
+    },
+    {
+      "license": "Apache-2.0",
+      "name": "playwright",
+      "scope": "runtime",
+      "used": true,
+      "version": "1.65.1"
+    },
+    {
+      "license": "MIT",
+      "name": "postcss",
+      "scope": "dev",
+      "used": true,
+      "version": "8.5.33"
+    },
+    {
+      "license": "Zlib",
+      "name": "postprocessing",
+      "scope": "runtime",
+      "used": true,
+      "version": "6.38.0"
+    },
+    {
+      "license": "MIT",
+      "name": "prettier",
+      "scope": "dev",
+      "used": true,
+      "version": "3.10.1"
+    },
+    {
+      "license": "Apache-2.0",
+      "name": "prisma",
+      "scope": "runtime",
+      "used": true,
+      "version": "7.10.1"
+    },
+    {
+      "license": "MPL-2.0",
+      "name": "pyodide",
+      "scope": "runtime",
+      "used": true,
+      "version": "314.0.8"
+    },
+    {
+      "license": "MIT",
+      "name": "react",
+      "scope": "runtime",
+      "used": true,
+      "version": "19.2.8"
+    },
+    {
+      "license": "SEE LICENSE IN LICENSE",
+      "name": "react-apexcharts",
+      "scope": "runtime",
+      "used": true,
+      "version": "1.9.0"
+    },
+    {
+      "license": "MIT",
+      "name": "react-dom",
+      "scope": "runtime",
+      "used": true,
+      "version": "19.2.8"
+    },
+    {
+      "license": "Hippocratic-2.1",
+      "name": "react-leaflet",
+      "scope": "runtime",
+      "used": true,
+      "version": "5.0.0"
+    },
+    {
+      "license": "MIT",
+      "name": "react-markdown",
+      "scope": "runtime",
+      "used": true,
+      "version": "10.1.0"
+    },
+    {
+      "license": "MIT",
+      "name": "read-excel-file",
+      "scope": "runtime",
+      "used": true,
+      "version": "5.8.8"
+    },
+    {
+      "license": "MIT",
+      "name": "remark-gfm",
+      "scope": "runtime",
+      "used": true,
+      "version": "4.0.1"
+    },
+    {
+      "license": "Apache-2.0",
+      "name": "sharp",
+      "scope": "dev",
+      "used": true,
+      "version": "0.35.5"
+    },
+    {
+      "license": "MIT",
+      "name": "stripe",
+      "scope": "runtime",
+      "used": true,
+      "version": "23.2.0"
+    },
+    {
+      "license": "MIT",
+      "name": "supertest",
+      "scope": "dev",
+      "used": true,
+      "version": "7.3.2"
+    },
+    {
+      "license": "MIT",
+      "name": "tailwind-merge",
+      "scope": "runtime",
+      "used": true,
+      "version": "2.6.2"
+    },
+    {
+      "license": "MIT",
+      "name": "tailwindcss",
+      "scope": "dev",
+      "used": true,
+      "version": "4.3.5"
+    },
+    {
+      "license": "MIT",
+      "name": "three",
+      "scope": "runtime",
+      "used": true,
+      "version": "0.165.0"
+    },
+    {
+      "license": "MIT",
+      "name": "tsx",
+      "scope": "runtime",
+      "used": true,
+      "version": "4.23.15"
+    },
+    {
+      "license": "MIT",
+      "name": "twilio",
+      "scope": "runtime",
+      "used": true,
+      "version": "6.3.1"
+    },
+    {
+      "license": "Apache-2.0",
+      "name": "typescript",
+      "scope": "dev",
+      "used": true,
+      "version": "6.0.3"
+    },
+    {
+      "license": "MIT",
+      "name": "uuid",
+      "scope": "runtime",
+      "used": true,
+      "version": "11.1.1"
+    },
+    {
+      "license": "MIT",
+      "name": "vite",
+      "scope": "runtime",
+      "used": true,
+      "version": "8.3.8"
+    },
+    {
+      "license": "MIT",
+      "name": "workbox-window",
+      "scope": "runtime",
+      "used": true,
+      "version": "7.4.1"
+    },
+    {
+      "license": "Apache-2.0",
+      "name": "workerpool",
+      "scope": "runtime",
+      "used": false,
+      "version": "6.5.1"
+    },
+    {
+      "license": "Apache-2.0",
+      "name": "xlsx",
+      "scope": "runtime",
+      "used": true,
+      "version": "0.20.3"
+    },
+    {
+      "license": "MIT",
+      "name": "xml-crypto",
+      "scope": "runtime",
+      "used": true,
+      "version": "6.4.0"
+    },
+    {
+      "license": "MIT",
+      "name": "xml2js",
+      "scope": "runtime",
+      "used": true,
+      "version": "0.6.2"
+    },
+    {
+      "license": "MIT",
+      "name": "y-indexeddb",
+      "scope": "runtime",
+      "used": true,
+      "version": "9.0.12"
+    },
+    {
+      "license": "MIT",
+      "name": "yjs",
+      "scope": "runtime",
+      "used": true,
+      "version": "13.6.33"
+    },
+    {
+      "license": "MIT",
+      "name": "zod",
+      "scope": "runtime",
+      "used": true,
+      "version": "3.25.76"
+    }
+  ],
+  "licenseExceptions": [
+    {
+      "expires": "2027-03-31",
+      "license": "SEE LICENSE IN LICENSE",
+      "name": "react-apexcharts"
+    }
+  ],
+  "missingFromInstall": [],
+  "runtimeImportsOfDevPackages": [],
+  "schemaVersion": 1,
+  "unusedReviewed": [
+    {
+      "name": "@tanstack/react-virtual",
+      "reason": "Reserved for the virtualised ledger tables; introduced with the TanStack Query migration and exercised by the table work in the performance roadmap.",
+      "target": "2027-03-31"
+    },
+    {
+      "name": "@tauri-apps/api",
+      "reason": "Desktop shell bridge used by the Tauri packaging target; referenced from the native layer rather than TypeScript imports.",
+      "target": "2027-03-31"
+    },
+    {
+      "name": "workerpool",
+      "reason": "Reserved for the off-main-thread reconciliation workers; loaded dynamically by the worker bootstrap.",
+      "target": "2027-03-31"
+    }
+  ],
+  "unusedRuntime": [],
+  "weakCopyleft": [
+    {
+      "license": "MPL-2.0",
+      "name": "@axe-core/playwright"
+    },
+    {
+      "license": "MPL-2.0",
+      "name": "axe-core"
+    },
+    {
+      "license": "MPL-2.0",
+      "name": "pyodide"
+    },
+    {
+      "license": "Hippocratic-2.1",
+      "name": "react-leaflet"
+    }
+  ]
+}

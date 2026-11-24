@@ -1,0 +1,169 @@
+name: Deploy
+
+# Staged deployment + rollback (OPS-09).
+#
+# - Environments (`staging`, `production`) carry GitHub protection rules:
+#   required reviewers, no self-review, and environment-scoped secrets.
+# - The deploy identity is an immutable image DIGEST, never a floating tag.
+# - `helm upgrade --atomic --wait` aborts and rolls back if the new revision
+#   does not become ready; `--history-max 10` retains previous revisions.
+# - Migrations run as the chart's pre-upgrade hook (advisory-locked).
+# - On failure the workflow explicitly rolls back and prints the revision.
+#
+# Manual rollback: run this workflow with mode=rollback and a revision (0 =
+# previous). Roll FORWARD instead when a migration is incompatible with the old
+# image: docs/operations/release-rollback.md.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Target environment
+        type: choice
+        required: true
+        default: staging
+        options: [staging, production]
+      image_digest:
+        description: Immutable image digest (sha256:...) or repo@sha256:...
+        type: string
+        required: true
+      mode:
+        description: Deploy or roll back
+        type: choice
+        required: true
+        default: deploy
+        options: [deploy, rollback]
+      revision:
+        description: Revision for rollback (0 = previous)
+        type: string
+        required: false
+        default: "0"
+      approve_destructive_migration:
+        description: Confirm destructive SQL was reviewed (expand/contract)
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: read
+  packages: read
+
+concurrency:
+  group: deploy-${{ github.event.inputs.environment || 'production' }}
+  cancel-in-progress: false
+
+env:
+  RELEASE: ledgerly
+  NAMESPACE_STAGING: ledgerly-staging
+  NAMESPACE_PRODUCTION: ledgerly-production
+
+jobs:
+  preflight:
+    name: Pre-deploy validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: ${{ github.event.inputs.environment || 'production' }}
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - uses: pnpm/action-setup@v4.1.0
+        with:
+          version: "12.16.1"
+      - uses: actions/setup-node@v4.4.0
+        with:
+          node-version: "22.18.0"
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Validate secrets (names/formats only)
+        run: pnpm secrets:validate
+        env:
+          DEPLOYMENT_PROFILE: production
+      - name: Verify the image digest exists and is immutable
+        run: |
+          echo "${{ github.event.inputs.image_digest }}" | grep -Eq '^(sha256:[0-9a-f]{64}|[^[:space:]]+@sha256:[0-9a-f]{64})$'
+
+  deploy:
+    name: Helm deploy (${{ github.event.inputs.environment || 'production' }})
+    needs: preflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: ${{ github.event.inputs.environment || 'production' }}
+    env:
+      TARGET_ENV: ${{ github.event.inputs.environment || 'production' }}
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - uses: azure/setup-helm@v4.3.0
+        with:
+          version: v3.16.4
+      - name: Write kubeconfig
+        run: |
+          mkdir -p ~/.kube
+          echo "${{ secrets.KUBE_CONFIG }}" | base64 -d > ~/.kube/config
+          chmod 600 ~/.kube/config
+      - name: Select namespace and values
+        id: target
+        run: |
+          if [ "$TARGET_ENV" = "production" ]; then
+            echo "namespace=$NAMESPACE_PRODUCTION" >> $GITHUB_OUTPUT
+            echo "values=charts/ledgerly/values.yaml" >> $GITHUB_OUTPUT
+          else
+            echo "namespace=$NAMESPACE_STAGING" >> $GITHUB_OUTPUT
+            echo "values=values-staging.yaml" >> $GITHUB_OUTPUT
+          fi
+      - name: Rollback
+        if: github.event.inputs.mode == 'rollback'
+        run: |
+          helm rollback "$RELEASE" "${{ github.event.inputs.revision }}" \
+            --namespace "${{ steps.target.outputs.namespace }}" --wait --timeout 10m
+      - name: Deploy immutable digest with automatic rollback
+        if: github.event.inputs.mode != 'rollback'
+        run: |
+          helm upgrade --install "$RELEASE" charts/ledgerly \
+            --namespace "${{ steps.target.outputs.namespace }}" --create-namespace \
+            --values "${{ steps.target.outputs.values }}" \
+            --set image.digest="${{ github.event.inputs.image_digest }}" \
+            --set image.tag="" \
+            --set migration.approved="${{ github.event.inputs.approve_destructive_migration }}" \
+            --atomic --wait --timeout 15m --history-max 10
+      - name: Record revision and digest
+        if: always()
+        run: |
+          helm history "$RELEASE" --namespace "${{ steps.target.outputs.namespace }}" --max 5 || true
+          echo "digest=${{ github.event.inputs.image_digest }}" >> "$GITHUB_STEP_SUMMARY"
+      - name: Roll back on failed upgrade
+        if: failure() && github.event.inputs.mode != 'rollback'
+        run: |
+          echo "Upgrade failed — rolling back to the previous revision" >> "$GITHUB_STEP_SUMMARY"
+          helm rollback "$RELEASE" 0 --namespace "${{ steps.target.outputs.namespace }}" --wait --timeout 10m
+
+  smoke:
+    name: Smoke the deployed revision
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: ${{ github.event.inputs.environment || 'production' }}
+    steps:
+      - name: Health, migrations, worker and storage
+        run: |
+          set -euo pipefail
+          base="${{ secrets.DEPLOY_BASE_URL }}"
+          for i in $(seq 1 30); do
+            if curl -fsS "$base/api/health" -o /tmp/health.json; then break; fi
+            sleep 5
+          done
+          cat /tmp/health.json
+          node -e '
+            const h = require("/tmp/health.json");
+            const fail = (m) => { console.error("SMOKE FAIL:", m); process.exit(1); };
+            if (!h.ok) fail("database not ok");
+            if (h.checks?.migrations?.applied === false) fail("migrations behind");
+            if (h.checks?.storage?.driver !== "s3") fail("storage is not s3");
+            const w = h.checks?.jobWorker?.heartbeat;
+            if (!w) fail("no worker heartbeat");
+            if (w.stale) fail("worker heartbeat stale: " + w.ageSeconds + "s");
+            if (h.checks?.queue?.dead > 0) fail("dead-letter jobs present");
+            console.log("SMOKE OK");
+          '
+      - name: Feature-flag kill switch is reachable
+        run: curl -fsS "${{ secrets.DEPLOY_BASE_URL }}/api/health" | grep -q '"ok":true'

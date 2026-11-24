@@ -1,0 +1,38 @@
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    groups:
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
+      next-react:
+        patterns: ["next", "react", "react-dom", "eslint-config-next"]
+      prisma:
+        patterns: ["prisma", "@prisma/*"]
+      testing:
+        patterns: ["jest", "@jest/*", "@testing-library/*", "@playwright/*", "playwright", "axe-core", "@axe-core/*"]
+      tooling:
+        patterns: ["typescript", "eslint", "@typescript-eslint/*", "prettier", "tailwindcss", "@tailwindcss/*"]
+    labels:
+      - dependencies
+      - governance
+    commit-message:
+      prefix: "deps"
+      include: "scope"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 3
+    labels:
+      - dependencies
+      - governance
+    commit-message:
+      prefix: "ci"

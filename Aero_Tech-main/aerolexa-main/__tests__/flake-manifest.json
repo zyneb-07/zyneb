@@ -1,0 +1,73 @@
+/** QA-08: Flake manifest with ownership and expiry.
+ *
+ * This file tracks flaky tests that have been detected and quarantined.
+ * Quarantined tests do not block the main CI gate but run in a separate
+ * job. Each entry requires an owner and expiry date.
+ *
+ * Format:
+ * {
+ *   "testId": {
+ *     "description": "Human-readable description",
+ *     "owner": "team-or-person",
+ *     "issue": "Issue number or description",
+ *     "expiry": "YYYY-MM-DD",
+ *     "detectionRuns": 5,
+ *     "lastObserved": "YYYY-MM-DD",
+ *     "quarantineReason": "Brief reason for quarantine",
+ *     "fixPlan": "Description of the planned fix",
+ *     "status": "quarantined|monitoring|fixed"
+ *   }
+ * }
+ */
+
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["description", "owner", "issue", "expiry", "detectionRuns", "lastObserved", "quarantineReason", "fixPlan", "status"],
+  "properties": {
+    "testId": {
+      "type": "string",
+      "description": "Unique test identifier (filePath::testName)",
+      "pattern": "^__tests__/.*::.+$"
+    },
+    "description": {
+      "type": "string",
+      "description": "Human-readable test description"
+    },
+    "owner": {
+      "type": "string",
+      "description": "Team or person responsible for fixing"
+    },
+    "issue": {
+      "type": "string",
+      "description": "Issue number or description of the flakiness cause"
+    },
+    "expiry": {
+      "type": "string",
+      "description": "Date after which quarantine auto-removes (YYYY-MM-DD)",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "detectionRuns": {
+      "type": "integer",
+      "description": "Number of consecutive runs that detected the flake"
+    },
+    "lastObserved": {
+      "type": "string",
+      "description": "Date the flake was last observed (YYYY-MM-DD)"
+    },
+    "quarantineReason": {
+      "type": "string",
+      "description": "Brief reason why the test was quarantined"
+    },
+    "fixPlan": {
+      "type": "string",
+      "description": "Plan to fix the flakiness root cause"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["quarantined", "monitoring", "fixed"],
+      "description": "Current status of the test"
+    }
+  }
+}

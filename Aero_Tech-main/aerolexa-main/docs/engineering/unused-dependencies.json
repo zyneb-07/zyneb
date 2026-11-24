@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "note": "Dependencies with no static reference that are deliberately kept. Each entry needs a reason, owner and review target; the dependency audit fails for unreviewed unused packages.",
+  "reviewed": [
+    {
+      "package": "@tanstack/react-virtual",
+      "reason": "Reserved for the virtualised ledger tables; introduced with the TanStack Query migration and exercised by the table work in the performance roadmap.",
+      "owner": "product-web",
+      "target": "2027-03-31"
+    },
+    {
+      "package": "@tauri-apps/api",
+      "reason": "Desktop shell bridge used by the Tauri packaging target; referenced from the native layer rather than TypeScript imports.",
+      "owner": "build-platform",
+      "target": "2027-03-31"
+    },
+    {
+      "package": "workerpool",
+      "reason": "Reserved for the off-main-thread reconciliation workers; loaded dynamically by the worker bootstrap.",
+      "owner": "engine-platform",
+      "target": "2027-03-31"
+    }
+  ]
+}

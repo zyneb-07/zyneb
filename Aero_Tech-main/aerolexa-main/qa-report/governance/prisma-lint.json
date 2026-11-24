@@ -1,0 +1,2374 @@
+{
+  "byRule": {
+    "field-naming": 1,
+    "fk-unindexed": 171,
+    "money-string": 13,
+    "tenant-key-nullable": 30,
+    "tenant-key-unindexed": 21
+  },
+  "models": 151,
+  "schemaVersion": 1,
+  "violationCount": 236,
+  "violations": [
+    {
+      "detail": "Field is not camelCase",
+      "field": "form26Q_27Q",
+      "id": "field-naming:TdsEntry:form26Q_27Q",
+      "model": "TdsEntry",
+      "owner": "data-platform",
+      "rule": "field-naming",
+      "severity": "low",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key groupId has no supporting index",
+      "field": "groupId",
+      "id": "fk-unindexed:Account:groupId",
+      "model": "Account",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key parentId has no supporting index",
+      "field": "parentId",
+      "id": "fk-unindexed:Account:parentId",
+      "model": "Account",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key actorId has no supporting index",
+      "field": "actorId",
+      "id": "fk-unindexed:Activity:actorId",
+      "model": "Activity",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key approvedById has no supporting index",
+      "field": "approvedById",
+      "id": "fk-unindexed:AdjustmentJournal:approvedById",
+      "model": "AdjustmentJournal",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key createdById has no supporting index",
+      "field": "createdById",
+      "id": "fk-unindexed:AdjustmentJournal:createdById",
+      "model": "AdjustmentJournal",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key postedById has no supporting index",
+      "field": "postedById",
+      "id": "fk-unindexed:AdjustmentJournal:postedById",
+      "model": "AdjustmentJournal",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key reversedFromId has no supporting index",
+      "field": "reversedFromId",
+      "id": "fk-unindexed:AdjustmentJournal:reversedFromId",
+      "model": "AdjustmentJournal",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key createdById has no supporting index",
+      "field": "createdById",
+      "id": "fk-unindexed:Analysis:createdById",
+      "model": "Analysis",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key datasetVersionId has no supporting index",
+      "field": "datasetVersionId",
+      "id": "fk-unindexed:Analysis:datasetVersionId",
+      "model": "Analysis",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key analysisId has no supporting index",
+      "field": "analysisId",
+      "id": "fk-unindexed:AnalysisDataset:analysisId",
+      "model": "AnalysisDataset",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key createdById has no supporting index",
+      "field": "createdById",
+      "id": "fk-unindexed:AnalysisVersion:createdById",
+      "model": "AnalysisVersion",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key datasetVersionId has no supporting index",
+      "field": "datasetVersionId",
+      "id": "fk-unindexed:AnalysisVersion:datasetVersionId",
+      "model": "AnalysisVersion",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key updatedById has no supporting index",
+      "field": "updatedById",
+      "id": "fk-unindexed:AssistantOrganizationSetting:updatedById",
+      "model": "AssistantOrganizationSetting",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key bookId has no supporting index",
+      "field": "bookId",
+      "id": "fk-unindexed:AssistantRun:bookId",
+      "model": "AssistantRun",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key resultId has no supporting index",
+      "field": "resultId",
+      "id": "fk-unindexed:AssistantToolCall:resultId",
+      "model": "AssistantToolCall",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key organizationId has no supporting index",
+      "field": "organizationId",
+      "id": "fk-unindexed:AuditLog:organizationId",
+      "model": "AuditLog",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key targetId has no supporting index",
+      "field": "targetId",
+      "id": "fk-unindexed:AuditLog:targetId",
+      "model": "AuditLog",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key userId has no supporting index",
+      "field": "userId",
+      "id": "fk-unindexed:AuditLog:userId",
+      "model": "AuditLog",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key importedById has no supporting index",
+      "field": "importedById",
+      "id": "fk-unindexed:BankFeed:importedById",
+      "model": "BankFeed",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key reconciledById has no supporting index",
+      "field": "reconciledById",
+      "id": "fk-unindexed:BankFeed:reconciledById",
+      "model": "BankFeed",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key createdById has no supporting index",
+      "field": "createdById",
+      "id": "fk-unindexed:BankMatchRule:createdById",
+      "model": "BankMatchRule",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key matchRuleId has no supporting index",
+      "field": "matchRuleId",
+      "id": "fk-unindexed:BankTransaction:matchRuleId",
+      "model": "BankTransaction",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key overrideById has no supporting index",
+      "field": "overrideById",
+      "id": "fk-unindexed:BankTransaction:overrideById",
+      "model": "BankTransaction",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key organizationId has no supporting index",
+      "field": "organizationId",
+      "id": "fk-unindexed:Book:organizationId",
+      "model": "Book",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key organizationId has no supporting index",
+      "field": "organizationId",
+      "id": "fk-unindexed:BookVoucher:organizationId",
+      "model": "BookVoucher",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key createdById has no supporting index",
+      "field": "createdById",
+      "id": "fk-unindexed:CarryForward:createdById",
+      "model": "CarryForward",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key postedById has no supporting index",
+      "field": "postedById",
+      "id": "fk-unindexed:CarryForward:postedById",
+      "model": "CarryForward",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key validatedById has no supporting index",
+      "field": "validatedById",
+      "id": "fk-unindexed:CarryForward:validatedById",
+      "model": "CarryForward",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key accountId has no supporting index",
+      "field": "accountId",
+      "id": "fk-unindexed:CarryForwardLine:accountId",
+      "model": "CarryForwardLine",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key projectId has no supporting index",
+      "field": "projectId",
+      "id": "fk-unindexed:Chat:projectId",
+      "model": "Chat",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key createdById has no supporting index",
+      "field": "createdById",
+      "id": "fk-unindexed:ClientComplianceProfile:createdById",
+      "model": "ClientComplianceProfile",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key updatedById has no supporting index",
+      "field": "updatedById",
+      "id": "fk-unindexed:ClientComplianceProfile:updatedById",
+      "model": "ClientComplianceProfile",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key updatedById has no supporting index",
+      "field": "updatedById",
+      "id": "fk-unindexed:ClientComplianceStatus:updatedById",
+      "model": "ClientComplianceStatus",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key recordedById has no supporting index",
+      "field": "recordedById",
+      "id": "fk-unindexed:ClientConsent:recordedById",
+      "model": "ClientConsent",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key bookId has no supporting index",
+      "field": "bookId",
+      "id": "fk-unindexed:ClientDocumentRequest:bookId",
+      "model": "ClientDocumentRequest",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key fulfilledByUploadId has no supporting index",
+      "field": "fulfilledByUploadId",
+      "id": "fk-unindexed:ClientDocumentRequest:fulfilledByUploadId",
+      "model": "ClientDocumentRequest",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key requestedById has no supporting index",
+      "field": "requestedById",
+      "id": "fk-unindexed:ClientDocumentRequest:requestedById",
+      "model": "ClientDocumentRequest",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key createdById has no supporting index",
+      "field": "createdById",
+      "id": "fk-unindexed:ClientPortalAccount:createdById",
+      "model": "ClientPortalAccount",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key createdById has no supporting index",
+      "field": "createdById",
+      "id": "fk-unindexed:ClientPortalToken:createdById",
+      "model": "ClientPortalToken",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key tokenId has no supporting index",
+      "field": "tokenId",
+      "id": "fk-unindexed:ClientPortalUpload:tokenId",
+      "model": "ClientPortalUpload",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key approvedById has no supporting index",
+      "field": "approvedById",
+      "id": "fk-unindexed:ClosingEntry:approvedById",
+      "model": "ClosingEntry",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key createdById has no supporting index",
+      "field": "createdById",
+      "id": "fk-unindexed:ClosingEntry:createdById",
+      "model": "ClosingEntry",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key postedById has no supporting index",
+      "field": "postedById",
+      "id": "fk-unindexed:ClosingEntry:postedById",
+      "model": "ClosingEntry",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key accountId has no supporting index",
+      "field": "accountId",
+      "id": "fk-unindexed:ClosingEntryLine:accountId",
+      "model": "ClosingEntryLine",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key createdById has no supporting index",
+      "field": "createdById",
+      "id": "fk-unindexed:CoaMapping:createdById",
+      "model": "CoaMapping",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key replicaId has no supporting index",
+      "field": "replicaId",
+      "id": "fk-unindexed:CollaborativeUpdate:replicaId",
+      "model": "CollaborativeUpdate",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key authorId has no supporting index",
+      "field": "authorId",
+      "id": "fk-unindexed:Comment:authorId",
+      "model": "Comment",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key parentId has no supporting index",
+      "field": "parentId",
+      "id": "fk-unindexed:Comment:parentId",
+      "model": "Comment",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key organizationId has no supporting index",
+      "field": "organizationId",
+      "id": "fk-unindexed:ComplianceEvent:organizationId",
+      "model": "ComplianceEvent",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key actorId has no supporting index",
+      "field": "actorId",
+      "id": "fk-unindexed:ComplianceEvidence:actorId",
+      "model": "ComplianceEvidence",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key actorId has no supporting index",
+      "field": "actorId",
+      "id": "fk-unindexed:ComplianceFilingEvent:actorId",
+      "model": "ComplianceFilingEvent",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key createdById has no supporting index",
+      "field": "createdById",
+      "id": "fk-unindexed:ComplianceFilingRun:createdById",
+      "model": "ComplianceFilingRun",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key reviewerId has no supporting index",
+      "field": "reviewerId",
+      "id": "fk-unindexed:ComplianceFilingRun:reviewerId",
+      "model": "ComplianceFilingRun",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key updatedById has no supporting index",
+      "field": "updatedById",
+      "id": "fk-unindexed:ComplianceFilingRun:updatedById",
+      "model": "ComplianceFilingRun",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key createdById has no supporting index",
+      "field": "createdById",
+      "id": "fk-unindexed:Connector:createdById",
+      "model": "Connector",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key createdById has no supporting index",
+      "field": "createdById",
+      "id": "fk-unindexed:CustomMetric:createdById",
+      "model": "CustomMetric",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key createdById has no supporting index",
+      "field": "createdById",
+      "id": "fk-unindexed:Dashboard:createdById",
+      "model": "Dashboard",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key createdById has no supporting index",
+      "field": "createdById",
+      "id": "fk-unindexed:DataAlert:createdById",
+      "model": "DataAlert",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key createdById has no supporting index",
+      "field": "createdById",
+      "id": "fk-unindexed:Dataset:createdById",
+      "model": "Dataset",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key derivedDatasetId has no supporting index",
+      "field": "derivedDatasetId",
+      "id": "fk-unindexed:DatasetProvenance:derivedDatasetId",
+      "model": "DatasetProvenance",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key createdById has no supporting index",
+      "field": "createdById",
+      "id": "fk-unindexed:DatasetVersion:createdById",
+      "model": "DatasetVersion",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key previousVersionId has no supporting index",
+      "field": "previousVersionId",
+      "id": "fk-unindexed:DatasetVersion:previousVersionId",
+      "model": "DatasetVersion",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key entityFromId has no supporting index",
+      "field": "entityFromId",
+      "id": "fk-unindexed:EliminationLineItem:entityFromId",
+      "model": "EliminationLineItem",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key entityToId has no supporting index",
+      "field": "entityToId",
+      "id": "fk-unindexed:EliminationLineItem:entityToId",
+      "model": "EliminationLineItem",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key retainedById has no supporting index",
+      "field": "retainedById",
+      "id": "fk-unindexed:Engagement:retainedById",
+      "model": "Engagement",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key actorId has no supporting index",
+      "field": "actorId",
+      "id": "fk-unindexed:EngagementChangeLog:actorId",
+      "model": "EngagementChangeLog",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key changeRequestId has no supporting index",
+      "field": "changeRequestId",
+      "id": "fk-unindexed:EngagementChangeLog:changeRequestId",
+      "model": "EngagementChangeLog",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key targetId has no supporting index",
+      "field": "targetId",
+      "id": "fk-unindexed:EngagementChangeLog:targetId",
+      "model": "EngagementChangeLog",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key projectId has no supporting index",
+      "field": "projectId",
+      "id": "fk-unindexed:EngagementChangeRequest:projectId",
+      "model": "EngagementChangeRequest",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key requestedById has no supporting index",
+      "field": "requestedById",
+      "id": "fk-unindexed:EngagementChangeRequest:requestedById",
+      "model": "EngagementChangeRequest",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key targetId has no supporting index",
+      "field": "targetId",
+      "id": "fk-unindexed:EngagementChangeRequest:targetId",
+      "model": "EngagementChangeRequest",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key createdById has no supporting index",
+      "field": "createdById",
+      "id": "fk-unindexed:EngagementDeliverablePart:createdById",
+      "model": "EngagementDeliverablePart",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key organizationId has no supporting index",
+      "field": "organizationId",
+      "id": "fk-unindexed:EngagementDeliverablePart:organizationId",
+      "model": "EngagementDeliverablePart",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key engagementReportFormatId has no supporting index",
+      "field": "engagementReportFormatId",
+      "id": "fk-unindexed:EngagementDeliverableRedaction:engagementReportFormatId",
+      "model": "EngagementDeliverableRedaction",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key organizationId has no supporting index",
+      "field": "organizationId",
+      "id": "fk-unindexed:EngagementDeliverableRedaction:organizationId",
+      "model": "EngagementDeliverableRedaction",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key organizationId has no supporting index",
+      "field": "organizationId",
+      "id": "fk-unindexed:EngagementDeliverableSignOff:organizationId",
+      "model": "EngagementDeliverableSignOff",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key issuedById has no supporting index",
+      "field": "issuedById",
+      "id": "fk-unindexed:EngagementDeliverableVersion:issuedById",
+      "model": "EngagementDeliverableVersion",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key preparedById has no supporting index",
+      "field": "preparedById",
+      "id": "fk-unindexed:EngagementDeliverableVersion:preparedById",
+      "model": "EngagementDeliverableVersion",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key reviewedById has no supporting index",
+      "field": "reviewedById",
+      "id": "fk-unindexed:EngagementDeliverableVersion:reviewedById",
+      "model": "EngagementDeliverableVersion",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key signedOffById has no supporting index",
+      "field": "signedOffById",
+      "id": "fk-unindexed:EngagementDeliverableVersion:signedOffById",
+      "model": "EngagementDeliverableVersion",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key templateId has no supporting index",
+      "field": "templateId",
+      "id": "fk-unindexed:EngagementDeliverableVersion:templateId",
+      "model": "EngagementDeliverableVersion",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key udinVerifiedById has no supporting index",
+      "field": "udinVerifiedById",
+      "id": "fk-unindexed:EngagementDeliverableVersion:udinVerifiedById",
+      "model": "EngagementDeliverableVersion",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key assignedById has no supporting index",
+      "field": "assignedById",
+      "id": "fk-unindexed:EngagementMember:assignedById",
+      "model": "EngagementMember",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key requestId has no supporting index",
+      "field": "requestId",
+      "id": "fk-unindexed:ErrorReport:requestId",
+      "model": "ErrorReport",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key userId has no supporting index",
+      "field": "userId",
+      "id": "fk-unindexed:ErrorReport:userId",
+      "model": "ErrorReport",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key workspaceId has no supporting index",
+      "field": "workspaceId",
+      "id": "fk-unindexed:ErrorReport:workspaceId",
+      "model": "ErrorReport",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key createdById has no supporting index",
+      "field": "createdById",
+      "id": "fk-unindexed:EwayBill:createdById",
+      "model": "EwayBill",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key approvedById has no supporting index",
+      "field": "approvedById",
+      "id": "fk-unindexed:ExchangeRate:approvedById",
+      "model": "ExchangeRate",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key createdById has no supporting index",
+      "field": "createdById",
+      "id": "fk-unindexed:ExpenseRule:createdById",
+      "model": "ExpenseRule",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key organizationId has no supporting index",
+      "field": "organizationId",
+      "id": "fk-unindexed:FeatureFlag:organizationId",
+      "model": "FeatureFlag",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key userId has no supporting index",
+      "field": "userId",
+      "id": "fk-unindexed:FeatureFlag:userId",
+      "model": "FeatureFlag",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key workspaceId has no supporting index",
+      "field": "workspaceId",
+      "id": "fk-unindexed:FeatureFlag:workspaceId",
+      "model": "FeatureFlag",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key userId has no supporting index",
+      "field": "userId",
+      "id": "fk-unindexed:Feedback:userId",
+      "model": "Feedback",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key promotedById has no supporting index",
+      "field": "promotedById",
+      "id": "fk-unindexed:FilingRollout:promotedById",
+      "model": "FilingRollout",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key lockedById has no supporting index",
+      "field": "lockedById",
+      "id": "fk-unindexed:FiscalPeriodLock:lockedById",
+      "model": "FiscalPeriodLock",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key createdById has no supporting index",
+      "field": "createdById",
+      "id": "fk-unindexed:FixedAsset:createdById",
+      "model": "FixedAsset",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key updatedById has no supporting index",
+      "field": "updatedById",
+      "id": "fk-unindexed:FixedAsset:updatedById",
+      "model": "FixedAsset",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key bookId has no supporting index",
+      "field": "bookId",
+      "id": "fk-unindexed:GstEntity:bookId",
+      "model": "GstEntity",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key createdById has no supporting index",
+      "field": "createdById",
+      "id": "fk-unindexed:GstEntity:createdById",
+      "model": "GstEntity",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key createdById has no supporting index",
+      "field": "createdById",
+      "id": "fk-unindexed:GstFilingCampaign:createdById",
+      "model": "GstFilingCampaign",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key filedById has no supporting index",
+      "field": "filedById",
+      "id": "fk-unindexed:GstFilingCampaign:filedById",
+      "model": "GstFilingCampaign",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key createdById has no supporting index",
+      "field": "createdById",
+      "id": "fk-unindexed:GstInvoice:createdById",
+      "model": "GstInvoice",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key matchedById has no supporting index",
+      "field": "matchedById",
+      "id": "fk-unindexed:GstInvoice:matchedById",
+      "model": "GstInvoice",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key updatedById has no supporting index",
+      "field": "updatedById",
+      "id": "fk-unindexed:GstInvoice:updatedById",
+      "model": "GstInvoice",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key bookId has no supporting index",
+      "field": "bookId",
+      "id": "fk-unindexed:GstNotice:bookId",
+      "model": "GstNotice",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key workspaceId has no supporting index",
+      "field": "workspaceId",
+      "id": "fk-unindexed:GstNoticeResponse:workspaceId",
+      "model": "GstNoticeResponse",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key bookId has no supporting index",
+      "field": "bookId",
+      "id": "fk-unindexed:GstRegistration:bookId",
+      "model": "GstRegistration",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key bookId has no supporting index",
+      "field": "bookId",
+      "id": "fk-unindexed:GstSupplier:bookId",
+      "model": "GstSupplier",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key analysisId has no supporting index",
+      "field": "analysisId",
+      "id": "fk-unindexed:Insight:analysisId",
+      "model": "Insight",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key datasetId has no supporting index",
+      "field": "datasetId",
+      "id": "fk-unindexed:Insight:datasetId",
+      "model": "Insight",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key approvedById has no supporting index",
+      "field": "approvedById",
+      "id": "fk-unindexed:IntercompanyTransaction:approvedById",
+      "model": "IntercompanyTransaction",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key createdById has no supporting index",
+      "field": "createdById",
+      "id": "fk-unindexed:InventoryItem:createdById",
+      "model": "InventoryItem",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key createdById has no supporting index",
+      "field": "createdById",
+      "id": "fk-unindexed:InventoryMovement:createdById",
+      "model": "InventoryMovement",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key razorpayPaymentId has no supporting index",
+      "field": "razorpayPaymentId",
+      "id": "fk-unindexed:Invoice:razorpayPaymentId",
+      "model": "Invoice",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key subscriptionId has no supporting index",
+      "field": "subscriptionId",
+      "id": "fk-unindexed:Invoice:subscriptionId",
+      "model": "Invoice",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key approvedById has no supporting index",
+      "field": "approvedById",
+      "id": "fk-unindexed:LutApplication:approvedById",
+      "model": "LutApplication",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key submittedById has no supporting index",
+      "field": "submittedById",
+      "id": "fk-unindexed:LutApplication:submittedById",
+      "model": "LutApplication",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key createdById has no supporting index",
+      "field": "createdById",
+      "id": "fk-unindexed:ModelVersion:createdById",
+      "model": "ModelVersion",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key createdById has no supporting index",
+      "field": "createdById",
+      "id": "fk-unindexed:Notebook:createdById",
+      "model": "Notebook",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key datasetId has no supporting index",
+      "field": "datasetId",
+      "id": "fk-unindexed:Notebook:datasetId",
+      "model": "Notebook",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key datasetVersionId has no supporting index",
+      "field": "datasetVersionId",
+      "id": "fk-unindexed:Notebook:datasetVersionId",
+      "model": "Notebook",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key notebookId has no supporting index",
+      "field": "notebookId",
+      "id": "fk-unindexed:NotebookDataset:notebookId",
+      "model": "NotebookDataset",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key createdById has no supporting index",
+      "field": "createdById",
+      "id": "fk-unindexed:NotebookVersion:createdById",
+      "model": "NotebookVersion",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key bookId has no supporting index",
+      "field": "bookId",
+      "id": "fk-unindexed:NoticeReconciliationArtifact:bookId",
+      "model": "NoticeReconciliationArtifact",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key entityId has no supporting index",
+      "field": "entityId",
+      "id": "fk-unindexed:NoticeReconciliationArtifact:entityId",
+      "model": "NoticeReconciliationArtifact",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key workspaceId has no supporting index",
+      "field": "workspaceId",
+      "id": "fk-unindexed:NoticeReconciliationArtifact:workspaceId",
+      "model": "NoticeReconciliationArtifact",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key ownerId has no supporting index",
+      "field": "ownerId",
+      "id": "fk-unindexed:Organization:ownerId",
+      "model": "Organization",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key createdById has no supporting index",
+      "field": "createdById",
+      "id": "fk-unindexed:PayrollEmployee:createdById",
+      "model": "PayrollEmployee",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key approvedById has no supporting index",
+      "field": "approvedById",
+      "id": "fk-unindexed:PayrollRun:approvedById",
+      "model": "PayrollRun",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key createdById has no supporting index",
+      "field": "createdById",
+      "id": "fk-unindexed:PayrollRun:createdById",
+      "model": "PayrollRun",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key paidById has no supporting index",
+      "field": "paidById",
+      "id": "fk-unindexed:PayrollRun:paidById",
+      "model": "PayrollRun",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key voucherId has no supporting index",
+      "field": "voucherId",
+      "id": "fk-unindexed:PayrollRun:voucherId",
+      "model": "PayrollRun",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key createdById has no supporting index",
+      "field": "createdById",
+      "id": "fk-unindexed:PayrollSalaryStructure:createdById",
+      "model": "PayrollSalaryStructure",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key createdById has no supporting index",
+      "field": "createdById",
+      "id": "fk-unindexed:PracticeInvoice:createdById",
+      "model": "PracticeInvoice",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key razorpayPaymentId has no supporting index",
+      "field": "razorpayPaymentId",
+      "id": "fk-unindexed:PracticeInvoice:razorpayPaymentId",
+      "model": "PracticeInvoice",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key taskId has no supporting index",
+      "field": "taskId",
+      "id": "fk-unindexed:PracticeTimeEntry:taskId",
+      "model": "PracticeTimeEntry",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key createdById has no supporting index",
+      "field": "createdById",
+      "id": "fk-unindexed:Presentation:createdById",
+      "model": "Presentation",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key engagementId has no supporting index",
+      "field": "engagementId",
+      "id": "fk-unindexed:Project:engagementId",
+      "model": "Project",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key organizationId has no supporting index",
+      "field": "organizationId",
+      "id": "fk-unindexed:Project:organizationId",
+      "model": "Project",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key ownerId has no supporting index",
+      "field": "ownerId",
+      "id": "fk-unindexed:Project:ownerId",
+      "model": "Project",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key leftDatasetId has no supporting index",
+      "field": "leftDatasetId",
+      "id": "fk-unindexed:ProjectJoinMapping:leftDatasetId",
+      "model": "ProjectJoinMapping",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key rightDatasetId has no supporting index",
+      "field": "rightDatasetId",
+      "id": "fk-unindexed:ProjectJoinMapping:rightDatasetId",
+      "model": "ProjectJoinMapping",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key createdById has no supporting index",
+      "field": "createdById",
+      "id": "fk-unindexed:Prompt:createdById",
+      "model": "Prompt",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key createdById has no supporting index",
+      "field": "createdById",
+      "id": "fk-unindexed:RcmRegisterEntry:createdById",
+      "model": "RcmRegisterEntry",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key createdById has no supporting index",
+      "field": "createdById",
+      "id": "fk-unindexed:Report:createdById",
+      "model": "Report",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key notebookId has no supporting index",
+      "field": "notebookId",
+      "id": "fk-unindexed:ScheduledNotebook:notebookId",
+      "model": "ScheduledNotebook",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key projectId has no supporting index",
+      "field": "projectId",
+      "id": "fk-unindexed:ScheduledNotebook:projectId",
+      "model": "ScheduledNotebook",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key userId has no supporting index",
+      "field": "userId",
+      "id": "fk-unindexed:ScheduledNotebook:userId",
+      "model": "ScheduledNotebook",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key projectId has no supporting index",
+      "field": "projectId",
+      "id": "fk-unindexed:ScheduledReport:projectId",
+      "model": "ScheduledReport",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key reportId has no supporting index",
+      "field": "reportId",
+      "id": "fk-unindexed:ScheduledReport:reportId",
+      "model": "ScheduledReport",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key userId has no supporting index",
+      "field": "userId",
+      "id": "fk-unindexed:ScheduledReport:userId",
+      "model": "ScheduledReport",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key userId has no supporting index",
+      "field": "userId",
+      "id": "fk-unindexed:SearchQueryLog:userId",
+      "model": "SearchQueryLog",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key externalId has no supporting index",
+      "field": "externalId",
+      "id": "fk-unindexed:StatuteNotification:externalId",
+      "model": "StatuteNotification",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key createdById has no supporting index",
+      "field": "createdById",
+      "id": "fk-unindexed:StatuteSource:createdById",
+      "model": "StatuteSource",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key notificationId has no supporting index",
+      "field": "notificationId",
+      "id": "fk-unindexed:StatutoryRuleVersion:notificationId",
+      "model": "StatutoryRuleVersion",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key publishedById has no supporting index",
+      "field": "publishedById",
+      "id": "fk-unindexed:StatutoryRuleVersion:publishedById",
+      "model": "StatutoryRuleVersion",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key supersedesId has no supporting index",
+      "field": "supersedesId",
+      "id": "fk-unindexed:StatutoryRuleVersion:supersedesId",
+      "model": "StatutoryRuleVersion",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key postedById has no supporting index",
+      "field": "postedById",
+      "id": "fk-unindexed:SubledgerPosting:postedById",
+      "model": "SubledgerPosting",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key planId has no supporting index",
+      "field": "planId",
+      "id": "fk-unindexed:Subscription:planId",
+      "model": "Subscription",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key providerSubscriptionId has no supporting index",
+      "field": "providerSubscriptionId",
+      "id": "fk-unindexed:Subscription:providerSubscriptionId",
+      "model": "Subscription",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key createdById has no supporting index",
+      "field": "createdById",
+      "id": "fk-unindexed:TdsEntry:createdById",
+      "model": "TdsEntry",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key originalEntryId has no supporting index",
+      "field": "originalEntryId",
+      "id": "fk-unindexed:TdsEntry:originalEntryId",
+      "model": "TdsEntry",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key voucherId has no supporting index",
+      "field": "voucherId",
+      "id": "fk-unindexed:TdsEntry:voucherId",
+      "model": "TdsEntry",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key assetId has no supporting index",
+      "field": "assetId",
+      "id": "fk-unindexed:Vehicle:assetId",
+      "model": "Vehicle",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key createdById has no supporting index",
+      "field": "createdById",
+      "id": "fk-unindexed:Vehicle:createdById",
+      "model": "Vehicle",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key workerId has no supporting index",
+      "field": "workerId",
+      "id": "fk-unindexed:WorkerHeartbeat:workerId",
+      "model": "WorkerHeartbeat",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key preparedById has no supporting index",
+      "field": "preparedById",
+      "id": "fk-unindexed:WorkingPaper:preparedById",
+      "model": "WorkingPaper",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key projectId has no supporting index",
+      "field": "projectId",
+      "id": "fk-unindexed:WorkingPaper:projectId",
+      "model": "WorkingPaper",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key reviewedById has no supporting index",
+      "field": "reviewedById",
+      "id": "fk-unindexed:WorkingPaper:reviewedById",
+      "model": "WorkingPaper",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key signedOffById has no supporting index",
+      "field": "signedOffById",
+      "id": "fk-unindexed:WorkingPaper:signedOffById",
+      "model": "WorkingPaper",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key preparedById has no supporting index",
+      "field": "preparedById",
+      "id": "fk-unindexed:WorkingPaperVersion:preparedById",
+      "model": "WorkingPaperVersion",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Money stored as an unconstrained String",
+      "field": "normalBalance",
+      "id": "money-string:Account:normalBalance",
+      "model": "Account",
+      "owner": "data-platform",
+      "rule": "money-string",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Money stored as an unconstrained String",
+      "field": "narration",
+      "id": "money-string:AdjustmentJournal:narration",
+      "model": "AdjustmentJournal",
+      "owner": "data-platform",
+      "rule": "money-string",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Money stored as an unconstrained String",
+      "field": "narration",
+      "id": "money-string:AdjustmentJournalLine:narration",
+      "model": "AdjustmentJournalLine",
+      "owner": "data-platform",
+      "rule": "money-string",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Money stored as an unconstrained String",
+      "field": "feedType",
+      "id": "money-string:BankFeed:feedType",
+      "model": "BankFeed",
+      "owner": "data-platform",
+      "rule": "money-string",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Money stored as an unconstrained String",
+      "field": "narrationContains",
+      "id": "money-string:BankMatchRule:narrationContains",
+      "model": "BankMatchRule",
+      "owner": "data-platform",
+      "rule": "money-string",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Money stored as an unconstrained String",
+      "field": "narration",
+      "id": "money-string:BankTransaction:narration",
+      "model": "BankTransaction",
+      "owner": "data-platform",
+      "rule": "money-string",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Money stored as an unconstrained String",
+      "field": "narration",
+      "id": "money-string:BookVoucher:narration",
+      "model": "BookVoucher",
+      "owner": "data-platform",
+      "rule": "money-string",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Money stored as an unconstrained String",
+      "field": "narration",
+      "id": "money-string:BookVoucherLine:narration",
+      "model": "BookVoucherLine",
+      "owner": "data-platform",
+      "rule": "money-string",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Money stored as an unconstrained String",
+      "field": "narration",
+      "id": "money-string:ClosingEntry:narration",
+      "model": "ClosingEntry",
+      "owner": "data-platform",
+      "rule": "money-string",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Money stored as an unconstrained String",
+      "field": "narration",
+      "id": "money-string:ClosingEntryLine:narration",
+      "model": "ClosingEntryLine",
+      "owner": "data-platform",
+      "rule": "money-string",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Money stored as an unconstrained String",
+      "field": "narrationPattern",
+      "id": "money-string:ExpenseRule:narrationPattern",
+      "model": "ExpenseRule",
+      "owner": "data-platform",
+      "rule": "money-string",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Money stored as an unconstrained String",
+      "field": "narration",
+      "id": "money-string:InventoryMovement:narration",
+      "model": "InventoryMovement",
+      "owner": "data-platform",
+      "rule": "money-string",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Money stored as an unconstrained String",
+      "field": "narrative",
+      "id": "money-string:PracticeTimeEntry:narrative",
+      "model": "PracticeTimeEntry",
+      "owner": "data-platform",
+      "rule": "money-string",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Tenant key organizationId is optional",
+      "field": "organizationId",
+      "id": "tenant-key-nullable:Activity:organizationId",
+      "model": "Activity",
+      "owner": "data-platform",
+      "rule": "tenant-key-nullable",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Tenant key bookId is optional",
+      "field": "bookId",
+      "id": "tenant-key-nullable:AssistantRun:bookId",
+      "model": "AssistantRun",
+      "owner": "data-platform",
+      "rule": "tenant-key-nullable",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Tenant key organizationId is optional",
+      "field": "organizationId",
+      "id": "tenant-key-nullable:AssistantRun:organizationId",
+      "model": "AssistantRun",
+      "owner": "data-platform",
+      "rule": "tenant-key-nullable",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Tenant key organizationId is optional",
+      "field": "organizationId",
+      "id": "tenant-key-nullable:AuditLog:organizationId",
+      "model": "AuditLog",
+      "owner": "data-platform",
+      "rule": "tenant-key-nullable",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Tenant key workspaceId is optional",
+      "field": "workspaceId",
+      "id": "tenant-key-nullable:AuditLog:workspaceId",
+      "model": "AuditLog",
+      "owner": "data-platform",
+      "rule": "tenant-key-nullable",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Tenant key organizationId is optional",
+      "field": "organizationId",
+      "id": "tenant-key-nullable:Book:organizationId",
+      "model": "Book",
+      "owner": "data-platform",
+      "rule": "tenant-key-nullable",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Tenant key organizationId is optional",
+      "field": "organizationId",
+      "id": "tenant-key-nullable:BookVoucher:organizationId",
+      "model": "BookVoucher",
+      "owner": "data-platform",
+      "rule": "tenant-key-nullable",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Tenant key engagementId is optional",
+      "field": "engagementId",
+      "id": "tenant-key-nullable:CaSource:engagementId",
+      "model": "CaSource",
+      "owner": "data-platform",
+      "rule": "tenant-key-nullable",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Tenant key bookId is optional",
+      "field": "bookId",
+      "id": "tenant-key-nullable:ClientDocumentRequest:bookId",
+      "model": "ClientDocumentRequest",
+      "owner": "data-platform",
+      "rule": "tenant-key-nullable",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Tenant key engagementId is optional",
+      "field": "engagementId",
+      "id": "tenant-key-nullable:ClientDocumentRequest:engagementId",
+      "model": "ClientDocumentRequest",
+      "owner": "data-platform",
+      "rule": "tenant-key-nullable",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Tenant key workspaceId is optional",
+      "field": "workspaceId",
+      "id": "tenant-key-nullable:ClientDocumentRequest:workspaceId",
+      "model": "ClientDocumentRequest",
+      "owner": "data-platform",
+      "rule": "tenant-key-nullable",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Tenant key organizationId is optional",
+      "field": "organizationId",
+      "id": "tenant-key-nullable:ComplianceEvent:organizationId",
+      "model": "ComplianceEvent",
+      "owner": "data-platform",
+      "rule": "tenant-key-nullable",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Tenant key bookId is optional",
+      "field": "bookId",
+      "id": "tenant-key-nullable:ComplianceEvidence:bookId",
+      "model": "ComplianceEvidence",
+      "owner": "data-platform",
+      "rule": "tenant-key-nullable",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Tenant key organizationId is optional",
+      "field": "organizationId",
+      "id": "tenant-key-nullable:ComplianceEvidence:organizationId",
+      "model": "ComplianceEvidence",
+      "owner": "data-platform",
+      "rule": "tenant-key-nullable",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Tenant key workspaceId is optional",
+      "field": "workspaceId",
+      "id": "tenant-key-nullable:ComplianceEvidence:workspaceId",
+      "model": "ComplianceEvidence",
+      "owner": "data-platform",
+      "rule": "tenant-key-nullable",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Tenant key engagementId is optional",
+      "field": "engagementId",
+      "id": "tenant-key-nullable:CurrencyConfig:engagementId",
+      "model": "CurrencyConfig",
+      "owner": "data-platform",
+      "rule": "tenant-key-nullable",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Tenant key organizationId is optional",
+      "field": "organizationId",
+      "id": "tenant-key-nullable:CurrencyConfig:organizationId",
+      "model": "CurrencyConfig",
+      "owner": "data-platform",
+      "rule": "tenant-key-nullable",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Tenant key workspaceId is optional",
+      "field": "workspaceId",
+      "id": "tenant-key-nullable:ErrorReport:workspaceId",
+      "model": "ErrorReport",
+      "owner": "data-platform",
+      "rule": "tenant-key-nullable",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Tenant key organizationId is optional",
+      "field": "organizationId",
+      "id": "tenant-key-nullable:FeatureFlag:organizationId",
+      "model": "FeatureFlag",
+      "owner": "data-platform",
+      "rule": "tenant-key-nullable",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Tenant key workspaceId is optional",
+      "field": "workspaceId",
+      "id": "tenant-key-nullable:FeatureFlag:workspaceId",
+      "model": "FeatureFlag",
+      "owner": "data-platform",
+      "rule": "tenant-key-nullable",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Tenant key bookId is optional",
+      "field": "bookId",
+      "id": "tenant-key-nullable:GstEntity:bookId",
+      "model": "GstEntity",
+      "owner": "data-platform",
+      "rule": "tenant-key-nullable",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Tenant key bookId is optional",
+      "field": "bookId",
+      "id": "tenant-key-nullable:GstNotice:bookId",
+      "model": "GstNotice",
+      "owner": "data-platform",
+      "rule": "tenant-key-nullable",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Tenant key bookId is optional",
+      "field": "bookId",
+      "id": "tenant-key-nullable:GstRegistration:bookId",
+      "model": "GstRegistration",
+      "owner": "data-platform",
+      "rule": "tenant-key-nullable",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Tenant key bookId is optional",
+      "field": "bookId",
+      "id": "tenant-key-nullable:GstSupplier:bookId",
+      "model": "GstSupplier",
+      "owner": "data-platform",
+      "rule": "tenant-key-nullable",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Tenant key organizationId is optional",
+      "field": "organizationId",
+      "id": "tenant-key-nullable:MailOutbox:organizationId",
+      "model": "MailOutbox",
+      "owner": "data-platform",
+      "rule": "tenant-key-nullable",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Tenant key bookId is optional",
+      "field": "bookId",
+      "id": "tenant-key-nullable:NoticeReconciliationArtifact:bookId",
+      "model": "NoticeReconciliationArtifact",
+      "owner": "data-platform",
+      "rule": "tenant-key-nullable",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Tenant key engagementId is optional",
+      "field": "engagementId",
+      "id": "tenant-key-nullable:Project:engagementId",
+      "model": "Project",
+      "owner": "data-platform",
+      "rule": "tenant-key-nullable",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Tenant key organizationId is optional",
+      "field": "organizationId",
+      "id": "tenant-key-nullable:Project:organizationId",
+      "model": "Project",
+      "owner": "data-platform",
+      "rule": "tenant-key-nullable",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Tenant key workspaceId is optional",
+      "field": "workspaceId",
+      "id": "tenant-key-nullable:User:workspaceId",
+      "model": "User",
+      "owner": "data-platform",
+      "rule": "tenant-key-nullable",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Tenant key tenantId is optional",
+      "field": "tenantId",
+      "id": "tenant-key-nullable:WebhookEvent:tenantId",
+      "model": "WebhookEvent",
+      "owner": "data-platform",
+      "rule": "tenant-key-nullable",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Tenant key bookId has no index/unique",
+      "field": "bookId",
+      "id": "tenant-key-unindexed:AssistantRun:bookId",
+      "model": "AssistantRun",
+      "owner": "data-platform",
+      "rule": "tenant-key-unindexed",
+      "severity": "high",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Tenant key organizationId has no index/unique",
+      "field": "organizationId",
+      "id": "tenant-key-unindexed:AuditLog:organizationId",
+      "model": "AuditLog",
+      "owner": "data-platform",
+      "rule": "tenant-key-unindexed",
+      "severity": "high",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Tenant key organizationId has no index/unique",
+      "field": "organizationId",
+      "id": "tenant-key-unindexed:Book:organizationId",
+      "model": "Book",
+      "owner": "data-platform",
+      "rule": "tenant-key-unindexed",
+      "severity": "high",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Tenant key organizationId has no index/unique",
+      "field": "organizationId",
+      "id": "tenant-key-unindexed:BookVoucher:organizationId",
+      "model": "BookVoucher",
+      "owner": "data-platform",
+      "rule": "tenant-key-unindexed",
+      "severity": "high",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Tenant key bookId has no index/unique",
+      "field": "bookId",
+      "id": "tenant-key-unindexed:ClientDocumentRequest:bookId",
+      "model": "ClientDocumentRequest",
+      "owner": "data-platform",
+      "rule": "tenant-key-unindexed",
+      "severity": "high",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Tenant key organizationId has no index/unique",
+      "field": "organizationId",
+      "id": "tenant-key-unindexed:ComplianceEvent:organizationId",
+      "model": "ComplianceEvent",
+      "owner": "data-platform",
+      "rule": "tenant-key-unindexed",
+      "severity": "high",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Tenant key organizationId has no index/unique",
+      "field": "organizationId",
+      "id": "tenant-key-unindexed:EngagementDeliverablePart:organizationId",
+      "model": "EngagementDeliverablePart",
+      "owner": "data-platform",
+      "rule": "tenant-key-unindexed",
+      "severity": "high",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Tenant key organizationId has no index/unique",
+      "field": "organizationId",
+      "id": "tenant-key-unindexed:EngagementDeliverableRedaction:organizationId",
+      "model": "EngagementDeliverableRedaction",
+      "owner": "data-platform",
+      "rule": "tenant-key-unindexed",
+      "severity": "high",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Tenant key organizationId has no index/unique",
+      "field": "organizationId",
+      "id": "tenant-key-unindexed:EngagementDeliverableSignOff:organizationId",
+      "model": "EngagementDeliverableSignOff",
+      "owner": "data-platform",
+      "rule": "tenant-key-unindexed",
+      "severity": "high",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Tenant key workspaceId has no index/unique",
+      "field": "workspaceId",
+      "id": "tenant-key-unindexed:ErrorReport:workspaceId",
+      "model": "ErrorReport",
+      "owner": "data-platform",
+      "rule": "tenant-key-unindexed",
+      "severity": "high",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Tenant key organizationId has no index/unique",
+      "field": "organizationId",
+      "id": "tenant-key-unindexed:FeatureFlag:organizationId",
+      "model": "FeatureFlag",
+      "owner": "data-platform",
+      "rule": "tenant-key-unindexed",
+      "severity": "high",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Tenant key workspaceId has no index/unique",
+      "field": "workspaceId",
+      "id": "tenant-key-unindexed:FeatureFlag:workspaceId",
+      "model": "FeatureFlag",
+      "owner": "data-platform",
+      "rule": "tenant-key-unindexed",
+      "severity": "high",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Tenant key bookId has no index/unique",
+      "field": "bookId",
+      "id": "tenant-key-unindexed:GstEntity:bookId",
+      "model": "GstEntity",
+      "owner": "data-platform",
+      "rule": "tenant-key-unindexed",
+      "severity": "high",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Tenant key bookId has no index/unique",
+      "field": "bookId",
+      "id": "tenant-key-unindexed:GstNotice:bookId",
+      "model": "GstNotice",
+      "owner": "data-platform",
+      "rule": "tenant-key-unindexed",
+      "severity": "high",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Tenant key workspaceId has no index/unique",
+      "field": "workspaceId",
+      "id": "tenant-key-unindexed:GstNoticeResponse:workspaceId",
+      "model": "GstNoticeResponse",
+      "owner": "data-platform",
+      "rule": "tenant-key-unindexed",
+      "severity": "high",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Tenant key bookId has no index/unique",
+      "field": "bookId",
+      "id": "tenant-key-unindexed:GstRegistration:bookId",
+      "model": "GstRegistration",
+      "owner": "data-platform",
+      "rule": "tenant-key-unindexed",
+      "severity": "high",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Tenant key bookId has no index/unique",
+      "field": "bookId",
+      "id": "tenant-key-unindexed:GstSupplier:bookId",
+      "model": "GstSupplier",
+      "owner": "data-platform",
+      "rule": "tenant-key-unindexed",
+      "severity": "high",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Tenant key bookId has no index/unique",
+      "field": "bookId",
+      "id": "tenant-key-unindexed:NoticeReconciliationArtifact:bookId",
+      "model": "NoticeReconciliationArtifact",
+      "owner": "data-platform",
+      "rule": "tenant-key-unindexed",
+      "severity": "high",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Tenant key workspaceId has no index/unique",
+      "field": "workspaceId",
+      "id": "tenant-key-unindexed:NoticeReconciliationArtifact:workspaceId",
+      "model": "NoticeReconciliationArtifact",
+      "owner": "data-platform",
+      "rule": "tenant-key-unindexed",
+      "severity": "high",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Tenant key engagementId has no index/unique",
+      "field": "engagementId",
+      "id": "tenant-key-unindexed:Project:engagementId",
+      "model": "Project",
+      "owner": "data-platform",
+      "rule": "tenant-key-unindexed",
+      "severity": "high",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Tenant key organizationId has no index/unique",
+      "field": "organizationId",
+      "id": "tenant-key-unindexed:Project:organizationId",
+      "model": "Project",
+      "owner": "data-platform",
+      "rule": "tenant-key-unindexed",
+      "severity": "high",
+      "target": "2027-03-31"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "highRiskTotals": {
+    "app/api": 10,
+    "lib/engine": 40,
+    "lib/server": 22
+  },
+  "note": "Ratchet baseline: counts may only go down. @ts-ignore is forbidden outright.",
+  "schemaVersion": 1,
+  "totals": {
+    "any": 207,
+    "asUnknownAs": 190,
+    "files": 1738,
+    "nonNullAssertion": 463,
+    "tsExpectError": 2,
+    "tsIgnore": 0
+  }
+}

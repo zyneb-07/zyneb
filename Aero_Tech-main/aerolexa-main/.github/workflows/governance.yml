@@ -1,0 +1,92 @@
+name: Engineering governance
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  schedule:
+    # Weekly Monday snapshot feeds the monthly review (GOV-10).
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: governance-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: "22.18.0"
+  PNPM_VERSION: "12.16.1"
+  CI: "true"
+
+jobs:
+  governance:
+    name: Governance gates (GOV-01..GOV-10)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:16.4-alpine
+        env:
+          POSTGRES_USER: test
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U test -d test"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      DATABASE_URL: postgres://test:test@127.0.0.1:5432/test?sslmode=disable
+      TEST_DATABASE_URL: postgres://test:test@127.0.0.1:5432/test?sslmode=disable
+      DIRECT_URL: postgres://test:test@127.0.0.1:5432/test?sslmode=disable
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - uses: pnpm/action-setup@v4.1.0
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v4.4.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Generate Prisma client
+        run: pnpm exec prisma generate
+
+      - name: Architecture map is current (GOV-01)
+        run: pnpm gov:architecture --check
+      - name: Debt marker ratchet (GOV-02)
+        run: pnpm gov:debt
+      - name: TypeScript escape ratchet (GOV-03)
+        run: pnpm gov:types
+      - name: Prisma schema standard (GOV-04)
+        run: pnpm gov:prisma
+      - name: Raw SQL inventory (GOV-05)
+        run: pnpm gov:dialect
+      - name: SQLite/PostgreSQL behavioural parity (GOV-05)
+        run: pnpm gov:dialect:parity
+      - name: Dependency, license and SBOM audit (GOV-06)
+        run: pnpm gov:deps
+      - name: Module boundaries (GOV-07)
+        run: pnpm gov:boundaries
+      - name: API error semantics (GOV-08)
+        run: pnpm gov:errors
+      - name: Documentation truth (GOV-09)
+        run: pnpm gov:docs
+      - name: Debt trend snapshot (GOV-10)
+        run: pnpm gov:report
+
+      - uses: actions/upload-artifact@v4.6.2
+        if: always()
+        with:
+          name: governance-evidence
+          path: |
+            qa-report/governance/
+            docs/engineering/debt-snapshots/
+            docs/engineering/debt-trend.md
+            docs/architecture/import-graph.json
+            docs/engineering/dependency-inventory.json
+          retention-days: 90
+          if-no-files-found: ignore

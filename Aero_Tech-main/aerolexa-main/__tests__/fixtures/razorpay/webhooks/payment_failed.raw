@@ -1,0 +1,39 @@
+{
+  "event": "payment.failed",
+  "payload": {
+    "payment": {
+      "entity": {
+        "id": "pay_DEF456UVW",
+        "order_id": "order_WEBSITE456",
+        "amount": 99900,
+        "currency": "INR",
+        "status": "failed",
+        "error_code": "INSUFFICIENT_FUNDS",
+        "error_description": "Insufficient funds in account",
+        "bank": "test",
+        "method": "netbanking",
+        "notes": null,
+        "card": null,
+        "wallet": null,
+        "emi_option": null,
+        "vault_id": null,
+        "status": "failed"
+      },
+      "amount": 99900,
+      "currency": "INR",
+      "status": "failed"
+    },
+    "order": {
+      "id": "order_WEBSITE456",
+      "entity": "order",
+      "amount": 99900,
+      "currency": "INR",
+      "status": "failed",
+      "receipt": "Ledgerly-ws-e2e-0abc1234",
+      "offer_id": null,
+      "expires_at": 1700000000,
+      "created_at": 1699930000,
+      "url": "https://api.razorpay.com/v1/orders/order_WEBSITE456"
+    }
+  }
+}

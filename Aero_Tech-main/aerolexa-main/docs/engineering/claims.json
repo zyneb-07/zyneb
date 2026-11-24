@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "note": "Every claim made in documentation is either live (with evidence) or explicitly aspirational. GOV-09 checks this file.",
+  "claims": [
+    {
+      "id": "error-envelope",
+      "statement": "API failures use one documented envelope with stable codes.",
+      "status": "live",
+      "doc": "docs/engineering/error-taxonomy.md",
+      "evidence": "lib/server/api.ts",
+      "owner": "api-platform",
+      "lastReviewed": "2026-11-23"
+    },
+    {
+      "id": "rls-default-on",
+      "statement": "Tenant tables are protected by row-level security by default.",
+      "status": "live",
+      "doc": "docs/rls-default-on.md",
+      "evidence": "docs/rls-default-on.md",
+      "owner": "security",
+      "lastReviewed": "2026-11-23"
+    },
+    {
+      "id": "portable-export",
+      "statement": "Tenant export includes a manifest and SHA-256 checksum.",
+      "status": "live",
+      "doc": "docs/architecture/overview.md",
+      "evidence": "lib/server/portability-enhanced.ts",
+      "owner": "data-governance",
+      "lastReviewed": "2026-11-23"
+    },
+    {
+      "id": "dsc-production-signing",
+      "statement": "DSC signing is live against a production certificate authority.",
+      "status": "aspirational",
+      "doc": "docs/DSC_IMPLEMENTATION_AUDIT.md",
+      "evidence": null,
+      "owner": "dsc-operations",
+      "lastReviewed": "2026-11-23"
+    }
+  ]
+}

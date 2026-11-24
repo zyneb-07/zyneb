@@ -1,0 +1,5 @@
+{
+  "links": [],
+  "note": "Known-broken docs links. Fix and remove; new broken links fail CI.",
+  "schemaVersion": 1
+}

@@ -1,0 +1,69 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ],
+    "allowJs": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "preserve",
+    "incremental": true,
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "paths": {
+      "@/*": [
+        "./*"
+      ]
+    },
+    "noUncheckedIndexedAccess": true,
+    "forceConsistentCasingInFileNames": true
+  },
+  "include": [
+    "next-env.d.ts",
+    "**/*.ts",
+    "**/*.tsx",
+    ".next/types/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "mobile",
+    "lib/engine/filing/gateway-ts.ts",
+    "lib/engine/ocr/confidence.ts",
+    "lib/engine/ocr/duplicate-detection.ts",
+    "lib/engine/ocr/gstin-validation.ts",
+    "lib/engine/ocr/invoice-fields.ts",
+    "lib/engine/ocr/line-items.ts",
+    "lib/engine/ocr/provider-port.ts",
+    "lib/engine/ocr/review-queue.ts",
+    "lib/engine/ocr/vendor-reconciliation.ts",
+    "lib/engine/period-controls.ts",
+    "lib/engine/trial-balance.ts",
+    "lib/features/registry.ts",
+    "lib/server/alerting.ts",
+    "lib/server/backup-verification.ts",
+    "lib/server/coa-guards.ts",
+    "lib/server/crypto-standard.ts",
+    "lib/server/gst-filing-workflow.ts",
+    "lib/server/policy-layer.ts",
+    "lib/server/postgres-hardening.ts",
+    "lib/server/red-use-metrics.ts",
+    "lib/server/rls-boot-assertion.ts",
+    "lib/server/rls-role-validator.ts",
+    "lib/server/secrets-manager.ts",
+    "lib/server/security-events.ts",
+    "lib/server/slo-definitions.ts",
+    "lib/server/structured-logger.ts"
+  ]
+}

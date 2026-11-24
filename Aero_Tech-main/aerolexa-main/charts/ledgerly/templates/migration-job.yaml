@@ -1,0 +1,68 @@
+{{- if .Values.migration.enabled }}
+{{- /*
+  Pre-install/pre-upgrade migration hook (OPS-06). The script itself takes a
+  PostgreSQL advisory lock, so two Helm releases or two replicas cannot race.
+  backoffLimit=0 means a failed migration blocks the release (helm --atomic
+  then rolls back the previous revision).
+*/}}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "ledgerly.fullname" . }}-migrate
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "ledgerly.labels" . | nindent 4 }}
+    app.kubernetes.io/component: migration
+  annotations:
+    helm.sh/hook: pre-install,pre-upgrade
+    helm.sh/hook-weight: "-5"
+    helm.sh/hook-delete-policy: before-hook-creation
+spec:
+  backoffLimit: {{ .Values.migration.backoffLimit }}
+  activeDeadlineSeconds: {{ .Values.migration.activeDeadlineSeconds }}
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata:
+      labels:
+        {{- include "ledgerly.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: migration
+    spec:
+      restartPolicy: Never
+      serviceAccountName: {{ include "ledgerly.serviceAccountName" . }}
+      automountServiceAccountToken: false
+      securityContext:
+        {{- include "ledgerly.podSecurityContext" . | nindent 8 }}
+      {{- with .Values.global.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: migrate
+          image: {{ include "ledgerly.image" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: ["node", "scripts/migrate-deploy.mjs"]
+          securityContext:
+            {{- include "ledgerly.containerSecurityContext" . | nindent 12 }}
+          envFrom:
+            {{- include "ledgerly.commonEnvFrom" . | nindent 12 }}
+          env:
+            - name: MIGRATION_APPROVED
+              value: {{ .Values.migration.approved | quote }}
+            {{- if .Values.migration.backup.enabled }}
+            - name: PRE_MIGRATION_BACKUP_DIR
+              value: {{ .Values.migration.backup.mountPath | quote }}
+            {{- end }}
+          resources:
+            {{- toYaml .Values.migration.resources | nindent 12 }}
+          {{- if .Values.migration.backup.enabled }}
+          volumeMounts:
+            - name: backups
+              mountPath: {{ .Values.migration.backup.mountPath }}
+          {{- end }}
+      {{- if .Values.migration.backup.enabled }}
+      volumes:
+        - name: backups
+          persistentVolumeClaim:
+            claimName: {{ include "ledgerly.fullname" . }}-backups
+      {{- end }}
+{{- end }}

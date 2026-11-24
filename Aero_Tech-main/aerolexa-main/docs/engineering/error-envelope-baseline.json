@@ -1,0 +1,8 @@
+{
+  "emptyCatchCount": 0,
+  "note": "Ratchet baseline for GOV-08. Counts may only go down.",
+  "routesExposingStack": 0,
+  "routesWithConsoleError": 21,
+  "routesWithoutEnvelope": 58,
+  "schemaVersion": 1
+}

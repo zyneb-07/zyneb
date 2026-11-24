@@ -1,0 +1,16 @@
+apiVersion: v2
+name: ledgerly
+description: Ledgerly — GST/compliance workspace (PostgreSQL + worker + S3 reference architecture)
+type: application
+version: 0.7.0
+appVersion: "0.6.1"
+keywords:
+  - accounting
+  - GST
+  - financial-reporting
+  - CA-firm
+  - multi-entity
+  - kubernetes
+home: https://ledgerly.io
+maintainers:
+  - name: Ledgerly Team

@@ -1,0 +1,81 @@
+# Staging overlay for charts/ledgerly (OPS-01).
+#
+# Staging is the rehearsal of the blessed production path: PostgreSQL, the
+# standalone worker and S3 storage, but with deliberately small replicas and
+# non-production hosts. `DEPLOYMENT_PROFILE=staging` turns readiness gaps into
+# warnings instead of boot failures so an incomplete staging box still runs.
+
+image:
+  tag: staging
+
+app:
+  replicaCount: 1
+  resources:
+    requests:
+      cpu: 100m
+      memory: 512Mi
+    limits:
+      cpu: 500m
+      memory: 1Gi
+
+worker:
+  enabled: true
+  replicaCount: 1
+  resources:
+    requests:
+      cpu: 50m
+      memory: 192Mi
+    limits:
+      cpu: 250m
+      memory: 512Mi
+
+migration:
+  enabled: true
+  backup:
+    enabled: true
+    size: 5Gi
+
+autoscaling:
+  enabled: false
+
+podDisruptionBudget:
+  enabled: false
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-staging
+  hosts:
+    - host: staging.ledgerly.example
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: ledgerly-staging-tls
+      hosts:
+        - staging.ledgerly.example
+
+config:
+  DEPLOYMENT_PROFILE: staging
+  DEPLOYMENT_DATABASE: postgres
+  NEXT_PUBLIC_APP_URL: https://staging.ledgerly.example
+  RLS_ENABLED: "false"
+  MAIL_TRANSPORT: smtp
+  AUTH_REQUIRE_EMAIL_VERIFY: "true"
+  # Staging may use the shared staging bucket; never production data.
+  LEDGERLY_STORAGE: s3
+  S3_REGION: auto
+  S3_FORCE_PATH_STYLE: "true"
+
+secrets:
+  existingSecret: ledgerly-staging-secrets
+  create: false
+
+# Staging uses a namespace-wide NetworkPolicy but allows the default-deny test
+# runner and the staging ingress namespace.
+networkPolicy:
+  enabled: true
+  ingressNamespaceSelector:
+    matchLabels:
+      kubernetes.io/metadata.name: ingress-nginx

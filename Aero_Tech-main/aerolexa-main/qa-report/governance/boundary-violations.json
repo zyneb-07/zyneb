@@ -1,0 +1,324 @@
+{
+  "expired": [],
+  "generatedFor": "2026-11-23",
+  "newViolations": [],
+  "rules": [
+    {
+      "id": "engine-no-server",
+      "owner": "engine-platform",
+      "reason": "engine is the pure domain layer; it must not depend on server or UI"
+    },
+    {
+      "id": "server-no-ui",
+      "owner": "server-platform",
+      "reason": "server modules must not import React/UI modules"
+    },
+    {
+      "id": "ui-no-prisma",
+      "owner": "product-web",
+      "reason": "UI must not import Prisma directly; use a server action or API route"
+    },
+    {
+      "id": "billing-no-filing",
+      "owner": "billing",
+      "reason": "billing must not depend on filing internals; share a narrow port instead"
+    },
+    {
+      "id": "engine-no-react",
+      "owner": "engine-platform",
+      "reason": "engine modules must stay runtime-agnostic (no React/Next imports)"
+    }
+  ],
+  "schemaVersion": 1,
+  "staleExceptions": [],
+  "violations": [
+    {
+      "from": "app/(app)/advisor/page.tsx",
+      "key": "app/(app)/advisor/page.tsx -> @/lib/db",
+      "owner": "product-web",
+      "reason": "UI must not import Prisma directly; use a server action or API route",
+      "rule": "ui-no-prisma",
+      "to": "@/lib/db"
+    },
+    {
+      "from": "app/(app)/analyses/[id]/page.tsx",
+      "key": "app/(app)/analyses/[id]/page.tsx -> @/lib/db",
+      "owner": "product-web",
+      "reason": "UI must not import Prisma directly; use a server action or API route",
+      "rule": "ui-no-prisma",
+      "to": "@/lib/db"
+    },
+    {
+      "from": "app/(app)/analyses/new/page.tsx",
+      "key": "app/(app)/analyses/new/page.tsx -> @/lib/db",
+      "owner": "product-web",
+      "reason": "UI must not import Prisma directly; use a server action or API route",
+      "rule": "ui-no-prisma",
+      "to": "@/lib/db"
+    },
+    {
+      "from": "app/(app)/books/page.tsx",
+      "key": "app/(app)/books/page.tsx -> @/lib/db",
+      "owner": "product-web",
+      "reason": "UI must not import Prisma directly; use a server action or API route",
+      "rule": "ui-no-prisma",
+      "to": "@/lib/db"
+    },
+    {
+      "from": "app/(app)/ca-sources/page.tsx",
+      "key": "app/(app)/ca-sources/page.tsx -> @/lib/db",
+      "owner": "product-web",
+      "reason": "UI must not import Prisma directly; use a server action or API route",
+      "rule": "ui-no-prisma",
+      "to": "@/lib/db"
+    },
+    {
+      "from": "app/(app)/dashboards/page.tsx",
+      "key": "app/(app)/dashboards/page.tsx -> @/lib/db",
+      "owner": "product-web",
+      "reason": "UI must not import Prisma directly; use a server action or API route",
+      "rule": "ui-no-prisma",
+      "to": "@/lib/db"
+    },
+    {
+      "from": "app/(app)/datasets/[id]/page.tsx",
+      "key": "app/(app)/datasets/[id]/page.tsx -> @/lib/db",
+      "owner": "product-web",
+      "reason": "UI must not import Prisma directly; use a server action or API route",
+      "rule": "ui-no-prisma",
+      "to": "@/lib/db"
+    },
+    {
+      "from": "app/(app)/datasets/[id]/query/page.tsx",
+      "key": "app/(app)/datasets/[id]/query/page.tsx -> @/lib/db",
+      "owner": "product-web",
+      "reason": "UI must not import Prisma directly; use a server action or API route",
+      "rule": "ui-no-prisma",
+      "to": "@/lib/db"
+    },
+    {
+      "from": "app/(app)/datasets/[id]/studio/page.tsx",
+      "key": "app/(app)/datasets/[id]/studio/page.tsx -> @/lib/db",
+      "owner": "product-web",
+      "reason": "UI must not import Prisma directly; use a server action or API route",
+      "rule": "ui-no-prisma",
+      "to": "@/lib/db"
+    },
+    {
+      "from": "app/(app)/datasets/[id]/transform/page.tsx",
+      "key": "app/(app)/datasets/[id]/transform/page.tsx -> @/lib/db",
+      "owner": "product-web",
+      "reason": "UI must not import Prisma directly; use a server action or API route",
+      "rule": "ui-no-prisma",
+      "to": "@/lib/db"
+    },
+    {
+      "from": "app/(app)/datasets/[id]/whatif/page.tsx",
+      "key": "app/(app)/datasets/[id]/whatif/page.tsx -> @/lib/db",
+      "owner": "product-web",
+      "reason": "UI must not import Prisma directly; use a server action or API route",
+      "rule": "ui-no-prisma",
+      "to": "@/lib/db"
+    },
+    {
+      "from": "app/(app)/datasets/page.tsx",
+      "key": "app/(app)/datasets/page.tsx -> @/lib/db",
+      "owner": "product-web",
+      "reason": "UI must not import Prisma directly; use a server action or API route",
+      "rule": "ui-no-prisma",
+      "to": "@/lib/db"
+    },
+    {
+      "from": "app/(app)/layout.tsx",
+      "key": "app/(app)/layout.tsx -> @/lib/db",
+      "owner": "product-web",
+      "reason": "UI must not import Prisma directly; use a server action or API route",
+      "rule": "ui-no-prisma",
+      "to": "@/lib/db"
+    },
+    {
+      "from": "app/(app)/notebooks/page.tsx",
+      "key": "app/(app)/notebooks/page.tsx -> @/lib/db",
+      "owner": "product-web",
+      "reason": "UI must not import Prisma directly; use a server action or API route",
+      "rule": "ui-no-prisma",
+      "to": "@/lib/db"
+    },
+    {
+      "from": "app/(app)/presentations/page.tsx",
+      "key": "app/(app)/presentations/page.tsx -> @/lib/db",
+      "owner": "product-web",
+      "reason": "UI must not import Prisma directly; use a server action or API route",
+      "rule": "ui-no-prisma",
+      "to": "@/lib/db"
+    },
+    {
+      "from": "app/(app)/projects/page.tsx",
+      "key": "app/(app)/projects/page.tsx -> @/lib/db",
+      "owner": "product-web",
+      "reason": "UI must not import Prisma directly; use a server action or API route",
+      "rule": "ui-no-prisma",
+      "to": "@/lib/db"
+    },
+    {
+      "from": "app/(app)/prompts/page.tsx",
+      "key": "app/(app)/prompts/page.tsx -> @/lib/db",
+      "owner": "product-web",
+      "reason": "UI must not import Prisma directly; use a server action or API route",
+      "rule": "ui-no-prisma",
+      "to": "@/lib/db"
+    },
+    {
+      "from": "app/(app)/settings/page.tsx",
+      "key": "app/(app)/settings/page.tsx -> @/lib/db",
+      "owner": "product-web",
+      "reason": "UI must not import Prisma directly; use a server action or API route",
+      "rule": "ui-no-prisma",
+      "to": "@/lib/db"
+    },
+    {
+      "from": "app/(app)/studio/page.tsx",
+      "key": "app/(app)/studio/page.tsx -> @/lib/db",
+      "owner": "product-web",
+      "reason": "UI must not import Prisma directly; use a server action or API route",
+      "rule": "ui-no-prisma",
+      "to": "@/lib/db"
+    },
+    {
+      "from": "app/embed/[token]/page.tsx",
+      "key": "app/embed/[token]/page.tsx -> @/lib/db",
+      "owner": "product-web",
+      "reason": "UI must not import Prisma directly; use a server action or API route",
+      "rule": "ui-no-prisma",
+      "to": "@/lib/db"
+    },
+    {
+      "from": "app/export/presentations/[id]/route.ts",
+      "key": "app/export/presentations/[id]/route.ts -> @/lib/db",
+      "owner": "product-web",
+      "reason": "UI must not import Prisma directly; use a server action or API route",
+      "rule": "ui-no-prisma",
+      "to": "@/lib/db"
+    },
+    {
+      "from": "app/export/reports/[id]/route.ts",
+      "key": "app/export/reports/[id]/route.ts -> @/lib/db",
+      "owner": "product-web",
+      "reason": "UI must not import Prisma directly; use a server action or API route",
+      "rule": "ui-no-prisma",
+      "to": "@/lib/db"
+    },
+    {
+      "from": "components/collaboration/activity-feed.tsx",
+      "key": "components/collaboration/activity-feed.tsx -> @/lib/db",
+      "owner": "product-web",
+      "reason": "UI must not import Prisma directly; use a server action or API route",
+      "rule": "ui-no-prisma",
+      "to": "@/lib/db"
+    },
+    {
+      "from": "components/marketplace/marketplace-browser.tsx",
+      "key": "components/marketplace/marketplace-browser.tsx -> @/lib/db",
+      "owner": "product-web",
+      "reason": "UI must not import Prisma directly; use a server action or API route",
+      "rule": "ui-no-prisma",
+      "to": "@/lib/db"
+    },
+    {
+      "from": "components/marketplace/plugin-store.tsx",
+      "key": "components/marketplace/plugin-store.tsx -> @/lib/db",
+      "owner": "product-web",
+      "reason": "UI must not import Prisma directly; use a server action or API route",
+      "rule": "ui-no-prisma",
+      "to": "@/lib/db"
+    },
+    {
+      "from": "lib/engine/connector-contract.ts",
+      "key": "lib/engine/connector-contract.ts -> @/lib/server/audit-packager",
+      "owner": "engine-platform",
+      "reason": "engine is the pure domain layer; it must not depend on server or UI",
+      "rule": "engine-no-server",
+      "to": "@/lib/server/audit-packager"
+    },
+    {
+      "from": "lib/engine/connector-contract.ts",
+      "key": "lib/engine/connector-contract.ts -> @/lib/server/portability-enhanced",
+      "owner": "engine-platform",
+      "reason": "engine is the pure domain layer; it must not depend on server or UI",
+      "rule": "engine-no-server",
+      "to": "@/lib/server/portability-enhanced"
+    },
+    {
+      "from": "lib/engine/connectors/http-source.ts",
+      "key": "lib/engine/connectors/http-source.ts -> @/lib/server/url-guard",
+      "owner": "engine-platform",
+      "reason": "engine is the pure domain layer; it must not depend on server or UI",
+      "rule": "engine-no-server",
+      "to": "@/lib/server/url-guard"
+    },
+    {
+      "from": "lib/engine/connectors/s3-csv.ts",
+      "key": "lib/engine/connectors/s3-csv.ts -> @/lib/server/url-guard",
+      "owner": "engine-platform",
+      "reason": "engine is the pure domain layer; it must not depend on server or UI",
+      "rule": "engine-no-server",
+      "to": "@/lib/server/url-guard"
+    },
+    {
+      "from": "lib/engine/connectors/shopify.ts",
+      "key": "lib/engine/connectors/shopify.ts -> @/lib/server/url-guard",
+      "owner": "engine-platform",
+      "reason": "engine is the pure domain layer; it must not depend on server or UI",
+      "rule": "engine-no-server",
+      "to": "@/lib/server/url-guard"
+    },
+    {
+      "from": "lib/engine/connectors/tally.ts",
+      "key": "lib/engine/connectors/tally.ts -> @/lib/server/url-guard",
+      "owner": "engine-platform",
+      "reason": "engine is the pure domain layer; it must not depend on server or UI",
+      "rule": "engine-no-server",
+      "to": "@/lib/server/url-guard"
+    },
+    {
+      "from": "lib/engine/cross-filter.ts",
+      "key": "lib/engine/cross-filter.ts -> @/components/charts/pbi-visual",
+      "owner": "engine-platform",
+      "reason": "engine is the pure domain layer; it must not depend on server or UI",
+      "rule": "engine-no-server",
+      "to": "@/components/charts/pbi-visual"
+    },
+    {
+      "from": "lib/engine/dataset.ts",
+      "key": "lib/engine/dataset.ts -> @/lib/server/storage",
+      "owner": "engine-platform",
+      "reason": "engine is the pure domain layer; it must not depend on server or UI",
+      "rule": "engine-no-server",
+      "to": "@/lib/server/storage"
+    },
+    {
+      "from": "lib/engine/deliverable-assembly.ts",
+      "key": "lib/engine/deliverable-assembly.ts -> @/lib/server/engagement",
+      "owner": "engine-platform",
+      "reason": "engine is the pure domain layer; it must not depend on server or UI",
+      "rule": "engine-no-server",
+      "to": "@/lib/server/engagement"
+    },
+    {
+      "from": "lib/engine/plugins/sdk.ts",
+      "key": "lib/engine/plugins/sdk.ts -> @/lib/server/portability-enhanced",
+      "owner": "engine-platform",
+      "reason": "engine is the pure domain layer; it must not depend on server or UI",
+      "rule": "engine-no-server",
+      "to": "@/lib/server/portability-enhanced"
+    },
+    {
+      "from": "lib/engine/visual-picker.ts",
+      "key": "lib/engine/visual-picker.ts -> @/components/charts/pbi-visual",
+      "owner": "engine-platform",
+      "reason": "engine is the pure domain layer; it must not depend on server or UI",
+      "rule": "engine-no-server",
+      "to": "@/components/charts/pbi-visual"
+    }
+  ]
+}

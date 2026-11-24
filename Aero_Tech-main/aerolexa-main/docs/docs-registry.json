@@ -1,0 +1,478 @@
+{
+  "docs": [
+    {
+      "evidence": null,
+      "lastReviewed": "2026-11-23",
+      "owner": "documentation",
+      "path": "docs/3d-realism-master-plan.md",
+      "reviewIntervalDays": 180,
+      "status": "current"
+    },
+    {
+      "evidence": null,
+      "lastReviewed": "2026-11-23",
+      "owner": "documentation",
+      "path": "docs/3d-ui.md",
+      "reviewIntervalDays": 180,
+      "status": "current"
+    },
+    {
+      "evidence": null,
+      "lastReviewed": "2026-11-23",
+      "owner": "documentation",
+      "path": "docs/ARCHITECTURE.md",
+      "reviewIntervalDays": 180,
+      "status": "current"
+    },
+    {
+      "evidence": null,
+      "lastReviewed": "2026-11-23",
+      "owner": "documentation",
+      "path": "docs/DR-runbook.md",
+      "reviewIntervalDays": 180,
+      "status": "current"
+    },
+    {
+      "evidence": null,
+      "lastReviewed": "2026-11-23",
+      "owner": "documentation",
+      "path": "docs/DSC_IMPLEMENTATION_AUDIT.md",
+      "reviewIntervalDays": 180,
+      "status": "current"
+    },
+    {
+      "evidence": null,
+      "lastReviewed": "2026-11-23",
+      "owner": "documentation",
+      "path": "docs/IMPLEMENTATION_ROADMAP.md",
+      "reviewIntervalDays": 180,
+      "status": "current"
+    },
+    {
+      "evidence": null,
+      "lastReviewed": "2026-11-23",
+      "owner": "documentation",
+      "path": "docs/MARKET_EXCELLENCE_BLUEPRINT.md",
+      "reviewIntervalDays": 180,
+      "status": "current"
+    },
+    {
+      "evidence": null,
+      "lastReviewed": "2026-11-23",
+      "owner": "documentation",
+      "path": "docs/SECURITY_ASSESSMENT.md",
+      "reviewIntervalDays": 180,
+      "status": "current"
+    },
+    {
+      "evidence": null,
+      "lastReviewed": "2026-11-23",
+      "owner": "documentation",
+      "path": "docs/TESTING_BASELINE.md",
+      "reviewIntervalDays": 180,
+      "status": "current"
+    },
+    {
+      "evidence": null,
+      "lastReviewed": "2026-11-23",
+      "owner": "documentation",
+      "path": "docs/ai-existing-audit.md",
+      "reviewIntervalDays": 180,
+      "status": "current"
+    },
+    {
+      "evidence": null,
+      "lastReviewed": "2026-11-23",
+      "owner": "platform-architecture",
+      "path": "docs/architecture/import-graph.md",
+      "reviewIntervalDays": 180,
+      "status": "current"
+    },
+    {
+      "evidence": null,
+      "lastReviewed": "2026-11-23",
+      "owner": "platform-architecture",
+      "path": "docs/architecture/overview.md",
+      "reviewIntervalDays": 180,
+      "status": "current"
+    },
+    {
+      "evidence": null,
+      "lastReviewed": "2026-11-23",
+      "owner": "platform-architecture",
+      "path": "docs/architecture/production-reference.md",
+      "reviewIntervalDays": 180,
+      "status": "current"
+    },
+    {
+      "evidence": null,
+      "lastReviewed": "2026-11-23",
+      "owner": "compliance",
+      "path": "docs/audit/ai-existing-audit.md",
+      "reviewIntervalDays": 180,
+      "status": "current"
+    },
+    {
+      "evidence": null,
+      "lastReviewed": "2026-11-23",
+      "owner": "compliance",
+      "path": "docs/audit/claims-register.md",
+      "reviewIntervalDays": 180,
+      "status": "current"
+    },
+    {
+      "evidence": null,
+      "lastReviewed": "2026-11-23",
+      "owner": "compliance",
+      "path": "docs/audit/phase2-tool-registry-gate.md",
+      "reviewIntervalDays": 180,
+      "status": "current"
+    },
+    {
+      "evidence": null,
+      "lastReviewed": "2026-11-23",
+      "owner": "compliance",
+      "path": "docs/audit/roadmap.md",
+      "reviewIntervalDays": 180,
+      "status": "current"
+    },
+    {
+      "evidence": null,
+      "lastReviewed": "2026-11-23",
+      "owner": "compliance",
+      "path": "docs/audit/traffic-light-summary.md",
+      "reviewIntervalDays": 180,
+      "status": "current"
+    },
+    {
+      "evidence": null,
+      "lastReviewed": "2026-11-23",
+      "owner": "compliance",
+      "path": "docs/audit/user-guide.md",
+      "reviewIntervalDays": 180,
+      "status": "current"
+    },
+    {
+      "evidence": null,
+      "lastReviewed": "2026-11-23",
+      "owner": "documentation",
+      "path": "docs/band-status.md",
+      "reviewIntervalDays": 180,
+      "status": "current"
+    },
+    {
+      "evidence": null,
+      "lastReviewed": "2026-11-23",
+      "owner": "documentation",
+      "path": "docs/capability-scorecard.md",
+      "reviewIntervalDays": 180,
+      "status": "current"
+    },
+    {
+      "evidence": null,
+      "lastReviewed": "2026-11-23",
+      "owner": "documentation",
+      "path": "docs/copilot-roadmap.md",
+      "reviewIntervalDays": 180,
+      "status": "current"
+    },
+    {
+      "evidence": null,
+      "lastReviewed": "2026-11-23",
+      "owner": "documentation",
+      "path": "docs/deploy-hosted-vps.md",
+      "reviewIntervalDays": 180,
+      "status": "current"
+    },
+    {
+      "evidence": null,
+      "lastReviewed": "2026-11-23",
+      "owner": "documentation",
+      "path": "docs/deploy-postgres.md",
+      "reviewIntervalDays": 180,
+      "status": "current"
+    },
+    {
+      "evidence": null,
+      "lastReviewed": "2026-11-23",
+      "owner": "documentation",
+      "path": "docs/design-system.md",
+      "reviewIntervalDays": 180,
+      "status": "current"
+    },
+    {
+      "evidence": null,
+      "lastReviewed": "2026-11-23",
+      "owner": "platform-architecture",
+      "path": "docs/engineering/debt-trend.md",
+      "reviewIntervalDays": 180,
+      "status": "current"
+    },
+    {
+      "evidence": null,
+      "lastReviewed": "2026-11-23",
+      "owner": "platform-architecture",
+      "path": "docs/engineering/dependency-governance.md",
+      "reviewIntervalDays": 180,
+      "status": "current"
+    },
+    {
+      "evidence": null,
+      "lastReviewed": "2026-11-23",
+      "owner": "platform-architecture",
+      "path": "docs/engineering/dialect-audit.md",
+      "reviewIntervalDays": 180,
+      "status": "current"
+    },
+    {
+      "evidence": null,
+      "lastReviewed": "2026-11-23",
+      "owner": "platform-architecture",
+      "path": "docs/engineering/documentation-standard.md",
+      "reviewIntervalDays": 180,
+      "status": "current"
+    },
+    {
+      "evidence": null,
+      "lastReviewed": "2026-11-23",
+      "owner": "platform-architecture",
+      "path": "docs/engineering/error-taxonomy.md",
+      "reviewIntervalDays": 180,
+      "status": "current"
+    },
+    {
+      "evidence": null,
+      "lastReviewed": "2026-11-23",
+      "owner": "platform-architecture",
+      "path": "docs/engineering/governance-calendar.md",
+      "reviewIntervalDays": 180,
+      "status": "current"
+    },
+    {
+      "evidence": null,
+      "lastReviewed": "2026-11-23",
+      "owner": "platform-architecture",
+      "path": "docs/engineering/module-boundaries.md",
+      "reviewIntervalDays": 180,
+      "status": "current"
+    },
+    {
+      "evidence": null,
+      "lastReviewed": "2026-11-23",
+      "owner": "platform-architecture",
+      "path": "docs/engineering/prisma-standard.md",
+      "reviewIntervalDays": 180,
+      "status": "current"
+    },
+    {
+      "evidence": null,
+      "lastReviewed": "2026-11-23",
+      "owner": "platform-architecture",
+      "path": "docs/engineering/technical-debt.md",
+      "reviewIntervalDays": 180,
+      "status": "current"
+    },
+    {
+      "evidence": null,
+      "lastReviewed": "2026-11-23",
+      "owner": "documentation",
+      "path": "docs/feature-registry.md",
+      "reviewIntervalDays": 180,
+      "status": "current"
+    },
+    {
+      "evidence": null,
+      "lastReviewed": "2026-11-23",
+      "owner": "documentation",
+      "path": "docs/filing-canary.md",
+      "reviewIntervalDays": 180,
+      "status": "current"
+    },
+    {
+      "evidence": null,
+      "lastReviewed": "2026-11-23",
+      "owner": "documentation",
+      "path": "docs/filing-certification.md",
+      "reviewIntervalDays": 180,
+      "status": "current"
+    },
+    {
+      "evidence": null,
+      "lastReviewed": "2026-11-23",
+      "owner": "documentation",
+      "path": "docs/filing-go-live-runbook.md",
+      "reviewIntervalDays": 180,
+      "status": "current"
+    },
+    {
+      "evidence": null,
+      "lastReviewed": "2026-11-23",
+      "owner": "documentation",
+      "path": "docs/getting-started.md",
+      "reviewIntervalDays": 180,
+      "status": "current"
+    },
+    {
+      "evidence": null,
+      "lastReviewed": "2026-11-23",
+      "owner": "documentation",
+      "path": "docs/gst-portal-execution.md",
+      "reviewIntervalDays": 180,
+      "status": "current"
+    },
+    {
+      "evidence": null,
+      "lastReviewed": "2026-11-23",
+      "owner": "documentation",
+      "path": "docs/gstn-irp-sandbox-onboarding.md",
+      "reviewIntervalDays": 180,
+      "status": "current"
+    },
+    {
+      "evidence": null,
+      "lastReviewed": "2026-11-23",
+      "owner": "documentation",
+      "path": "docs/hex-gap-analysis.md",
+      "reviewIntervalDays": 180,
+      "status": "current"
+    },
+    {
+      "evidence": null,
+      "lastReviewed": "2026-11-23",
+      "owner": "developer-experience",
+      "path": "docs/onboarding-videos/video1-script.md",
+      "reviewIntervalDays": 180,
+      "status": "current"
+    },
+    {
+      "evidence": null,
+      "lastReviewed": "2026-11-23",
+      "owner": "developer-experience",
+      "path": "docs/onboarding-videos/video2-script.md",
+      "reviewIntervalDays": 180,
+      "status": "current"
+    },
+    {
+      "evidence": null,
+      "lastReviewed": "2026-11-23",
+      "owner": "developer-experience",
+      "path": "docs/onboarding-videos/video3-script.md",
+      "reviewIntervalDays": 180,
+      "status": "current"
+    },
+    {
+      "evidence": null,
+      "lastReviewed": "2026-11-23",
+      "owner": "developer-experience",
+      "path": "docs/onboarding-videos/video4-script.md",
+      "reviewIntervalDays": 180,
+      "status": "current"
+    },
+    {
+      "evidence": null,
+      "lastReviewed": "2026-11-23",
+      "owner": "developer-experience",
+      "path": "docs/onboarding-videos/video5-script.md",
+      "reviewIntervalDays": 180,
+      "status": "current"
+    },
+    {
+      "evidence": null,
+      "lastReviewed": "2026-11-23",
+      "owner": "operations",
+      "path": "docs/operations/go-live-checklist.md",
+      "reviewIntervalDays": 180,
+      "status": "current"
+    },
+    {
+      "evidence": null,
+      "lastReviewed": "2026-11-23",
+      "owner": "operations",
+      "path": "docs/operations/release-rollback.md",
+      "reviewIntervalDays": 180,
+      "status": "current"
+    },
+    {
+      "evidence": null,
+      "lastReviewed": "2026-11-23",
+      "owner": "operations",
+      "path": "docs/operations/secret-rotation.md",
+      "reviewIntervalDays": 180,
+      "status": "current"
+    },
+    {
+      "evidence": null,
+      "lastReviewed": "2026-11-23",
+      "owner": "documentation",
+      "path": "docs/performance-and-scale.md",
+      "reviewIntervalDays": 180,
+      "status": "current"
+    },
+    {
+      "evidence": null,
+      "lastReviewed": "2026-11-23",
+      "owner": "documentation",
+      "path": "docs/pilot-runbook.md",
+      "reviewIntervalDays": 180,
+      "status": "current"
+    },
+    {
+      "evidence": null,
+      "lastReviewed": "2026-11-23",
+      "owner": "documentation",
+      "path": "docs/privacy-and-compliance.md",
+      "reviewIntervalDays": 180,
+      "status": "current"
+    },
+    {
+      "evidence": null,
+      "lastReviewed": "2026-11-23",
+      "owner": "documentation",
+      "path": "docs/quality-baseline.md",
+      "reviewIntervalDays": 180,
+      "status": "current"
+    },
+    {
+      "evidence": null,
+      "lastReviewed": "2026-11-23",
+      "owner": "documentation",
+      "path": "docs/rls-default-on.md",
+      "reviewIntervalDays": 180,
+      "status": "current"
+    },
+    {
+      "evidence": null,
+      "lastReviewed": "2026-11-23",
+      "owner": "documentation",
+      "path": "docs/security-and-data.md",
+      "reviewIntervalDays": 180,
+      "status": "current"
+    },
+    {
+      "evidence": null,
+      "lastReviewed": "2026-11-23",
+      "owner": "security",
+      "path": "docs/security/api-audit.md",
+      "reviewIntervalDays": 180,
+      "status": "current"
+    },
+    {
+      "evidence": null,
+      "lastReviewed": "2026-11-23",
+      "owner": "documentation",
+      "path": "docs/statute-registry.md",
+      "reviewIntervalDays": 180,
+      "status": "current"
+    },
+    {
+      "evidence": null,
+      "lastReviewed": "2026-11-23",
+      "owner": "documentation",
+      "path": "docs/tally-migration-certification.md",
+      "reviewIntervalDays": 180,
+      "status": "current"
+    }
+  ],
+  "note": "Documentation registry. Legacy docs carry owner/review/status here; new governance docs also carry YAML front-matter.",
+  "schemaVersion": 1
+}

@@ -1,0 +1,275 @@
+# Ledgerly — local development compose (NOT a production architecture).
+#
+# The blessed production shape is PostgreSQL + standalone worker + S3 storage
+# orchestrated by Kubernetes/Helm: docs/architecture/production-reference.md.
+# Compose exists to rehearse that shape locally and to try the prototype.
+#
+# Default (`docker compose up --build`): SQLite prototype, zero dependencies.
+#   This shape is development-only and is never supported for a paying firm.
+#
+# PostgreSQL profile (`docker compose --profile pg up --build`):
+#   pg + MinIO (S3) + a one-shot locked migration job + app + worker + mailpit.
+#   The app does NOT migrate on boot; it waits for the migration Job.
+#
+# testdb profile (`docker compose --profile testdb up -d`): disposable mySQL 8 +
+# MongoDB 7 for connector suites (npm run test:mysql / test:mongodb).
+#
+# Secrets come from the shell environment or a .env file — never hard-code
+# production values here.
+
+name: aerolexa
+
+services:
+  # ---------------------------------------------------------------------------
+  # Development-only SQLite prototype
+  # ---------------------------------------------------------------------------
+  app:
+    build: .
+    profiles: [""]
+    container_name: aerolexa-app
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: "file:/app/data/aerolexa.db"
+      AUTH_SECRET: ${AUTH_SECRET:-local-compose-secret-change-me-0123456789abcdef}
+      ALLOW_INSECURE_PROD_TRANSPORTS: ${ALLOW_INSECURE_PROD_TRANSPORTS:-true}
+      MAIL_TRANSPORT: ${MAIL_TRANSPORT:-console}
+      MAIL_FROM: ${MAIL_FROM:-Ledgerly <no-reply@example.com>}
+      NEXT_PUBLIC_APP_URL: http://localhost:3000
+      # No DEPLOYMENT_PROFILE: this shape is deliberately not "production".
+      RUN_MIGRATIONS_ON_BOOT: "true"
+    ports:
+      - "3000:3000"
+    volumes:
+      - aerolexa-data:/app/data
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  # Local SMTP sink for the pg profile.
+  mailpit:
+    image: axllent/mailpit:v1.21
+    profiles: ["pg"]
+    container_name: aerolexa-mailpit
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8025/api/v1/messages"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  pg:
+    image: postgres:16.4-alpine
+    profiles: ["pg"]
+    container_name: aerolexa-pg
+    environment:
+      POSTGRES_USER: aerolexa
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-aerolexa-local-only}
+      POSTGRES_DB: aerolexa
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aerolexa -d aerolexa"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  # S3-compatible storage so the pg profile matches the production driver.
+  minio:
+    image: minio/minio:RELEASE.2024-10-13T13-34-11Z
+    profiles: ["pg"]
+    container_name: aerolexa-minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY_ID:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_ACCESS_KEY:-minioadmin-local-only}
+    ports:
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
+    volumes:
+      - minio-data:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  minio-init:
+    image: minio/mc:RELEASE.2024-10-08T09-37-26Z
+    profiles: ["pg"]
+    container_name: aerolexa-minio-init
+    depends_on:
+      minio:
+        condition: service_healthy
+    entrypoint: >
+      /bin/sh -c "
+      mc alias set local http://minio:9000 ${S3_ACCESS_KEY_ID:-minioadmin} ${S3_SECRET_ACCESS_KEY:-minioadmin-local-only} &&
+      mc mb --ignore-existing local/${S3_BUCKET:-aerolexa} &&
+      echo 'bucket ready'
+      "
+
+  # Locked, backed-up migration job (OPS-06). App replicas never run DDL.
+  migrate:
+    build: .
+    profiles: ["pg"]
+    container_name: aerolexa-migrate
+    command: ["node", "scripts/migrate-deploy.mjs"]
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: "postgresql://aerolexa:${POSTGRES_PASSWORD:-aerolexa-local-only}@pg:5432/aerolexa?schema=public&sslmode=disable"
+      DEPLOYMENT_DATABASE: postgres
+      AUTH_SECRET: ${AUTH_SECRET:-local-compose-secret-change-me-0123456789abcdef}
+      MIGRATION_APPROVED: ${MIGRATION_APPROVED:-false}
+      PRE_MIGRATION_BACKUP_DIR: /backups
+    depends_on:
+      pg:
+        condition: service_healthy
+    volumes:
+      - pg-backups:/backups
+
+  app-pg:
+    build: .
+    profiles: ["pg"]
+    container_name: aerolexa-app-pg
+    environment:
+      NODE_ENV: production
+      DEPLOYMENT_PROFILE: staging
+      DEPLOYMENT_DATABASE: postgres
+      DATABASE_URL: "postgresql://aerolexa:${POSTGRES_PASSWORD:-aerolexa-local-only}@pg:5432/aerolexa?schema=public&sslmode=disable"
+      AUTH_SECRET: ${AUTH_SECRET:-local-compose-secret-change-me-0123456789abcdef}
+      AUTH_REQUIRE_EMAIL_VERIFY: ${AUTH_REQUIRE_EMAIL_VERIFY:-true}
+      MAIL_TRANSPORT: ${MAIL_TRANSPORT:-smtp}
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      MAIL_FROM: ${MAIL_FROM:-Ledgerly <no-reply@example.com>}
+      NEXT_PUBLIC_APP_URL: http://localhost:3001
+      LEDGERLY_STORAGE: s3
+      S3_BUCKET: ${S3_BUCKET:-aerolexa}
+      S3_REGION: ${S3_REGION:-us-east-1}
+      S3_ENDPOINT: http://minio:9000
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-minioadmin}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-minioadmin-local-only}
+      S3_FORCE_PATH_STYLE: "true"
+      JOB_WORKER_ENABLED: "false"
+    depends_on:
+      pg:
+        condition: service_healthy
+      mailpit:
+        condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      - "3001:3000"
+    volumes:
+      - aerolexa-data-pg:/app/data
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  # Durable job worker as its own process (OPS-07). Same image, different command.
+  worker:
+    build: .
+    profiles: ["pg"]
+    container_name: aerolexa-worker-pg
+    command: ["npx", "tsx", "scripts/worker.mts"]
+    environment:
+      NODE_ENV: production
+      DEPLOYMENT_PROFILE: staging
+      DEPLOYMENT_DATABASE: postgres
+      DATABASE_URL: "postgresql://aerolexa:${POSTGRES_PASSWORD:-aerolexa-local-only}@pg:5432/aerolexa?schema=public&sslmode=disable"
+      AUTH_SECRET: ${AUTH_SECRET:-local-compose-secret-change-me-0123456789abcdef}
+      MAIL_TRANSPORT: ${MAIL_TRANSPORT:-smtp}
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      MAIL_FROM: ${MAIL_FROM:-Ledgerly <no-reply@example.com>}
+      NEXT_PUBLIC_APP_URL: http://localhost:3001
+      LEDGERLY_STORAGE: s3
+      S3_BUCKET: ${S3_BUCKET:-aerolexa}
+      S3_REGION: ${S3_REGION:-us-east-1}
+      S3_ENDPOINT: http://minio:9000
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-minioadmin}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-minioadmin-local-only}
+      S3_FORCE_PATH_STYLE: "true"
+      JOB_WORKER_ENABLED: "true"
+      SCHEDULER_ENABLED: "false"
+      WORKER_ID: compose-worker
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      minio-init:
+        condition: service_completed_successfully
+      mailpit:
+        condition: service_healthy
+    volumes:
+      - aerolexa-data-pg:/app/data
+
+  mysql:
+    image: mysql:8.4
+    profiles: ["testdb"]
+    container_name: aerolexa-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: test
+      MYSQL_USER: test
+      MYSQL_PASSWORD: test
+    ports:
+      - "127.0.0.1:3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  mongo:
+    image: mongo:7.0
+    profiles: ["testdb"]
+    container_name: aerolexa-mongo
+    ports:
+      - "127.0.0.1:27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD-SHELL", 'mongosh --quiet --eval "db.runCommand({ ping: 1 }).ok" | grep 1']
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+volumes:
+  aerolexa-data:
+  aerolexa-data-pg:
+  pg-data:
+  pg-backups:
+  minio-data:
+  mysql-data:
+  mongo-data:

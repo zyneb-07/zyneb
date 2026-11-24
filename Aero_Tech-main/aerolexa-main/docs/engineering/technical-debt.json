@@ -1,0 +1,403 @@
+{
+  "generatedAt": "2026-11-22T00:00:00.000Z",
+  "source": "grep across lib/ (excluding node_modules, .d.) + architecture review",
+  "markerCount": 40,
+  "byCategory": {
+    "correctness": 12,
+    "compliance": 5,
+    "maintenance": 8,
+    "security": 2,
+    "performance": 3,
+    "docs": 4,
+    "intentional-stub": 6
+  },
+  "bySeverity": {
+    "critical": 8,
+    "high": 14,
+    "medium": 12,
+    "low": 6
+  },
+  "totalByOwner": {
+    "Data team": 8,
+    "Platform team": 7,
+    "GST team": 5,
+    "Auth team": 4,
+    "Connector team": 4,
+    "DSC ops": 3,
+    "Support Ops": 3,
+    "AI team": 3,
+    "Legal/Compliance": 2,
+    "Partner Ops": 2,
+    "Documentation": 2,
+    "Finance": 1,
+    "Product": 1
+  },
+  "criticalItems": [
+    {
+      "id": "CCL3",
+      "category": "compliance",
+      "severity": "critical",
+      "file": "lib/server/dpdp-state-machine.ts",
+      "marker": "DPDP erasure — legal retention exceptions not enforced in code",
+      "owner": "Legal/Compliance",
+      "target": "2026-12-25",
+      "resolved": false
+    },
+    {
+      "id": "CCL1",
+      "category": "compliance",
+      "severity": "critical",
+      "file": "prisma/schema.prisma",
+      "marker": "147 models — some missing @@index on foreign keys",
+      "owner": "Data team",
+      "target": "2026-12-10",
+      "resolved": false
+    },
+    {
+      "id": "M2",
+      "category": "maintenance",
+      "severity": "critical",
+      "file": "lib/server/dsc-signer.ts",
+      "marker": "DSC signer — stub-eMudhra labeled; real integration pending",
+      "owner": "DSC ops",
+      "target": "2026-12-20",
+      "resolved": false
+    },
+    {
+      "id": "M5",
+      "category": "maintenance",
+      "severity": "critical",
+      "file": "components/notebook/copilot-hook.ts",
+      "marker": "Syntactically broken fragment (useCallback/setSuggestions with no definitions)",
+      "owner": "AI team",
+      "target": "2026-12-15",
+      "resolved": false
+    },
+    {
+      "id": "M6",
+      "category": "maintenance",
+      "severity": "critical",
+      "file": "components/notebook/notebook-input-widgets.tsx",
+      "marker": "All four widgets render null; no UI implemented",
+      "owner": "AI team",
+      "target": "2026-12-15",
+      "resolved": false
+    }
+  ],
+  "highItems": [
+    {
+      "id": "C3",
+      "category": "correctness",
+      "severity": "high",
+      "file": "lib/auth/guard.ts",
+      "marker": "Prototype's equivalent of RLS — needs formalization or documentation",
+      "owner": "Auth team",
+      "target": "2026-12-10",
+      "resolved": false
+    },
+    {
+      "id": "C6",
+      "category": "correctness",
+      "severity": "high",
+      "file": "lib/server/gst-return-generator.ts",
+      "marker": "Period-lock handling — no explicit test for locked period edge case",
+      "owner": "GST team",
+      "target": "2026-12-10",
+      "resolved": false
+    },
+    {
+      "id": "C5",
+      "category": "correctness",
+      "severity": "high",
+      "file": "lib/server/sla-tracker.ts",
+      "marker": "Auto-reply does not stop clock — not tested against auto-reply path",
+      "owner": "Support Ops",
+      "target": "2026-12-10",
+      "resolved": false
+    },
+    {
+      "id": "CCL2",
+      "category": "compliance",
+      "severity": "high",
+      "file": "lib/server/sla-tracker.ts",
+      "marker": "SLA clock — auto-reply does not stop clock not formally verified in all paths",
+      "owner": "Support Ops",
+      "target": "2026-12-10",
+      "resolved": false
+    },
+    {
+      "id": "M1",
+      "category": "maintenance",
+      "severity": "high",
+      "file": "lib/engine/ocr/*.ts",
+      "marker": "7 OCR files stub/prototype-grade; not wired to main pipeline",
+      "owner": "AI team",
+      "target": "2026-12-15",
+      "resolved": false
+    },
+    {
+      "id": "I2",
+      "category": "intentional-stub",
+      "severity": "high",
+      "file": "lib/server/rate-limit.ts",
+      "marker": "recordApiKeyUsage writes prisma.userApiKey — table doesn't exist",
+      "owner": "Platform team",
+      "target": "2026-12-15",
+      "resolved": false
+    }
+  ],
+  "mediumItems": [
+    {
+      "id": "C1",
+      "category": "correctness",
+      "severity": "medium",
+      "file": "lib/env.ts",
+      "marker": "TRAINING_ENABLED: bool(false) — frozen prototype trainer",
+      "owner": "AI team",
+      "target": "2026-12-15",
+      "resolved": false
+    },
+    {
+      "id": "C2",
+      "category": "correctness",
+      "severity": "medium",
+      "file": "lib/env.ts",
+      "marker": "FILING_GATEWAY: z.enum with 'simulation' — no live gateway",
+      "owner": "Payments team",
+      "target": "2026-12-15",
+      "resolved": false
+    },
+    {
+      "id": "C7",
+      "category": "correctness",
+      "severity": "medium",
+      "file": "lib/engine/connectors/bank-statement.ts",
+      "marker": "Bank statement parser — partial CSV parsing for some voucher types",
+      "owner": "Connector team",
+      "target": "2026-12-15",
+      "resolved": false
+    },
+    {
+      "id": "C9",
+      "category": "correctness",
+      "severity": "medium",
+      "file": "lib/server/portability-enhanced.ts",
+      "marker": "Re-import verification — schema not fully defined",
+      "owner": "Data Gov",
+      "target": "2026-12-15",
+      "resolved": false
+    },
+    {
+      "id": "C10",
+      "category": "correctness",
+      "severity": "medium",
+      "file": "lib/server/feedback-analytics.ts",
+      "marker": "Cohort reporting — NPS cohort boundaries not validated against plan tiers",
+      "owner": "Product",
+      "target": "2026-12-15",
+      "resolved": false
+    },
+    {
+      "id": "C11",
+      "category": "correctness",
+      "severity": "medium",
+      "file": "lib/server/channel-partner.ts",
+      "marker": "Self-referral blocking — not tested for edge case",
+      "owner": "Partner Ops",
+      "target": "2026-12-15",
+      "resolved": false
+    },
+    {
+      "id": "C12",
+      "category": "correctness",
+      "severity": "medium",
+      "file": "lib/server/revenue-analytics.ts",
+      "marker": "Expansion MRR — does not account for add-on module pricing",
+      "owner": "Finance",
+      "target": "2026-12-15",
+      "resolved": false
+    },
+    {
+      "id": "CCL4",
+      "category": "compliance",
+      "severity": "medium",
+      "file": "lib/server/audit-packager.ts",
+      "marker": "Evidence pack — missing evidence disclosure not implemented",
+      "owner": "Compliance",
+      "target": "2026-12-15",
+      "resolved": false
+    },
+    {
+      "id": "CCL5",
+      "category": "compliance",
+      "severity": "medium",
+      "file": "lib/server/connectors.ts",
+      "marker": "OAuth refresh — not fully audited for cross-tenant isolation",
+      "owner": "Connector team",
+      "target": "2026-12-20",
+      "resolved": false
+    },
+    {
+      "id": "M3",
+      "category": "maintenance",
+      "severity": "medium",
+      "file": "lib/server/portability.ts",
+      "marker": "Earlier exportUserData() lived here and returned metadata stubs",
+      "owner": "Data Gov",
+      "target": "2026-12-15",
+      "resolved": false
+    },
+    {
+      "id": "M4",
+      "category": "maintenance",
+      "severity": "medium",
+      "file": "lib/server/rate-limit.ts",
+      "marker": "recordApiKeyUsage writes prisma.userApiKey — table doesn't exist",
+      "owner": "Platform team",
+      "target": "2026-12-15",
+      "resolved": false
+    },
+    {
+      "id": "M7",
+      "category": "maintenance",
+      "severity": "medium",
+      "file": "lib/features/registry.ts",
+      "marker": "Feature registry — stub status surfaces; implementation deferred",
+      "owner": "Platform team",
+      "target": "2026-12-20",
+      "resolved": false
+    },
+    {
+      "id": "S1",
+      "category": "security",
+      "severity": "medium",
+      "file": "lib/env.ts",
+      "marker": " 'last line of defence' claim — no enforced CI gate",
+      "owner": "Release team",
+      "target": "2026-12-20",
+      "resolved": false
+    },
+    {
+      "id": "S2",
+      "category": "security",
+      "severity": "medium",
+      "file": "lib/server/gst-reconciliation-dashboard.ts",
+      "marker": "Hard-coded GSTIN pattern without validation boundary",
+      "owner": "GST team",
+      "target": "2026-12-15",
+      "resolved": false
+    },
+    {
+      "id": "D1",
+      "category": "docs",
+      "severity": "medium",
+      "file": "docs/elite-prompt-library/16-COMMERCIAL-BILLING.md",
+      "marker": "Commercial billing doc — links may be stale",
+      "owner": "Documentation",
+      "target": "2026-12-20",
+      "resolved": false
+    },
+    {
+      "id": "D2",
+      "category": "docs",
+      "severity": "medium",
+      "file": "docs/ARCHITECTURE.md",
+      "marker": "Weakness T5: Backup‑drill FK loss — status unknown",
+      "owner": "Architecture",
+      "target": "2026-12-15",
+      "resolved": false
+    },
+    {
+      "id": "D3",
+      "category": "docs",
+      "severity": "medium",
+      "file": "docs/feature-registry.json",
+      "marker": "JSON may drift from actual /api/features routes",
+      "owner": "Platform team",
+      "target": "2026-12-15",
+      "resolved": false
+    },
+    {
+      "id": "D4",
+      "category": "docs",
+      "severity": "medium",
+      "file": "docs/hex-gap-analysis.md",
+      "marker": "Gaps analysis from 2023 not revisited; may be stale",
+      "owner": "Architecture",
+      "target": "2026-12-20",
+      "resolved": false
+    },
+    {
+      "id": "I1",
+      "category": "intentional-stub",
+      "severity": "medium",
+      "file": "lib/server/dsc-signer.ts",
+      "marker": "vendor: 'stub-eMudhra' — prototype-grade DSC vendor stub",
+      "owner": "DSC ops",
+      "target": "2026-12-15",
+      "resolved": false
+    },
+    {
+      "id": "I3",
+      "category": "intentional-stub",
+      "severity": "medium",
+      "file": "lib/server/portability.ts",
+      "marker": "returned metadata stubs — explicitly labeled; full export under GOV-09",
+      "owner": "Data Gov",
+      "target": "2026-12-15",
+      "resolved": false
+    },
+    {
+      "id": "I4",
+      "category": "intentional-stub",
+      "severity": "medium",
+      "file": "lib/server/dpdp.ts",
+      "marker": "exportUserData() returned metadata stubs — moved to dpdp-state-machine.ts",
+      "owner": "Legal/Compliance",
+      "target": "2026-12-15",
+      "resolved": false
+    },
+    {
+      "id": "I5",
+      "category": "intentional-stub",
+      "severity": "medium",
+      "file": "lib/engine/ocr/gstin-validation.ts",
+      "marker": "Portal verification types (stub for optional adapter)",
+      "owner": "AI team",
+      "target": "2026-12-15",
+      "resolved": false
+    },
+    {
+      "id": "I6",
+      "category": "intentional-stub",
+      "severity": "medium",
+      "file": "components/notebook/*.tsx",
+      "marker": "Notebook prototype — deferred to Gen-2 roadmap; stubs cleaned up",
+      "owner": "AI team",
+      "target": "2026-12-20",
+      "resolved": false
+    }
+  ],
+  "lowItems": [
+    {
+      "id": "D1",
+      "category": "docs",
+      "severity": "low",
+      "file": "docs/elite-prompt-library/16-COMMERCIAL-BILLING.md",
+      "marker": "Commercial billing doc — links may be stale",
+      "owner": "Documentation",
+      "target": "2026-12-20",
+      "resolved": false
+    },
+    {
+      "id": "S1",
+      "category": "security",
+      "severity": "low",
+      "file": "lib/env.ts",
+      "marker": " 'last line of defence' claim — no enforced CI gate",
+      "owner": "Release team",
+      "target": "2026-12-20",
+      "resolved": false
+    }
+  ]
+}

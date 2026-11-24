@@ -1,0 +1,1018 @@
+{
+  "byDirectory": {
+    "__tests__": {
+      "any": 74,
+      "asUnknownAs": 71,
+      "files": 397,
+      "nonNullAssertion": 241,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "api": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 1,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "app": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 6,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "app/(app)": {
+      "any": 0,
+      "asUnknownAs": 2,
+      "files": 65,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "app/ai": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 1,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "app/api": {
+      "any": 10,
+      "asUnknownAs": 49,
+      "files": 390,
+      "nonNullAssertion": 152,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "app/apps": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 1,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "app/brand": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 2,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "app/channel-partners": {
+      "any": 1,
+      "asUnknownAs": 0,
+      "files": 1,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "app/client": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 1,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "app/coa": {
+      "any": 13,
+      "asUnknownAs": 0,
+      "files": 5,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "app/dashboard": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 1,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "app/embed": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 1,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "app/export": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 2,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "app/forgot-password": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 1,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "app/incident": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 3,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "app/login": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 2,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "app/offline": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 1,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "app/onboarding": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 1,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "app/portal": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 5,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "app/pricing": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 1,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "app/reset-password": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 1,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "app/signup": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 1,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "app/sql-lab": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 1,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "app/status": {
+      "any": 2,
+      "asUnknownAs": 0,
+      "files": 2,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "app/templates": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 2,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "app/trust": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 4,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "app/verify": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 2,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "app/verify-email": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 1,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "components": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 3,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "components/activity": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 1,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "components/advisor": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 1,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "components/ai": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 3,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "components/analyses": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 3,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "components/auth": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 1,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "components/billing": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 3,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "components/books": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 4,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "components/ca": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 18,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "components/chart-cell": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 1,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "components/charts": {
+      "any": 0,
+      "asUnknownAs": 2,
+      "files": 22,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "components/chat": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 1,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "components/collaboration": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 2,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "components/comments": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 1,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "components/compliance": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 7,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "components/dashboard": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 3,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "components/dashboards": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 4,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "components/datasets": {
+      "any": 0,
+      "asUnknownAs": 1,
+      "files": 7,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "components/deliverables": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 1,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "components/embed": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 1,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "components/i18n": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 2,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "components/industry": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 2,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "components/insight": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 1,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "components/layout": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 5,
+      "nonNullAssertion": 7,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "components/marketing": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 4,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "components/marketplace": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 2,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "components/mobile": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 1,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "components/models": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 1,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "components/notebook": {
+      "any": 0,
+      "asUnknownAs": 2,
+      "files": 12,
+      "nonNullAssertion": 11,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "components/notifications": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 1,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "components/onboarding": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 1,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "components/pbi": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 1,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "components/pivot": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 2,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "components/platform": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 6,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "components/portal": {
+      "any": 0,
+      "asUnknownAs": 1,
+      "files": 2,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "components/practice": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 2,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "components/presentations": {
+      "any": 0,
+      "asUnknownAs": 1,
+      "files": 1,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "components/projects": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 3,
+      "nonNullAssertion": 1,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "components/pwa": {
+      "any": 0,
+      "asUnknownAs": 1,
+      "files": 7,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "components/reports": {
+      "any": 0,
+      "asUnknownAs": 1,
+      "files": 2,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "components/scene": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 7,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "components/search": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 1,
+      "nonNullAssertion": 1,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "components/settings": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 11,
+      "nonNullAssertion": 3,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "components/sql": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 1,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "components/studio": {
+      "any": 0,
+      "asUnknownAs": 1,
+      "files": 1,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "components/team": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 1,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "components/ui": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 15,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "components/verify": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 1,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "components/whatif": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 1,
+      "nonNullAssertion": 2,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "lib": {
+      "any": 0,
+      "asUnknownAs": 5,
+      "files": 21,
+      "nonNullAssertion": 1,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "lib/ai": {
+      "any": 0,
+      "asUnknownAs": 4,
+      "files": 28,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "lib/analytics": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 7,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "lib/api": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 2,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "lib/auth": {
+      "any": 1,
+      "asUnknownAs": 0,
+      "files": 12,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "lib/aws": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 1,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "lib/chat": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 6,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "lib/client": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 5,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "lib/collab": {
+      "any": 0,
+      "asUnknownAs": 3,
+      "files": 5,
+      "nonNullAssertion": 1,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "lib/collaboration": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 2,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "lib/compliance": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 6,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "lib/copilot": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 8,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "lib/demo": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 1,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "lib/engine": {
+      "any": 40,
+      "asUnknownAs": 24,
+      "files": 265,
+      "nonNullAssertion": 21,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "lib/export": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 6,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "lib/extensions": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 1,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "lib/features": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 3,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "lib/file": {
+      "any": 0,
+      "asUnknownAs": 1,
+      "files": 2,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "lib/governance": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 1,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "lib/i18n": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 1,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "lib/industry": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 9,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "lib/integrations": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 2,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "lib/llm": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 1,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "lib/locales": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 3,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "lib/mobile": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 1,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "lib/notifications": {
+      "any": 0,
+      "asUnknownAs": 1,
+      "files": 1,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "lib/partner": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 2,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "lib/partnership": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 2,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "lib/performance": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 2,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "lib/pwa": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 1,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "lib/rbac": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 1,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "lib/region": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 1,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "lib/scene": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 14,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "lib/search": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 1,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "lib/security": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 1,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "lib/server": {
+      "any": 22,
+      "asUnknownAs": 20,
+      "files": 193,
+      "nonNullAssertion": 25,
+      "tsExpectError": 2,
+      "tsIgnore": 0
+    },
+    "lib/streaming": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 1,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "lib/supabase": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 2,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "lib/trust": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 1,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "lib/ui": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 1,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "lib/web": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 1,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "lib/workflow": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 1,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "mobile": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 10,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "scripts": {
+      "any": 30,
+      "asUnknownAs": 0,
+      "files": 17,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
+    "types": {
+      "any": 0,
+      "asUnknownAs": 0,
+      "files": 1,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    }
+  },
+  "highRiskTotals": {
+    "app/api": 10,
+    "lib/engine": 40,
+    "lib/server": 22
+  },
+  "schemaVersion": 1,
+  "suppressions": [
+    {
+      "domain": "lib/server",
+      "file": "lib/server/structured-logger.ts",
+      "kind": "tsExpectError",
+      "line": 339,
+      "reason": "- assigning to console"
+    },
+    {
+      "domain": "lib/server",
+      "file": "lib/server/structured-logger.ts",
+      "kind": "tsExpectError",
+      "line": 358,
+      "reason": "- logger[level]"
+    }
+  ],
+  "totals": {
+    "any": 193,
+    "asUnknownAs": 190,
+    "files": 1739,
+    "nonNullAssertion": 466,
+    "tsExpectError": 2,
+    "tsIgnore": 0
+  }
+}

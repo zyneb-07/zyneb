@@ -1,0 +1,258 @@
+{
+  "exceptions": [
+    {
+      "expires": "2027-03-31",
+      "key": "app/(app)/advisor/page.tsx -> @/lib/db",
+      "owner": "product-web",
+      "reason": "UI must not import Prisma directly; use a server action or API route",
+      "rule": "ui-no-prisma"
+    },
+    {
+      "expires": "2027-03-31",
+      "key": "app/(app)/analyses/[id]/page.tsx -> @/lib/db",
+      "owner": "product-web",
+      "reason": "UI must not import Prisma directly; use a server action or API route",
+      "rule": "ui-no-prisma"
+    },
+    {
+      "expires": "2027-03-31",
+      "key": "app/(app)/analyses/new/page.tsx -> @/lib/db",
+      "owner": "product-web",
+      "reason": "UI must not import Prisma directly; use a server action or API route",
+      "rule": "ui-no-prisma"
+    },
+    {
+      "expires": "2027-03-31",
+      "key": "app/(app)/books/page.tsx -> @/lib/db",
+      "owner": "product-web",
+      "reason": "UI must not import Prisma directly; use a server action or API route",
+      "rule": "ui-no-prisma"
+    },
+    {
+      "expires": "2027-03-31",
+      "key": "app/(app)/ca-sources/page.tsx -> @/lib/db",
+      "owner": "product-web",
+      "reason": "UI must not import Prisma directly; use a server action or API route",
+      "rule": "ui-no-prisma"
+    },
+    {
+      "expires": "2027-03-31",
+      "key": "app/(app)/dashboards/page.tsx -> @/lib/db",
+      "owner": "product-web",
+      "reason": "UI must not import Prisma directly; use a server action or API route",
+      "rule": "ui-no-prisma"
+    },
+    {
+      "expires": "2027-03-31",
+      "key": "app/(app)/datasets/[id]/page.tsx -> @/lib/db",
+      "owner": "product-web",
+      "reason": "UI must not import Prisma directly; use a server action or API route",
+      "rule": "ui-no-prisma"
+    },
+    {
+      "expires": "2027-03-31",
+      "key": "app/(app)/datasets/[id]/query/page.tsx -> @/lib/db",
+      "owner": "product-web",
+      "reason": "UI must not import Prisma directly; use a server action or API route",
+      "rule": "ui-no-prisma"
+    },
+    {
+      "expires": "2027-03-31",
+      "key": "app/(app)/datasets/[id]/studio/page.tsx -> @/lib/db",
+      "owner": "product-web",
+      "reason": "UI must not import Prisma directly; use a server action or API route",
+      "rule": "ui-no-prisma"
+    },
+    {
+      "expires": "2027-03-31",
+      "key": "app/(app)/datasets/[id]/transform/page.tsx -> @/lib/db",
+      "owner": "product-web",
+      "reason": "UI must not import Prisma directly; use a server action or API route",
+      "rule": "ui-no-prisma"
+    },
+    {
+      "expires": "2027-03-31",
+      "key": "app/(app)/datasets/[id]/whatif/page.tsx -> @/lib/db",
+      "owner": "product-web",
+      "reason": "UI must not import Prisma directly; use a server action or API route",
+      "rule": "ui-no-prisma"
+    },
+    {
+      "expires": "2027-03-31",
+      "key": "app/(app)/datasets/page.tsx -> @/lib/db",
+      "owner": "product-web",
+      "reason": "UI must not import Prisma directly; use a server action or API route",
+      "rule": "ui-no-prisma"
+    },
+    {
+      "expires": "2027-03-31",
+      "key": "app/(app)/layout.tsx -> @/lib/db",
+      "owner": "product-web",
+      "reason": "UI must not import Prisma directly; use a server action or API route",
+      "rule": "ui-no-prisma"
+    },
+    {
+      "expires": "2027-03-31",
+      "key": "app/(app)/notebooks/page.tsx -> @/lib/db",
+      "owner": "product-web",
+      "reason": "UI must not import Prisma directly; use a server action or API route",
+      "rule": "ui-no-prisma"
+    },
+    {
+      "expires": "2027-03-31",
+      "key": "app/(app)/presentations/page.tsx -> @/lib/db",
+      "owner": "product-web",
+      "reason": "UI must not import Prisma directly; use a server action or API route",
+      "rule": "ui-no-prisma"
+    },
+    {
+      "expires": "2027-03-31",
+      "key": "app/(app)/projects/page.tsx -> @/lib/db",
+      "owner": "product-web",
+      "reason": "UI must not import Prisma directly; use a server action or API route",
+      "rule": "ui-no-prisma"
+    },
+    {
+      "expires": "2027-03-31",
+      "key": "app/(app)/prompts/page.tsx -> @/lib/db",
+      "owner": "product-web",
+      "reason": "UI must not import Prisma directly; use a server action or API route",
+      "rule": "ui-no-prisma"
+    },
+    {
+      "expires": "2027-03-31",
+      "key": "app/(app)/settings/page.tsx -> @/lib/db",
+      "owner": "product-web",
+      "reason": "UI must not import Prisma directly; use a server action or API route",
+      "rule": "ui-no-prisma"
+    },
+    {
+      "expires": "2027-03-31",
+      "key": "app/(app)/studio/page.tsx -> @/lib/db",
+      "owner": "product-web",
+      "reason": "UI must not import Prisma directly; use a server action or API route",
+      "rule": "ui-no-prisma"
+    },
+    {
+      "expires": "2027-03-31",
+      "key": "app/embed/[token]/page.tsx -> @/lib/db",
+      "owner": "product-web",
+      "reason": "UI must not import Prisma directly; use a server action or API route",
+      "rule": "ui-no-prisma"
+    },
+    {
+      "expires": "2027-03-31",
+      "key": "app/export/presentations/[id]/route.ts -> @/lib/db",
+      "owner": "product-web",
+      "reason": "UI must not import Prisma directly; use a server action or API route",
+      "rule": "ui-no-prisma"
+    },
+    {
+      "expires": "2027-03-31",
+      "key": "app/export/reports/[id]/route.ts -> @/lib/db",
+      "owner": "product-web",
+      "reason": "UI must not import Prisma directly; use a server action or API route",
+      "rule": "ui-no-prisma"
+    },
+    {
+      "expires": "2027-03-31",
+      "key": "components/collaboration/activity-feed.tsx -> @/lib/db",
+      "owner": "product-web",
+      "reason": "UI must not import Prisma directly; use a server action or API route",
+      "rule": "ui-no-prisma"
+    },
+    {
+      "expires": "2027-03-31",
+      "key": "components/marketplace/marketplace-browser.tsx -> @/lib/db",
+      "owner": "product-web",
+      "reason": "UI must not import Prisma directly; use a server action or API route",
+      "rule": "ui-no-prisma"
+    },
+    {
+      "expires": "2027-03-31",
+      "key": "components/marketplace/plugin-store.tsx -> @/lib/db",
+      "owner": "product-web",
+      "reason": "UI must not import Prisma directly; use a server action or API route",
+      "rule": "ui-no-prisma"
+    },
+    {
+      "expires": "2027-03-31",
+      "key": "lib/engine/connector-contract.ts -> @/lib/server/audit-packager",
+      "owner": "engine-platform",
+      "reason": "engine is the pure domain layer; it must not depend on server or UI",
+      "rule": "engine-no-server"
+    },
+    {
+      "expires": "2027-03-31",
+      "key": "lib/engine/connector-contract.ts -> @/lib/server/portability-enhanced",
+      "owner": "engine-platform",
+      "reason": "engine is the pure domain layer; it must not depend on server or UI",
+      "rule": "engine-no-server"
+    },
+    {
+      "expires": "2027-03-31",
+      "key": "lib/engine/connectors/http-source.ts -> @/lib/server/url-guard",
+      "owner": "engine-platform",
+      "reason": "engine is the pure domain layer; it must not depend on server or UI",
+      "rule": "engine-no-server"
+    },
+    {
+      "expires": "2027-03-31",
+      "key": "lib/engine/connectors/s3-csv.ts -> @/lib/server/url-guard",
+      "owner": "engine-platform",
+      "reason": "engine is the pure domain layer; it must not depend on server or UI",
+      "rule": "engine-no-server"
+    },
+    {
+      "expires": "2027-03-31",
+      "key": "lib/engine/connectors/shopify.ts -> @/lib/server/url-guard",
+      "owner": "engine-platform",
+      "reason": "engine is the pure domain layer; it must not depend on server or UI",
+      "rule": "engine-no-server"
+    },
+    {
+      "expires": "2027-03-31",
+      "key": "lib/engine/connectors/tally.ts -> @/lib/server/url-guard",
+      "owner": "engine-platform",
+      "reason": "engine is the pure domain layer; it must not depend on server or UI",
+      "rule": "engine-no-server"
+    },
+    {
+      "expires": "2027-03-31",
+      "key": "lib/engine/cross-filter.ts -> @/components/charts/pbi-visual",
+      "owner": "engine-platform",
+      "reason": "engine is the pure domain layer; it must not depend on server or UI",
+      "rule": "engine-no-server"
+    },
+    {
+      "expires": "2027-03-31",
+      "key": "lib/engine/dataset.ts -> @/lib/server/storage",
+      "owner": "engine-platform",
+      "reason": "engine is the pure domain layer; it must not depend on server or UI",
+      "rule": "engine-no-server"
+    },
+    {
+      "expires": "2027-03-31",
+      "key": "lib/engine/deliverable-assembly.ts -> @/lib/server/engagement",
+      "owner": "engine-platform",
+      "reason": "engine is the pure domain layer; it must not depend on server or UI",
+      "rule": "engine-no-server"
+    },
+    {
+      "expires": "2027-03-31",
+      "key": "lib/engine/plugins/sdk.ts -> @/lib/server/portability-enhanced",
+      "owner": "engine-platform",
+      "reason": "engine is the pure domain layer; it must not depend on server or UI",
+      "rule": "engine-no-server"
+    },
+    {
+      "expires": "2027-03-31",
+      "key": "lib/engine/visual-picker.ts -> @/components/charts/pbi-visual",
+      "owner": "engine-platform",
+      "reason": "engine is the pure domain layer; it must not depend on server or UI",
+      "rule": "engine-no-server"
+    }
+  ],
+  "note": "Time-boxed boundary exceptions. New violations fail; expired entries fail until fixed or renewed by review.",
+  "schemaVersion": 1
+}

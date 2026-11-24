@@ -1,0 +1,842 @@
+{
+  "coverage": {
+    "deploymentFiles": [
+      "Dockerfile",
+      "docker-compose.yml",
+      "values-staging.yaml",
+      ".github/workflows/ci.yml",
+      ".github/workflows/governance.yml",
+      "next.config.mjs",
+      "prisma.config.ts",
+      "middleware.ts",
+      "src-tauri/tauri.conf.json"
+    ],
+    "directories": {
+      "api": 1,
+      "app": 504,
+      "components": 184,
+      "lib": 625,
+      "mobile": 10,
+      "scripts": 52,
+      "types": 1
+    },
+    "edges": 4411,
+    "files": 1377,
+    "missingRequiredDirectories": []
+  },
+  "edges": [
+    {
+      "count": 1,
+      "from": "app/(app)/advisor/page.tsx",
+      "to": "components/advisor/advisor-panel.tsx"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/advisor/page.tsx",
+      "to": "components/layout/page-header.tsx"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/advisor/page.tsx",
+      "to": "lib/auth/guard.ts"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/advisor/page.tsx",
+      "to": "lib/db.ts"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/advisor/page.tsx",
+      "to": "lib/server/modules.ts"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/analyses/[id]/page.tsx",
+      "to": "components/analyses/versions-panel.tsx"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/analyses/[id]/page.tsx",
+      "to": "components/charts/chart-gallery.tsx"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/analyses/[id]/page.tsx",
+      "to": "components/charts/chart.tsx"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/analyses/[id]/page.tsx",
+      "to": "components/comments/comments-panel.tsx"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/analyses/[id]/page.tsx",
+      "to": "components/layout/page-header.tsx"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/analyses/[id]/page.tsx",
+      "to": "components/ui/button.tsx"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/analyses/[id]/page.tsx",
+      "to": "components/ui/feedback.tsx"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/analyses/[id]/page.tsx",
+      "to": "components/ui/primitives.tsx"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/analyses/[id]/page.tsx",
+      "to": "components/ui/table.tsx"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/analyses/[id]/page.tsx",
+      "to": "lib/auth/guard.ts"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/analyses/[id]/page.tsx",
+      "to": "lib/db.ts"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/analyses/[id]/page.tsx",
+      "to": "lib/format.ts"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/analyses/[id]/page.tsx",
+      "to": "lib/serialize.ts"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/analyses/new/page.tsx",
+      "to": "components/analyses/analysis-wizard.tsx"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/analyses/new/page.tsx",
+      "to": "components/layout/page-header.tsx"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/analyses/new/page.tsx",
+      "to": "lib/auth/guard.ts"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/analyses/new/page.tsx",
+      "to": "lib/db.ts"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/analyses/new/page.tsx",
+      "to": "lib/serialize.ts"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/analyses/new/page.tsx",
+      "to": "lib/server/tenant-db.ts"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/analyses/page.tsx",
+      "to": "components/layout/artifact-grid.tsx"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/analyses/page.tsx",
+      "to": "components/layout/page-header.tsx"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/analyses/page.tsx",
+      "to": "components/ui/button.tsx"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/analyses/page.tsx",
+      "to": "lib/auth/guard.ts"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/analyses/page.tsx",
+      "to": "lib/server/tenant-db.ts"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/audit/loading.tsx",
+      "to": "components/ui/feedback.tsx"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/audit/page.tsx",
+      "to": "components/layout/page-header.tsx"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/audit/page.tsx",
+      "to": "components/ui/button.tsx"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/audit/page.tsx",
+      "to": "components/ui/primitives.tsx"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/audit/page.tsx",
+      "to": "components/ui/table.tsx"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/audit/page.tsx",
+      "to": "lib/auth/guard.ts"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/audit/page.tsx",
+      "to": "lib/format.ts"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/audit/page.tsx",
+      "to": "lib/server/tenant-db.ts"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/books/page.tsx",
+      "to": "components/books/books-workspace.tsx"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/books/page.tsx",
+      "to": "components/layout/page-header.tsx"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/books/page.tsx",
+      "to": "lib/auth/guard.ts"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/books/page.tsx",
+      "to": "lib/db.ts"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/ca-compute/page.tsx",
+      "to": "components/ca/ca-compute-workspace.tsx"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/ca-compute/page.tsx",
+      "to": "components/layout/page-header.tsx"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/ca-compute/page.tsx",
+      "to": "lib/auth/guard.ts"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/ca-sources/page.tsx",
+      "to": "components/ca/ca-sources-workspace.tsx"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/ca-sources/page.tsx",
+      "to": "components/layout/page-header.tsx"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/ca-sources/page.tsx",
+      "to": "lib/auth/guard.ts"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/ca-sources/page.tsx",
+      "to": "lib/db.ts"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/ca-sources/page.tsx",
+      "to": "lib/engine/ca-source.ts"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/ca-sources/page.tsx",
+      "to": "lib/server/ca-source.ts"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/compliance/filings/page.tsx",
+      "to": "components/compliance/filing-board.tsx"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/compliance/filings/page.tsx",
+      "to": "components/layout/page-header.tsx"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/compliance/filings/page.tsx",
+      "to": "components/ui/primitives.tsx"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/compliance/filings/page.tsx",
+      "to": "lib/auth/guard.ts"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/compliance/filings/page.tsx",
+      "to": "lib/server/filing-certification.ts"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/compliance/page.tsx",
+      "to": "components/compliance/compliance-calendar.tsx"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/compliance/page.tsx",
+      "to": "components/layout/page-header.tsx"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/compliance/page.tsx",
+      "to": "components/ui/button.tsx"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/compliance/page.tsx",
+      "to": "lib/auth/guard.ts"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/compliance/pilot/page.tsx",
+      "to": "components/compliance/filing-pilot.tsx"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/compliance/pilot/page.tsx",
+      "to": "components/layout/page-header.tsx"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/compliance/pilot/page.tsx",
+      "to": "lib/auth/guard.ts"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/compliance/reports/page.tsx",
+      "to": "components/compliance/monthly-report-view.tsx"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/compliance/reports/page.tsx",
+      "to": "components/compliance/print-button.tsx"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/compliance/reports/page.tsx",
+      "to": "components/layout/page-header.tsx"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/compliance/reports/page.tsx",
+      "to": "components/ui/primitives.tsx"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/compliance/reports/page.tsx",
+      "to": "lib/auth/guard.ts"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/compliance/reports/page.tsx",
+      "to": "lib/engine/compliance-report.ts"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/compliance/reports/page.tsx",
+      "to": "lib/server/compliance-report.ts"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/compliance/reports/page.tsx",
+      "to": "lib/server/organization.ts"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/connectors/page.tsx",
+      "to": "components/layout/page-header.tsx"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/connectors/page.tsx",
+      "to": "components/settings/connectors-panel.tsx"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/connectors/page.tsx",
+      "to": "lib/auth/guard.ts"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/connectors/page.tsx",
+      "to": "lib/server/features.ts"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/copilot/page.tsx",
+      "to": "components/chat/chat-interface.tsx"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/copilot/page.tsx",
+      "to": "lib/auth/guard.ts"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/dashboard/page.tsx",
+      "to": "components/activity/activity-meta.tsx"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/dashboard/page.tsx",
+      "to": "components/dashboard/kpi-slabs.tsx"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/dashboard/page.tsx",
+      "to": "components/insight/insight-card.tsx"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/dashboard/page.tsx",
+      "to": "components/layout/page-header.tsx"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/dashboard/page.tsx",
+      "to": "components/ui/button.tsx"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/dashboard/page.tsx",
+      "to": "components/ui/empty-state.tsx"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/dashboard/page.tsx",
+      "to": "components/ui/primitives.tsx"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/dashboard/page.tsx",
+      "to": "lib/auth/guard.ts"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/dashboard/page.tsx",
+      "to": "lib/format.ts"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/dashboard/page.tsx",
+      "to": "lib/serialize.ts"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/dashboard/page.tsx",
+      "to": "lib/server/firm-cockpit.ts"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/dashboard/page.tsx",
+      "to": "lib/server/tenant-db.ts"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/dashboards/[id]/page.tsx",
+      "to": "components/comments/comments-panel.tsx"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/dashboards/[id]/page.tsx",
+      "to": "components/dashboards/dashboard-builder.tsx"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/dashboards/[id]/page.tsx",
+      "to": "components/ui/feedback.tsx"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/dashboards/[id]/page.tsx",
+      "to": "components/ui/publish-button.tsx"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/dashboards/[id]/page.tsx",
+      "to": "lib/auth/guard.ts"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/dashboards/[id]/page.tsx",
+      "to": "lib/serialize.ts"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/dashboards/[id]/page.tsx",
+      "to": "lib/server/members.ts"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/dashboards/[id]/page.tsx",
+      "to": "lib/server/tenant-db.ts"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/dashboards/new/page.tsx",
+      "to": "lib/auth/guard.ts"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/dashboards/new/page.tsx",
+      "to": "lib/json.ts"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/dashboards/new/page.tsx",
+      "to": "lib/server/activity.ts"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/dashboards/new/page.tsx",
+      "to": "lib/server/tenant-db.ts"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/dashboards/page.tsx",
+      "to": "components/layout/artifact-grid.tsx"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/dashboards/page.tsx",
+      "to": "components/layout/page-header.tsx"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/dashboards/page.tsx",
+      "to": "components/ui/button.tsx"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/dashboards/page.tsx",
+      "to": "lib/auth/guard.ts"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/dashboards/page.tsx",
+      "to": "lib/db.ts"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/datasets/[id]/detail/loading.tsx",
+      "to": "components/ui/feedback.tsx"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/datasets/[id]/detail/page.tsx",
+      "to": "components/layout/page-header.tsx"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/datasets/[id]/detail/page.tsx",
+      "to": "components/ui/primitives.tsx"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/datasets/[id]/detail/page.tsx",
+      "to": "components/ui/table.tsx"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/datasets/[id]/detail/page.tsx",
+      "to": "lib/auth/guard.ts"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/datasets/[id]/detail/page.tsx",
+      "to": "lib/engine/drill-through.ts"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/datasets/[id]/detail/page.tsx",
+      "to": "lib/server/dataset-access.ts"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/datasets/[id]/loading.tsx",
+      "to": "components/ui/feedback.tsx"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/datasets/[id]/page.tsx",
+      "to": "components/datasets/dataset-actions.tsx"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/datasets/[id]/page.tsx",
+      "to": "components/datasets/dataset-copilot.tsx"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/datasets/[id]/page.tsx",
+      "to": "components/datasets/executive-summary.tsx"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/datasets/[id]/page.tsx",
+      "to": "components/datasets/semantic-metrics.tsx"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/datasets/[id]/page.tsx",
+      "to": "components/layout/page-header.tsx"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/datasets/[id]/page.tsx",
+      "to": "components/ui/button.tsx"
+    },
+    {
+      "count": 1,
+      "from": "app/(app)/datasets/[id]/page.tsx",
+      "to": "components/ui/feedback.tsx"
+    }
+  ],
+  "schemaVersion": 1,
+  "topModules": [
+    {
+      "context": "identity",
+      "fanIn": 451,
+      "fanOut": 5,
+      "owner": "auth-platform",
+      "path": "lib/auth/guard.ts"
+    },
+    {
+      "context": "api",
+      "fanIn": 322,
+      "fanOut": 18,
+      "owner": "api-platform",
+      "path": "lib/server/api.ts"
+    },
+    {
+      "context": "data",
+      "fanIn": 300,
+      "fanOut": 2,
+      "owner": "data-platform",
+      "path": "lib/db.ts"
+    },
+    {
+      "context": "shared",
+      "fanIn": 227,
+      "fanOut": 2,
+      "owner": "server-platform",
+      "path": "lib/types.ts"
+    },
+    {
+      "context": "server",
+      "fanIn": 121,
+      "fanOut": 4,
+      "owner": "server-platform",
+      "path": "lib/server/activity.ts"
+    },
+    {
+      "context": "web",
+      "fanIn": 107,
+      "fanOut": 1,
+      "owner": "product-web",
+      "path": "components/ui/button.tsx"
+    },
+    {
+      "context": "shared",
+      "fanIn": 102,
+      "fanOut": 0,
+      "owner": "server-platform",
+      "path": "lib/json.ts"
+    },
+    {
+      "context": "web",
+      "fanIn": 100,
+      "fanOut": 1,
+      "owner": "product-web",
+      "path": "components/ui/primitives.tsx"
+    },
+    {
+      "context": "server",
+      "fanIn": 97,
+      "fanOut": 4,
+      "owner": "server-platform",
+      "path": "lib/server/members.ts"
+    },
+    {
+      "context": "platform",
+      "fanIn": 86,
+      "fanOut": 4,
+      "owner": "platform-architecture",
+      "path": "lib/env.ts"
+    },
+    {
+      "context": "web",
+      "fanIn": 83,
+      "fanOut": 1,
+      "owner": "product-web",
+      "path": "lib/client/api.ts"
+    },
+    {
+      "context": "web",
+      "fanIn": 52,
+      "fanOut": 3,
+      "owner": "product-web",
+      "path": "components/ui/feedback.tsx"
+    },
+    {
+      "context": "server",
+      "fanIn": 52,
+      "fanOut": 1,
+      "owner": "server-platform",
+      "path": "lib/server/tenant-db.ts"
+    },
+    {
+      "context": "server",
+      "fanIn": 50,
+      "fanOut": 2,
+      "owner": "server-platform",
+      "path": "lib/server/modules.ts"
+    },
+    {
+      "context": "engine",
+      "fanIn": 46,
+      "fanOut": 3,
+      "owner": "engine-platform",
+      "path": "lib/engine/dataset.ts"
+    },
+    {
+      "context": "shared",
+      "fanIn": 45,
+      "fanOut": 0,
+      "owner": "server-platform",
+      "path": "lib/utils.ts"
+    },
+    {
+      "context": "web",
+      "fanIn": 43,
+      "fanOut": 1,
+      "owner": "product-web",
+      "path": "components/layout/page-header.tsx"
+    },
+    {
+      "context": "engine",
+      "fanIn": 42,
+      "fanOut": 0,
+      "owner": "engine-platform",
+      "path": "lib/engine/india-tax.ts"
+    },
+    {
+      "context": "connectors",
+      "fanIn": 41,
+      "fanOut": 0,
+      "owner": "connectors",
+      "path": "lib/engine/connectors/errors.ts"
+    },
+    {
+      "context": "web",
+      "fanIn": 40,
+      "fanOut": 1,
+      "owner": "product-web",
+      "path": "components/ui/form.tsx"
+    },
+    {
+      "context": "shared",
+      "fanIn": 39,
+      "fanOut": 2,
+      "owner": "server-platform",
+      "path": "lib/serialize.ts"
+    },
+    {
+      "context": "api",
+      "fanIn": 0,
+      "fanOut": 41,
+      "owner": "api-platform",
+      "path": "app/api/ca/compute/route.ts"
+    },
+    {
+      "context": "platform",
+      "fanIn": 35,
+      "fanOut": 3,
+      "owner": "server-platform",
+      "path": "lib/server/rate-limit.ts"
+    },
+    {
+      "context": "engine",
+      "fanIn": 5,
+      "fanOut": 33,
+      "owner": "engine-platform",
+      "path": "lib/engine/analyses.ts"
+    },
+    {
+      "context": "web",
+      "fanIn": 36,
+      "fanOut": 1,
+      "owner": "product-web",
+      "path": "components/ui/overlays.tsx"
+    },
+    {
+      "context": "server",
+      "fanIn": 28,
+      "fanOut": 7,
+      "owner": "server-platform",
+      "path": "lib/server/engagement.ts"
+    },
+    {
+      "context": "connectors",
+      "fanIn": 7,
+      "fanOut": 24,
+      "owner": "connectors",
+      "path": "lib/engine/connectors/pull.ts"
+    },
+    {
+      "context": "server",
+      "fanIn": 22,
+      "fanOut": 8,
+      "owner": "server-platform",
+      "path": "lib/server/dataset-access.ts"
+    },
+    {
+      "context": "connectors",
+      "fanIn": 26,
+      "fanOut": 1,
+      "owner": "connectors",
+      "path": "lib/engine/connectors/config.ts"
+    },
+    {
+      "context": "server",
+      "fanIn": 14,
+      "fanOut": 12,
+      "owner": "server-platform",
+      "path": "lib/server/client-portal.ts"
+    }
+  ]
+}

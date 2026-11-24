@@ -1,0 +1,10 @@
+{
+  "note": "Unsafe raw-SQL call sites exist only at these reviewed locations; new ones fail CI.",
+  "schemaVersion": 1,
+  "unsafe": [
+    "lib/server/sql-lab.ts:13",
+    "lib/server/sql-lab.ts:22",
+    "lib/server/sql-lab.ts:55",
+    "lib/server/sql-lab.ts:61"
+  ]
+}

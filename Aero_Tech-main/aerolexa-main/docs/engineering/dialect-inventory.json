@@ -1,0 +1,180 @@
+{
+  "byKind": {
+    "parameterized": 3,
+    "tagged": 17,
+    "unsafe": 4
+  },
+  "providerBranches": [],
+  "providerFiles": [],
+  "rawSql": [
+    {
+      "call": "await prisma.$queryRaw`SELECT 1`;",
+      "file": "app/api/health/route.ts",
+      "kind": "tagged",
+      "line": 29,
+      "owner": "server-platform"
+    },
+    {
+      "call": "const rows = (await prisma.$queryRaw<{ applied: number }[]>`SELECT COUNT(*)::int AS applied",
+      "file": "app/api/health/route.ts",
+      "kind": "parameterized",
+      "line": 65,
+      "owner": "server-platform"
+    },
+    {
+      "call": "await prisma.$queryRaw`SELECT 1`;",
+      "file": "lib/api/mobile.ts",
+      "kind": "tagged",
+      "line": 131,
+      "owner": "server-platform"
+    },
+    {
+      "call": "const records = await prisma.$queryRaw<",
+      "file": "lib/api/mobile.ts",
+      "kind": "parameterized",
+      "line": 156,
+      "owner": "server-platform"
+    },
+    {
+      "call": "await prisma.$executeRaw`",
+      "file": "lib/governance/audit-management.ts",
+      "kind": "tagged",
+      "line": 85,
+      "owner": "server-platform"
+    },
+    {
+      "call": "await prisma.$queryRaw`SELECT 1`;",
+      "file": "lib/server/ops-metrics.ts",
+      "kind": "tagged",
+      "line": 105,
+      "owner": "server-platform"
+    },
+    {
+      "call": "const result = await prisma.$executeRawUnsafe(sql, ...(params || []));",
+      "file": "lib/server/sql-lab.ts",
+      "kind": "unsafe",
+      "line": 13,
+      "owner": "server-platform"
+    },
+    {
+      "call": "const rawResult = await prisma.$queryRawUnsafe(sql, ...(params || []));",
+      "file": "lib/server/sql-lab.ts",
+      "kind": "unsafe",
+      "line": 22,
+      "owner": "server-platform"
+    },
+    {
+      "call": "const rows = await prisma.$queryRawUnsafe(sql, ...(params || []));",
+      "file": "lib/server/sql-lab.ts",
+      "kind": "unsafe",
+      "line": 55,
+      "owner": "server-platform"
+    },
+    {
+      "call": "const result = await prisma.$executeRawUnsafe(sql, ...(params || []));",
+      "file": "lib/server/sql-lab.ts",
+      "kind": "unsafe",
+      "line": 61,
+      "owner": "server-platform"
+    },
+    {
+      "call": "const rows = await prisma.$queryRaw<",
+      "file": "lib/server/tenancy.ts",
+      "kind": "parameterized",
+      "line": 63,
+      "owner": "server-platform"
+    },
+    {
+      "call": "await tx.$executeRaw`SELECT set_config('app.current_user', ${userId}, true)`;",
+      "file": "lib/server/tenancy.ts",
+      "kind": "tagged",
+      "line": 132,
+      "owner": "server-platform"
+    },
+    {
+      "call": "await tx.$executeRaw`SELECT set_config('app.tenant_id', ${workspaceId}, true)`;",
+      "file": "lib/server/tenancy.ts",
+      "kind": "tagged",
+      "line": 133,
+      "owner": "server-platform"
+    },
+    {
+      "call": "await tx.$executeRaw`SELECT set_config('app.current_workspace', ${workspaceId}, true)`;",
+      "file": "lib/server/tenancy.ts",
+      "kind": "tagged",
+      "line": 134,
+      "owner": "server-platform"
+    },
+    {
+      "call": "await tx.$executeRaw`SELECT set_config('app.current_organization', ${organizationId ?? \"\"}, true)`;",
+      "file": "lib/server/tenancy.ts",
+      "kind": "tagged",
+      "line": 135,
+      "owner": "server-platform"
+    },
+    {
+      "call": "await tx.$queryRaw`SELECT set_config('app.tenant_id', ${scope.workspaceId}, true)`;",
+      "file": "lib/server/tenant-db.ts",
+      "kind": "tagged",
+      "line": 73,
+      "owner": "server-platform"
+    },
+    {
+      "call": "await tx.$queryRaw`SELECT set_config('app.current_workspace', ${scope.workspaceId}, true)`;",
+      "file": "lib/server/tenant-db.ts",
+      "kind": "tagged",
+      "line": 74,
+      "owner": "server-platform"
+    },
+    {
+      "call": "await tx.$queryRaw`SELECT set_config('app.organization_id', ${scope.organizationId ?? \"\"}, true)`;",
+      "file": "lib/server/tenant-db.ts",
+      "kind": "tagged",
+      "line": 75,
+      "owner": "server-platform"
+    },
+    {
+      "call": "await tx.$queryRaw`SELECT set_config('app.current_organization', ${scope.organizationId ?? \"\"}, true)`;",
+      "file": "lib/server/tenant-db.ts",
+      "kind": "tagged",
+      "line": 76,
+      "owner": "server-platform"
+    },
+    {
+      "call": "await tx.$queryRaw`SELECT set_config('app.current_user', ${scope.userId}, true)`;",
+      "file": "lib/server/tenant-db.ts",
+      "kind": "tagged",
+      "line": 77,
+      "owner": "server-platform"
+    },
+    {
+      "call": "const result = prisma.$executeRaw`",
+      "file": "scripts/import-tally.mts",
+      "kind": "tagged",
+      "line": 334,
+      "owner": "server-platform"
+    },
+    {
+      "call": "await prisma.$queryRaw`SELECT 1`;",
+      "file": "scripts/preflight-prod.mts",
+      "kind": "tagged",
+      "line": 91,
+      "owner": "server-platform"
+    },
+    {
+      "call": "const rows = (await prisma.$queryRaw`",
+      "file": "scripts/preflight-prod.mts",
+      "kind": "tagged",
+      "line": 111,
+      "owner": "server-platform"
+    },
+    {
+      "call": "const rows = (await prisma.$queryRaw`SELECT COUNT(*)::int AS applied",
+      "file": "scripts/preflight-prod.mts",
+      "kind": "tagged",
+      "line": 165,
+      "owner": "server-platform"
+    }
+  ],
+  "schemaVersion": 1
+}

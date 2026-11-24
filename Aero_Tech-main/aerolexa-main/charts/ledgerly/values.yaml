@@ -1,0 +1,243 @@
+# Ledgerly Helm values — production defaults (OPS-03).
+#
+# The blessed production shape is: PostgreSQL + a standalone worker +
+# S3-compatible object storage. See docs/architecture/production-reference.md.
+# Staging overrides live in values-staging.yaml; any other shape (SQLite,
+# single-process worker, local storage) is development-only.
+
+global:
+  name: ledgerly
+  imagePullSecrets: []
+
+image:
+  repository: ghcr.io/ledgerly/aerolexa-main
+  # Prefer an immutable digest in production; tag is the fallback.
+  digest: ""
+  tag: ""
+  pullPolicy: IfNotPresent
+
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ""
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1001
+  runAsGroup: 1001
+  fsGroup: 1001
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  runAsNonRoot: true
+  capabilities:
+    drop:
+      - ALL
+
+app:
+  replicaCount: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      cpu: "1"
+      memory: 1Gi
+  terminationGracePeriodSeconds: 45
+  # /api/health is readiness (DB round-trip + migrations). Liveness is a
+  # cheaper process check so a broken dependency never restarts a live pod.
+  livenessProbe:
+    httpGet:
+      path: /api/health
+      port: http
+    initialDelaySeconds: 30
+    periodSeconds: 30
+    timeoutSeconds: 5
+    failureThreshold: 6
+  readinessProbe:
+    httpGet:
+      path: /api/health
+      port: http
+    initialDelaySeconds: 10
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 3
+  startupProbe:
+    httpGet:
+      path: /api/health
+      port: http
+    initialDelaySeconds: 10
+    periodSeconds: 5
+    timeoutSeconds: 3
+    failureThreshold: 30
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+  topologySpreadConstraints: []
+
+worker:
+  enabled: true
+  replicaCount: 1
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  terminationGracePeriodSeconds: 60
+  command: ["npx", "tsx", "scripts/worker.mts"]
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+
+# The migration Job runs before install/upgrade, holds a PostgreSQL advisory
+# lock, takes a pre-migration dump when a backup path is mounted, and refuses
+# destructive SQL without MIGRATION_APPROVED=true.
+migration:
+  enabled: true
+  backoffLimit: 0
+  activeDeadlineSeconds: 900
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  approved: "false"
+  backup:
+    enabled: true
+    size: 10Gi
+    storageClass: ""
+    mountPath: /backups
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 3000
+  annotations: {}
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "110m"
+  hosts:
+    - host: app.ledgerly.example
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: ledgerly-tls
+      hosts:
+        - app.ledgerly.example
+
+# Non-secret configuration. Secrets NEVER go here — use existingSecret or
+# externalSecrets.
+config:
+  NODE_ENV: production
+  DEPLOYMENT_PROFILE: production
+  DEPLOYMENT_DATABASE: postgres
+  PORT: "3000"
+  LEDGERLY_STORAGE: s3
+  S3_REGION: auto
+  S3_FORCE_PATH_STYLE: "true"
+  MAIL_TRANSPORT: smtp
+  AUTH_REQUIRE_EMAIL_VERIFY: "true"
+  RLS_ENABLED: "true"
+  SCHEDULER_ENABLED: "false"
+  # Web replicas never drain the queue; the worker Deployment does.
+  JOB_WORKER_ENABLED: "false"
+  WORKER_HEARTBEAT_STALE_SECONDS: "180"
+  QUEUE_PENDING_WARN_MINUTES: "15"
+  QUEUE_PENDING_CRITICAL_MINUTES: "60"
+  METRICS_TOKEN: ""
+  NEXT_PUBLIC_APP_URL: https://app.ledgerly.example
+
+# Reference an existing Secret (recommended) or sync one with External Secrets.
+secrets:
+  existingSecret: ledgerly-secrets
+  # Only for a throwaway test cluster. Never commit real values.
+  create: false
+  data: {}
+
+externalSecrets:
+  enabled: false
+  secretStoreRef:
+    name: vault-backend
+    kind: ClusterSecretStore
+  # Remote keys are created in the secret manager, not templated here.
+  data: []
+  # - secretKey: DATABASE_URL
+  #   remoteRef:
+  #     key: ledgerly/prod/database
+  #     property: url
+
+autoscaling:
+  enabled: true
+  minReplicas: 3
+  maxReplicas: 12
+  targetCPUUtilizationPercentage: 70
+  targetMemoryUtilizationPercentage: 80
+  behavior:
+    scaleDown:
+      stabilizationWindowSeconds: 300
+
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
+
+networkPolicy:
+  enabled: true
+  # Namespace selector allowed to reach the app (your ingress controller).
+  ingressNamespaceSelector:
+    matchLabels:
+      kubernetes.io/metadata.name: ingress-nginx
+  # Egress: DNS is always allowed; add the database, S3 and SMTP CIDRs.
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+      ports:
+        - protocol: UDP
+          port: 53
+    - to:
+        - ipBlock:
+            cidr: 10.0.0.0/8
+      ports:
+        - protocol: TCP
+          port: 5432
+        - protocol: TCP
+          port: 443
+        - protocol: TCP
+          port: 587
+
+persistence:
+  # Local cache for the S3 read-through driver; NOT the source of truth.
+  # Default is emptyDir: S3 owns the data, and an RWX volume is not available
+  # on every cluster. Enable a PVC only when you need a warm cache across restarts.
+  data:
+    enabled: false
+    size: 5Gi
+    storageClass: ""
+    accessModes:
+      - ReadWriteOnce
+  tmp:
+    enabled: true
+    size: 1Gi
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

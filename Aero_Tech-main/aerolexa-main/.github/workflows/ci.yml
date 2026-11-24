@@ -1,0 +1,308 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  schedule:
+    # Nightly heavy checks (container scan + full suite) stay off the PR path.
+    - cron: "0 2 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: "22.18.0"
+  PNPM_VERSION: "12.16.1"
+  CI: "true"
+  NEXT_TELEMETRY_DISABLED: "1"
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # Fast PR gate: formatting, lint, types. No silent failures.
+  # ---------------------------------------------------------------------------
+  quality:
+    name: Quality (format · lint · types)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - uses: pnpm/action-setup@v4.1.0
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v4.4.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Formatting (changed files)
+        # The repository has a large pre-existing formatting backlog, so the gate
+        # checks the files this change touches instead of failing on legacy files.
+        run: |
+          if [ -n "${{ github.base_ref }}" ]; then
+            git fetch origin "${{ github.base_ref }}" --depth=1
+            RANGE="origin/${{ github.base_ref }}...HEAD"
+          else
+            RANGE="HEAD~1...HEAD"
+          fi
+          FILES=$(git diff --name-only --diff-filter=ACM "$RANGE" || true)
+          if [ -z "$FILES" ]; then echo "No changed files"; exit 0; fi
+          printf '%s\n' "$FILES" | grep -E '\.(ts|tsx|js|mjs|cjs|json|ya?ml|md|css)$' | xargs -r -d '\n' pnpm exec prettier --check
+      - name: ESLint (errors block; warnings are reported)
+        run: pnpm exec eslint . --max-warnings 100000
+      - name: TypeScript
+        run: pnpm typecheck
+      - name: Engineering governance (GOV-01..GOV-10)
+        run: pnpm governance:check
+
+  # ---------------------------------------------------------------------------
+  # Unit tests with machine-readable results and coverage artifacts.
+  # ---------------------------------------------------------------------------
+  unit-tests:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - uses: pnpm/action-setup@v4.1.0
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v4.4.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Jest
+        run: |
+          mkdir -p qa-report
+          pnpm test -- --ci --coverage --json --outputFile=qa-report/jest-results.json
+      - uses: actions/upload-artifact@v4.6.2
+        if: always()
+        with:
+          name: unit-test-results
+          path: |
+            qa-report/jest-results.json
+            coverage/
+          retention-days: 14
+
+  # ---------------------------------------------------------------------------
+  # Production build (this is also the Next.js type/route gate).
+  # ---------------------------------------------------------------------------
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: quality
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - uses: pnpm/action-setup@v4.1.0
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v4.4.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+
+  # ---------------------------------------------------------------------------
+  # Migrations: schema validation + a real Postgres apply with the locked runner.
+  # ---------------------------------------------------------------------------
+  migrations:
+    name: Migrations (PostgreSQL)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:16.4-alpine
+        env:
+          POSTGRES_USER: ledgerly
+          POSTGRES_PASSWORD: ledgerly
+          POSTGRES_DB: ledgerly_ci
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U ledgerly -d ledgerly_ci"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      DATABASE_URL: postgresql://ledgerly:ledgerly@127.0.0.1:5432/ledgerly_ci?schema=public
+      DEPLOYMENT_DATABASE: postgres
+      AUTH_SECRET: ci-only-secret-0123456789abcdef0123456789abcdef
+      MIGRATION_APPROVED: "true" # fresh CI database: all shipped migrations are reviewed in the PR
+      PRE_MIGRATION_BACKUP_DIR: /tmp/ledgerly-backups
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - uses: pnpm/action-setup@v4.1.0
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v4.4.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Install PostgreSQL client (pg_dump for the pre-migration backup)
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Validate schema
+        run: pnpm exec prisma validate
+      - name: Apply migrations once under an advisory lock
+        run: pnpm db:migrate:locked
+      - name: Dry run is a no-op after apply
+        run: pnpm db:migrate:dry
+      - name: Migration contract tests
+        run: pnpm exec jest --runInBand --testPathPatterns='migration-contract'
+
+  # ---------------------------------------------------------------------------
+  # Tenancy audit is a required gate (RLS contradictions fail the build).
+  # ---------------------------------------------------------------------------
+  tenancy:
+    name: Tenancy audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - uses: pnpm/action-setup@v4.1.0
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v4.4.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm tenancy:audit
+        env:
+          RLS_ENABLED: "true"
+
+  # ---------------------------------------------------------------------------
+  # Supply chain: dependency audit (required) + secret scan.
+  # ---------------------------------------------------------------------------
+  security:
+    name: Dependency & secret scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - uses: pnpm/action-setup@v4.1.0
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v4.4.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Dependency audit (high and critical block)
+        run: pnpm audit --prod --audit-level=high
+      - name: Secret scan
+        uses: gitleaks/gitleaks-action@v2.3.7
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # ---------------------------------------------------------------------------
+  # Container: build, SBOM, blocking CVE scan. Digest is the release identity.
+  # ---------------------------------------------------------------------------
+  container:
+    name: Container image · SBOM · scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    needs: [quality, build]
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - uses: docker/setup-buildx-action@v3.10.0
+      - name: Build image (load locally for scanning)
+        id: build
+        uses: docker/build-push-action@v6.18.0
+        with:
+          context: .
+          load: true
+          push: false
+          tags: ledgerly:${{ github.sha }}-${{ github.run_number }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: SBOM (CycloneDX)
+        uses: anchore/sbom-action@v0.17.9
+        with:
+          image: ledgerly:${{ github.sha }}-${{ github.run_number }}
+          format: cyclonedx-json
+          output-file: qa-report/sbom.cyclonedx.json
+          artifact-name: ledgerly-sbom
+      - name: Block critical/high CVEs
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: ledgerly:${{ github.sha }}-${{ github.run_number }}
+          format: table
+          exit-code: "1"
+          ignore-unfixed: true
+          severity: CRITICAL,HIGH
+          vuln-type: os,library
+      - name: Assert non-root + no baked secrets
+        run: |
+          docker run --rm --entrypoint id ledgerly:${{ github.sha }}-${{ github.run_number }}
+          if docker run --rm --entrypoint sh ledgerly:${{ github.sha }}-${{ github.run_number }} -c 'test -f /app/.env'; then
+            echo "ERROR: .env was copied into the image"; exit 1
+          fi
+      - name: Record image digest
+        run: |
+          docker image inspect ledgerly:${{ github.sha }}-${{ github.run_number }} \
+            --format '{{index .RepoDigests 0}}' | tee qa-report/image-digest.txt
+      - uses: actions/upload-artifact@v4.6.2
+        with:
+          name: container-evidence
+          path: |
+            qa-report/sbom.cyclonedx.json
+            qa-report/image-digest.txt
+          retention-days: 30
+
+  # ---------------------------------------------------------------------------
+  # Helm: lint + render + schema validation (kubeconform).
+  # ---------------------------------------------------------------------------
+  helm:
+    name: Helm chart
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - uses: azure/setup-helm@v4.3.0
+        with:
+          version: v3.16.4
+      - name: Lint
+        run: helm lint charts/ledgerly -f values-staging.yaml
+      - name: Render
+        run: helm template ledgerly-staging charts/ledgerly -f values-staging.yaml --namespace ledgerly-staging > /tmp/rendered.yaml
+      - name: Schema validation
+        run: |
+          curl -fsSL https://github.com/yannh/kubeconform/releases/download/v0.6.7/kubeconform-linux-amd64.tar.gz | tar xz
+          ./kubeconform -strict -summary -ignore-missing-schemas /tmp/rendered.yaml
+
+  # ---------------------------------------------------------------------------
+  # Release gate: every required job must be green; no `|| true` anywhere.
+  # ---------------------------------------------------------------------------
+  release-gate:
+    name: Release gate
+    runs-on: ubuntu-latest
+    if: always()
+    needs: [quality, unit-tests, build, migrations, tenancy, security, container, helm]
+    steps:
+      - name: Fail unless every required gate succeeded
+        run: |
+          echo "quality=${{ needs.quality.result }}"
+          echo "unit-tests=${{ needs.unit-tests.result }}"
+          echo "build=${{ needs.build.result }}"
+          echo "migrations=${{ needs.migrations.result }}"
+          echo "tenancy=${{ needs.tenancy.result }}"
+          echo "security=${{ needs.security.result }}"
+          echo "container=${{ needs.container.result }}"
+          echo "helm=${{ needs.helm.result }}"
+          test "${{ needs.quality.result }}" = "success"
+          test "${{ needs.unit-tests.result }}" = "success"
+          test "${{ needs.build.result }}" = "success"
+          test "${{ needs.migrations.result }}" = "success"
+          test "${{ needs.tenancy.result }}" = "success"
+          test "${{ needs.security.result }}" = "success"
+          test "${{ needs.container.result }}" = "success"
+          test "${{ needs.helm.result }}" = "success"

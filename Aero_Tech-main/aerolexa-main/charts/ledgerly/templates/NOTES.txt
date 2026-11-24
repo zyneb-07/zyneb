@@ -1,0 +1,17 @@
+Ledgerly {{ .Chart.AppVersion }} installed in namespace {{ .Release.Namespace }}.
+
+Blessed production path (docs/architecture/production-reference.md):
+  - web Deployment: {{ .Values.app.replicaCount }} replica(s), autoscaling {{ .Values.autoscaling.enabled }};
+  - worker Deployment: {{ if .Values.worker.enabled }}{{ .Values.worker.replicaCount }} replica(s){{ else }}DISABLED (enable worker.enabled){{ end }};
+  - migration Job: {{ if .Values.migration.enabled }}runs on install/upgrade with an advisory lock{{ else }}DISABLED (run `pnpm db:migrate:locked` yourself){{ end }};
+  - secrets: {{ if .Values.externalSecrets.enabled }}External Secrets → {{ .Values.secrets.existingSecret }}{{ else }}existing Secret {{ .Values.secrets.existingSecret }}{{ end }}.
+
+Post-deploy verification:
+  kubectl -n {{ .Release.Namespace }} rollout status deploy/{{ include "ledgerly.fullname" . }}
+  kubectl -n {{ .Release.Namespace }} get pods -l app.kubernetes.io/instance={{ .Release.Name }}
+  curl -fsS https://<host>/api/health
+  pnpm preflight:prod -- --out preflight.json
+
+If readiness stays 503: check `checks.migrations.applied` in /api/health and the
+migration Job logs. If the worker heartbeat is stale, check the worker pod and
+`/api/metrics` (`ledgerly_worker_stale`).
