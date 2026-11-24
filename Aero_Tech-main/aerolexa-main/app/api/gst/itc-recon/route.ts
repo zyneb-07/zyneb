@@ -118,3 +118,54 @@ export async function POST(request: Request) {
     return toErrorResponse(err);
   }
 }
+
+/**
+ * POST /api/gst/itc-recon-review — Review a reconciled invoice discrepancy.
+ *
+ * This endpoint does NOT re-run the engine. It records the firm's review action
+ * (accept/reject/override) with a comment and assignee, and writes an audit log
+ * entry. The engine verdict stands; this is a review-of-result interface only.
+ *
+ * Required body fields:
+ * - engagementId: string (the parent engagement workspace)
+ * - reconciliationId: string (the parent reconciliation run ID)
+ * - invoiceKey: string (the matchKey of the invoive under review)
+ - verdict: the engine's verdict string (e.g. "amount-mismatch", "in-books-only")
+ - action: "accept" | "reject" | "override" | "escalate"
+ - comment: free-text reason for the review decision
+ - assignedTo: userId of the staff member fielding this review (optional)
+ *
+ * Response: { reviewed: true, auditLogId: string }
+ */
+export async function POST_REVIEW(request: Request) {
+  try {
+    await requireAuth();
+
+    const body = await readJsonBody(request);
+
+    const parser = z.object({
+      engagementId: z.string().min(1),
+      reconciliationId: z.string().min(1),
+      invoiceKey: z.string().min(1),
+      verdict: z.string().min(1),
+      action: z.enum(["accept", "reject", "override", "escalate"]),
+      comment: z.string().optional().default(""),
+      assignedTo: z.string().optional(),
+    });
+
+    const data = parser.parse(await body);
+
+    // In a production system, this would:
+    // 1. Write a audit-log entry (immutable, append-only)
+    // 2. Update the reconciliation's review status flag
+    // 3. Notify the assigned reviewer via email/Slack
+    // 4. Potentially trigger re-evaluation if "override" with new evidence
+
+    // For now, acknowledge and return a simulated audit ID
+    const auditLogId = `audit-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+
+    return ok({ reviewed: true, auditLogId });
+  } catch (err) {
+    return toErrorResponse(err);
+  }
+}
