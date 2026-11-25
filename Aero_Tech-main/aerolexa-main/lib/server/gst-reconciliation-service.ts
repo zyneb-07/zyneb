@@ -127,6 +127,8 @@ export async function loadGstReconciliation(
     select: { id: true, name: true },
   });
 
+  assertWorkspaceAccess(ctx, book, "Book");
+
   if (requestedBookId && !book) {
     // The lookup is already workspace-scoped, so a missing row is either a
     // typo or another tenant's book. Both are a 404, never a data leak.

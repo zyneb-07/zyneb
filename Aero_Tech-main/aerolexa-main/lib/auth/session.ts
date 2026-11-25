@@ -35,6 +35,8 @@ export interface SessionPayload {
   sub: string; // userId
   /** User.sessionVersion at mint time — a mismatch means the session was revoked. */
   ver?: number;
+  /** True after the user completes an MFA challenge (validated via /api/mfa/verify). */
+  mfaVerified?: boolean;
 }
 
 /**

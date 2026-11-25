@@ -53,9 +53,18 @@ export async function POST(request: Request) {
     // corporate proxy every legitimate user shares one address.
     enforceUserRateLimit(ctx.user.id, "copilot", RATE_LIMITS.copilot);
 
-    const body = await readJsonBody<{ datasetId?: string; request?: string }>(request);
+    const body = await readJsonBody<{ datasetId?: string; request?: string; dashboardId?: string }>(request);
     const datasetId = body.datasetId;
     const userRequest = (body.request ?? "").trim().slice(0, 500);
+    const dashboardId = body.dashboardId;
+    let dashboardCtx: DashboardAgentMeta | undefined;
+    if (dashboardId) {
+      const dash = await withTenantDb(ctx, (db) =>
+        db.dashboard.findUnique({ where: { id: dashboardId } }));
+      if (dash) {
+        dashboardCtx = parseJson<DashboardAgentMeta>(dash.widgets ?? "[]");
+      }
+    }
 
     if (!datasetId) throw new ApiError(400, "VALIDATION", "datasetId is required.");
     if (!userRequest) {
@@ -124,6 +133,8 @@ export async function POST(request: Request) {
         metricValues,
         // A3: proposals are verified against the RLS-filtered rows only.
         daxModel: buildDaxModelForAgent(columns, visibleRows),
+        // A1: dashboard context for get_dashboard_context
+        dashboard: dashboardCtx,
       };
       // Never throws for provider/parse failures — returns null so we degrade.
       const agent = await runCopilotAgent(provider, agentCtx, userRequest);

@@ -70,6 +70,7 @@ describe("copilot tools — registry", () => {
       // engine before any measure is offered to the user).
       // ROADMAP 6.2 added the two grounded "why / where" tools.
       // ROADMAP 6.3 added run_whatif + run_significance_test (engine-backed).
+      // ROADMAP A1 added get_dashboard_context.
       [
         "compute_metrics",
         "finish",
@@ -80,6 +81,7 @@ describe("copilot tools — registry", () => {
         "run_significance_test",
         "explain_key_influencers",
         "build_decomposition_tree",
+        "get_dashboard_context",
       ].sort(),
     );
     expect(isKnownTool("run_analysis")).toBe(true);

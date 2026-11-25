@@ -3,7 +3,7 @@
   "type": "module",
   "version": "0.6.1",
   "private": true,
-  "description": "Ledgerly \u2014 from raw data to boardroom decisions. Data-driven analytics workspace for CA firms, consultants & SMBs.",
+  "description": "Ledgerly — from raw data to boardroom decisions. Data-driven analytics workspace for CA firms, consultants & SMBs.",
   "license": "MIT",
   "engines": {
     "node": ">=18.18.0"
@@ -119,6 +119,7 @@
     "next-auth": "^4.24.15",
     "nodemailer": "^10.0.10",
     "papaparse": "^5.4.1",
+    "pdfmake": "^0.3.15",
     "pg": "^8.23.0",
     "pino": "^10.4.0",
     "playwright": "^1.63.0",
@@ -154,7 +155,8 @@
     "@napi-rs/canvas": "^1.0.11",
     "@next/bundle-analyzer": "^15.5.25",
     "@playwright/test": "^1.50.1",
-    "@swc/jest": "^0.2.37",
+    "@swc/core": "^1.16.22",
+    "@swc/jest": "^0.2.39",
     "@tailwindcss/postcss": "^4.3.3",
     "@testing-library/dom": "^10.4.0",
     "@testing-library/jest-dom": "^6.6.3",

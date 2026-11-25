@@ -2,9 +2,8 @@
 -- `udin` now stores only a real 21-character UDIN captured from ICAI; the app
 -- never mints one. `documentReference` is an internal tracking id and is never
 -- rendered as a UDIN.
-
-ALTER TABLE "EngagementDeliverableVersion" ADD COLUMN IF NOT EXISTS "documentReference" TEXT;
-ALTER TABLE "EngagementDeliverableVersion" ADD COLUMN IF NOT EXISTS "udinSource" TEXT;
+ALTER TABLE "EngagementDeliverableVersion" ADD COLUMN "documentReference" TEXT;
+ALTER TABLE "EngagementDeliverableVersion" ADD COLUMN "udinSource" TEXT;
 
 -- Legacy rows: before this change the app minted an internal 21-character id
 -- into "udin"; none of those values is an ICAI-issued UDIN. Preserve them as

@@ -105,6 +105,10 @@ export function assertWorkspaceAccess(
 ): void {
   if (!row) throw notFoundError(`${label} not found.`);
   if (row.workspaceId !== ctx.workspace.id) throw forbiddenError();
+  // Enforce MFA for OWNER role in production
+  if (process.env.NODE_ENV === "production" && ctx.user?.role === "OWNER") {
+    if (!ctx.user?.mfaVerified) throw forbiddenError("MFA verification required for OWNER in production. Complete MFA challenge at /api/mfa/challenge.");
+  }
 }
 
 /**

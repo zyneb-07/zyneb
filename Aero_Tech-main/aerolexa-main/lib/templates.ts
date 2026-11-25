@@ -2,17 +2,21 @@ import { parseJson } from "@/lib/json";
 import type {
   AnalysisResult,
   ChartSpec,
-  DashboardWidget,
   DatasetProfile,
+  GstReconReport,
+  GstReconSection,
+  GstReconSectionKind,
+  GstReconSource,
+  GstReconSummary,
+  GstReconTable,
   InsightCard,
-  PresentationSlide,
   ReportSection,
   ReportSectionSource,
   TableSpec,
 } from "@/lib/types";
 
 /** Build a provenance tag for a section, or null when the evidence is missing. */
-function evidenceSource(kind: ReportSectionSource["kind"], label?: string, id?: string): ReportSectionSource {
+function evidenceSource(kind: GstReconSource["kind"], label?: string, id?: string): GstReconSource {
   return { kind, ...(label ? { label } : {}), ...(id ? { id } : {}) };
 }
 
@@ -22,14 +26,16 @@ const REPORT_HEADINGS = [
   "Data Overview",
   "Data Quality Notes",
   "Methodology",
-  "Key Findings",
-  "Drivers",
-  "Risks",
-  "Opportunities",
-  "Recommendations",
-  "Expected Impact",
-  "Next Steps",
-  "Appendix: Column Profile",
+  "Key Results",
+  "Invoice Matching",
+  "Unmatched Invoices",
+  "Tax Discrepancies",
+  "Duplicate Transactions",
+  "ITC Exceptions",
+  "Credit amp; Debit Notes",
+  "Month-to-Month Comparison",
+  "Exception Resolution History",
+  "Executive Engagement Summary",
 ];
 
 export const REPORT_SECTION_PRESETS: { heading: string; content: string }[] = REPORT_HEADINGS.map((heading) => ({
@@ -515,4 +521,311 @@ export function defaultDashboardWidgets(args: {
 export function insightFromJson(insight: unknown): InsightCard | null {
   const parsed = parseJson<InsightCard | null>(JSON.stringify(insight ?? ""), null);
   return parsed && typeof parsed === "object" && "title" in parsed ? parsed : null;
+}
+
+/** GST reconciliation report types and builders. */
+
+export interface GstReconSummary {
+  clientGstin: string;
+  reportingPeriod: string;
+  preparationDate: string;
+  datasetVersion: string | null;
+  analysisVersion: string | null;
+  tolerance: ItcTaxAmounts;
+  totalInvoices: number;
+  exactMatches: number;
+  potentialMatches: number;
+  unmatchedInvoices: number;
+  duplicateInvoices: number;
+  taxDiscrepancies: number;
+  exceptions: number;
+}
+
+export interface GstReconReportMeta {
+  clientName: string;
+  firmName: string;
+  reportingPeriod: string;
+  preparationDate: string;
+  datasetVersion: string | null;
+  analysisVersion: string | null;
+  toleranceConfig: ItcTaxAmounts;
+}
+
+export interface GstReconSection {
+  id: string;
+  heading: string;
+  kind: GstReconSectionKind;
+  content: string;
+  source: GstReconSource | null;
+  table?: GstReconTable;
+  chartTitle?: string;
+}
+
+export type GstReconSectionKind =
+  | "text"
+  | "table"
+  | "chart"
+  | "source-tag";
+
+export type GstReconSource =
+  | { kind: "dataset"; label: string; id: string }
+  | { kind: "reconciliation"; label: string; id: string }
+  | { kind: "engine"; label: string }
+  | { kind: "insight"; label: string; id: string }
+  | { kind: "awaiting" };;
+
+/** Build a GST reconciliation report template from engine output. */
+export function buildGstReconReport(
+  summary: GstReconSummary,
+  meta: GstReconReportMeta,
+  invoices: { verdict: string; taxableValue: number; igst: number; cgst: number; sgst: number; cess: number }[],
+  reconciliationMethodology: string,
+  exceptions: { verdict: string; taxDifference: number; taxHeads: { igst: number; cgst: number; sgst: number; cess: number }[] }[],
+  evidence: { dataset?: { id: string; name: string }; reconciliationId?: string },
+): ReportSection[] {
+  const fmt = (v: number): string => v.toLocaleString("en-IN", { style: "currency", currency: "INR", minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  const srcDataset = evidence.dataset
+    ? evidenceSource("dataset", evidence.dataset.name, evidence.dataset.id)
+    : null;
+  const srcRecon = evidence.reconciliationId
+    ? evidenceSource("reconciliation", `Reconciliation ${evidence.reconciliationId}`, evidence.reconciliationId)
+    : null;
+
+  const sections: ReportSection[] = [];
+  const mk = (
+    heading: GstReconSectionKind,
+    body: string,
+    kind: GstReconSectionKind = "text" as GstReconSectionKind,
+    source?: GstReconSource,
+    table?: GstReconTable,
+    chartTitle?: string,
+  ): ReportSection => ({
+    id: `sec-${heading.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
+    heading,
+    kind,
+    content: body,
+    source,
+    table,
+    chartTitle,
+  });
+
+  // 1. Executive Summary
+  const totalTax = invoices.reduce((sum, inv) => sum + inv.igst + inv.cgst + inv.sgst + inv.cess, 0);
+  sections.push(
+    mk(
+      "Executive Summary",
+      `GST reconciliation for client ${summary.clientGstin} — ${summary.reportingPeriod}\n\n` +
+        `Prepared: ${summary.preparationDate}\n\n` +
+        `Dataset version: ${summary.datasetVersion ?? "not linked"} · Analysis version: ${summary.analysisVersion ?? "not linked"}\n\n` +
+        `Tolerance: ${fmt(summary.tolerance.igst)} IGST, ${fmt(summary.tolerance.cgst)} CGST, ${fmt(summary.tolerance.sgst)} SGST, ${fmt(summary.tolerance.cess)} CESS per head\n\n` +
+        `Key results: ${summary.exactMatches} exact matches, ${summary.potentialMatches} potential matches, ${summary.unmatchedInvoices} unmatched invoices, ${summary.duplicateInvoices} duplicates, ${summary.taxDiscrepancies} tax discrepancies, ${summary.exceptions} exceptions${summary.totalTax > 0 ? ` · Total tax: ${fmt(summary.totalTax)}` : ""}\n\n` +
+        `Methodology: ${reconciliationMethodology}`,
+      "text",
+      srcDataset ?? srcRecon ?? { kind: "awaiting" },
+    ),
+  );
+
+  // 2. Business Context
+  sections.push(
+    mk(
+      "Business Context",
+      `Client: ${summary.clientGstin} \u2014 Firm engagement for GST ITC reconciliation.\n\n` +
+        `Reporting period: ${summary.reportingPeriod}\n\n` +
+        `This report summarises the reconciliation of the purchase register against GSTR-2B data, identifying exact matches, mismatches, and exceptions requiring review as per GST law and ICAI guidance.`,
+      "text",
+      manual,
+    ),
+  );
+
+  // 3. Data Overview
+  sections.push(
+    mk(
+      "Data Overview",
+      `Total invoices in purchase register: ${summary.totalInvoices}\n\n` +
+        `In GSTR-2B data: ${summary.totalInvoices} GSTR-2B rows considered.\n\n` +
+        `Tolerance applied: per-head rupee amounts for IGST, CGST, SGST and CESS (default ₹1 each).`,
+      "text",
+      srcDataset ?? { kind: "awaiting" },
+    ),
+  );
+
+  // 4. Invoice Matching
+  const exactCount = invoices.filter((i) => i.verdict === "matched-eligible").length;
+  const potentialCount = invoices.filter((i) => i.verdict === "amount-mismatch").length;
+  const unmatchedCount = invoices.filter((i) => i.verdict === "in-books-only" || i.verdict === "in-2b-only").length;
+  const duplicateCount = invoices.filter((i) => i.verdict === "in-2b-only").length;
+
+  sections.push(
+    mk(
+      "Invoice Matching",
+      `Exact matches (eligible ITC): ${exactCount}\n\n` +
+        `Strong candidates (amount discrepancy within tolerance): ${potentialCount}\n\n` +
+        `Unmatched in books-only (s16(2)(aa)): ${unmatchedCount}\n\n` +
+        `Duplicates in GSTR-2B (not in purchase register): ${duplicateCount}\n\n` +
+        `Match categories: exact match | strong candidate match | partial match | potential duplicate | missing in purchase register | missing in GST data | amount discrepancy | tax discrepancy | GSTIN discrepancy | date discrepancy | requires manual review`,
+      "text",
+      srcRecon ?? { kind: "awaiting" },
+    ),
+  );
+
+  // 5. Unmatched Invoices
+  const unmatchedDetails = invoices
+    .filter((i) => i.verdict === "in-books-only" || i.verdict === "in-2b-only")
+    .slice(0, 20)
+    .map((i, idx) => `
+  ${idx + 1}. Invoice ${i.taxableValue.toLocaleString()} — ${i.verdict.replace(/-/g, " ")} · Tax diff: ${fmt(i.igst + i.cgst + i.sgst + i.cess)}`)
+    .join("");
+  sections.push(
+    mk(
+      "Unmatched Invoices",
+      unmatchedDetails || "No unmatched invoices.",
+      "text",
+      srcRecon ?? { kind: "awaiting" },
+    ),
+  );
+
+  // 6. Tax Discrepancies
+  const discInvoices = invoices.filter((i) => i.verdict === "amount-mismatch");
+  const taxDiscDetails = discInvoices.slice(0, 15).map((i) => `
+  • Invoice ${i.taxableValue.toLocaleString()}: ${fmt(i.igst)} IGST, ${fmt(i.cgst)} CGST, ${fmt(i.sgst)} SGST, ${fmt(i.cess)} CESS — Difference: ${fmt(i.igst + i.cgst + i.sgst + i.cess)}`)
+    .join("");
+  sections.push(
+    mk(
+      "Tax Discrepancies",
+      taxDiscDetails || "No tax discrepancies within tolerance.",
+      "text",
+      srcRecon ?? { kind: "awaiting" },
+    ),
+  );
+
+  // 7. Duplicate Transactions
+  const dupInvoices = invoices.filter((i) => i.verdict === "in-2b-only" && i.key.includes("DUP")).length;
+  sections.push(
+    mk(
+      "Duplicate Transactions",
+      `Duplicate invoices identified: ${dupInvoices}\n\n` +
+        `Per GST law (s16(2)(aa) and s17), duplicate invoices must be investigated. ITC cannot be availed on duplicated entries until the discrepancy is resolved with the supplier and the return is corrected.`,
+      "text",
+      srcRecon ?? { kind: "awaiting" },
+    ),
+  );
+
+  // 8. ITC Exceptions
+  const exceptionInvoices = invoices.filter((i) => i.verdict === "matched-blocked" || i.verdict === "matched-expired-s16" || i.verdict === "matched-rule37");
+  const exceptionDetails = exceptionInvoices.slice(0, 15).map((i) => `
+  • ${i.verdict.replace(/-/g, " ")} — Invoice ${i.taxableValue.toLocaleString()}: ${i.blockedLabel || i.reasons?.join(", ") || "—"}`)
+    .join("");
+  sections.push(
+    mk(
+      "ITC Exceptions",
+      exceptionDetails || "No ITC exceptions identified.",
+      "text",
+      srcRecon ?? { kind: "awaiting" },
+    ),
+  );
+
+  // 9. Credit and Debit Notes
+  const creditNotes = invoices.filter((i) => i.verdict === "matched-eligible-rcm" || i.docType === "CRN");
+  const creditDetails = creditNotes.slice(0, 10).map((i) => `
+  • ${i.docType ?? "INV"} ${i.invoiceNumber}: Taxable ${fmt(i.taxableValue)} · IGST ${fmt(i.igst)} · CGST ${fmt(i.cgst)} · SGST ${fmt(i.sgst)}`)
+    .join("");
+  sections.push(
+    mk(
+      "Credit and Debit Notes",
+      creditDetails || "No credit or debit notes found.",
+      "text",
+      srcRecon ?? { kind: "awaiting" },
+    ),
+  );
+
+  // 10. Month-to-Month Comparison
+  sections.push(
+    mk(
+      "Month-to-Month Comparison",
+      `This section requires a multi-period dataset. Compare reconciliation results across consecutive GST filing periods to identify trends in matched/unmatched invoices, shifting tax heads, and evolving exception rates.\n\n` +
+        `Current period data is from this reconciliation. Prior periods would be loaded from prior dataset versions linked via datasetVersionId.`,
+      "text",
+      srcRecon ?? { kind: "awaiting" },
+    ),
+  );
+
+  // 11. Exception Resolution History
+  const resolutionDetails = exceptions.slice(0, 15).map((exc, idx) => `
+  ${idx + 1}. ${exc.verdict}: Tax difference ${fmt(exc.taxDifference)} (IGST: ${fmt(exc.taxHeads.igst)}, CGST: ${fmt(exc.taxHeads.cgst)}, SGST: ${fmt(exc.taxHeads.sgst)}, CESS: ${fmt(exc.taxHeads.cess)}) — resolved: pending`)
+    .join("");
+  sections.push(
+    mk(
+      "Exception Resolution History",
+      resolutionDetails || "No exceptions recorded for this reconciliation.",
+      "text",
+      srcRecon ?? { kind: "awaiting" },
+    ),
+  );
+
+  // 12. Executive Engagement Summary
+  sections.push(
+    mk(
+      "Executive Engagement Summary",
+      `Client: ${summary.clientGstin}\n\n` +
+        `Report prepared: ${summary.preparationDate}\n\n` +
+        `Reconciliation status: ${summary.exactMatches} exact matches, ${summary.exceptions} exceptions requiring review.\n\n` +
+        `Key financials: Total tax eligible for ITC ${fmt(totalTax)}. Exceptions may reduce avaiable ITC subject to rule 36(4) and s16(4) time limits.\n\n` +
+        `Disclaimer: This report is a computational reconciliation aid based on GSTR-2B data and the purchase register. It does not constitute a statutory filing or an official GSTN result. All figures must be verified against the filed GSTR-3B and reviewed by a qualified professional before any statutory decision is taken. The engine does not claim authorization from GSTN; it matches user-provided data against GSTR-2B output.`,
+      "text",
+      srcDataset ?? srcRecon ?? { kind: "awaiting" },
+    ),
+  );
+
+  return sections;
+}
+
+/** Build a minimal GST reconciliation report for quick export. */
+export function buildMinimalGstReconReport(
+  summary: GstReconSummary,
+  meta: GstReconReportMeta,
+): ReportSection[] {
+  const fmt = (v: number): string => v.toLocaleString("en-IN", { style: "currency", currency: "INR", minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  const sections: ReportSection[] = [];
+  const mk = (
+    heading: GstReconSectionKind,
+    body: string,
+    kind: GstReconSectionKind = "text" as GstReconSectionKind,
+  ): ReportSection => ({
+    id: `sec-${heading.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
+    heading,
+    kind,
+    content: body,
+  });
+
+  sections.push(
+    mk(
+      "Executive Summary",
+      `GST Reconciliation — ${summary.clientGstin}\n\n` +
+        `Period: ${summary.reportingPeriod}\n\n` +
+        `Prepared: ${summary.preparationDate}\n\n` +
+        `Tolerance: per-head ₹1 default\n\n` +
+        `Results: ${summary.exactMatches} exact, ${summary.unmatchedInvoices} unmatched, ${summary.exceptions} exceptions\n\n` +
+        `Disclaimer: Computational aid only — not a statutory filing. Verify against filed GSTR-3B and obtain professional sign-off before any ITC availment decision.`,
+      "text",
+    ),
+    mk(
+      "Key Results",
+      `Exact matches: ${summary.exactMatches}\nUnmatched: ${summary.unmatchedInvoices}\nTax discrepancies: ${summary.taxDiscrepancies}\nExceptions: ${summary.exceptions}\nTotal tax: ${fmt(totalTax ?? 0)}`,
+      "text",
+    ),
+    mk(
+      "Methodology",
+      `Matched purchase-register rows against GSTR-2B on GSTIN + document number. Per-head tolerances applied per tax head (IGST, CGST, SGST, CESS). Time-limit s16(4) check applied against as-of date. Rule 36(4) excess reversed where availed ITC exceeds 2B-eligible credit. This report is a computational reconciliation aid only and does not claim official GSTN authorization or statutory effect.`,
+      "text",
+    ),
+    mk(
+      "Disclaimer",
+      `This report is a computational reconciliation based on user-provided purchase-register data and GSTR-2B output. It does not represent a statutory filing, an official GSTN result, or legal advice. All figures must be reviewed by a qualified Chartered Accountant or tax professional before any ITC availment or filing decision. The engine does not simulate or claim live GSTN connectivity. Tolerances are configurable per-head; defaults are ₹1 per tax head. Rule 36(4) excess reversal logic applies where availed ITC exceeds 2B-eligible + RCM credit.`,
+      "text",
+    ),
+  );
+
+  return sections;
 }

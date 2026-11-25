@@ -28,8 +28,8 @@ generator client {
 
 datasource db {
   provider = "sqlite"
-  url = env("DATABASE_URL")
 }
+
 
 // ---------------------------------------------------------------------------
 // Identity
@@ -85,7 +85,6 @@ model Workspace {
   statutoryRules                StatutoryRule[]
   statutoryRuleVersions         StatutoryRuleVersion[]
   gstEntities                   GstEntity[]
-  gstRegistrations              GstRegistration[]
   rcmRegisterEntries            RcmRegisterEntry[]
   gstNotices                    GstNotice[]
   clientDocumentRequests        ClientDocumentRequest[]
@@ -204,10 +203,12 @@ model Organization {
   /// Last ISO date the weekly partner digest was sent for this firm.
   partnerDigestLastSentOn String?
   createdAt               DateTime @default(now())
+  gstRegistrations      GstRegistration[]
   updatedAt               DateTime @updatedAt
 
   members                     OrganizationMember[]
   engagements                 Engagement[]
+  clients                     Client[]
   projects                    Project[]
   activities                  Activity[]                   @relation("OrganizationActivity")
   organizationReportTemplates OrganizationReportTemplate[]
@@ -215,6 +216,92 @@ model Organization {
   accounts                    Account[]
 
   @@index([name])
+}
+
+// A Client is the business entity whose accounting and GST work is handled
+// by the CA firm. A Client may have multiple GST registrations and multiple
+// engagements. Client records are never deleted when referenced by engagements
+// or financial records — they are archived instead.
+model Client {
+  id                     String       @id @default(cuid())
+  organizationId           String
+  organization             Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  /// Legal business name as registered with the tax authority.
+  name                   String
+  /// Trade name or brand name, if different from legal name.
+  tradeName              String?
+  /// Business structure type.
+  businessType           String       // PVT_LTD | LLP | PROPRIETORSHIP | PARTNERSHIP | OTHER
+  /// Primary contact person for the client relationship.
+  primaryContactPerson   String?
+  /// Email address of the primary contact.
+  email                  String?
+  /// Phone number of the primary contact (E.164 format, optional).
+  phoneNumber            String?
+  /// Full address of the client's registered office / principal place of business.
+  address                String?
+  /// State / province of the client's operations.
+  state                  String?
+  /// Country of the client's operations (default: "IN").
+  country                String?   @default("IN")
+  /// Internal client reference code used by the firm.
+  clientReference        String?
+  /// Client status tracking.
+  status                 String       @default("ACTIVE") // ACTIVE | INACTIVE | ARCHIVED
+  /// Financial year associated with this client (e.g. "2024-25").
+  financialYear          String?
+  /// Created at timestamp.
+  createdAt              DateTime     @default(now())
+  /// Last updated at timestamp.
+  updatedAt              DateTime     @updatedAt
+
+  /// Engagements associated with this client.
+  engagements            Engagement[]
+  /// GST registrations associated with this client.
+  gstRegistrations       GstRegistration[]
+
+  @@index([organizationId, status])
+  @@index([organizationId, financialYear])
+  @@index([organizationId, name])
+}
+
+// GST Registration (GSTIN) representing a single tax registration for a Client.
+// A Client may have multiple GST registrations across different states or business verticals.
+model GstRegistration {
+  id                     String       @id @default(cuid())
+  organizationId           String
+  organization             Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  /// The client this GST registration belongs to.
+  clientId               String
+  client                   Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  /// The GST entity this registration belongs to.
+  gstEntity              GstEntity? @relation(fields: [gstEntityId], references: [id], onDelete: SetNull)
+  gstEntityId            String?
+  /// GSTIN number (15 characters: state code + PAN + check character).
+  gstin                  String       // format: ^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][0-9A-Z]{3}$
+  /// State where the registration is effective.
+  state                  String
+  /// Registration type (e.g. Regular, Composition, Casual).
+  registrationType       String       // REGULAR | COMPOSITION | CASUAL
+  /// Legal business name as on the GST certificate.
+  legalBusinessName      String
+  /// Trade name used in business, if different from legal name.
+  tradeName              String?
+  /// Effective start date of the registration.
+  effectiveFrom          DateTime?
+  /// Optional end date if the registration has been surrendered.
+  effectiveTo            DateTime?
+  /// Registration status.
+  status                 String       @default("ACTIVE") // ACTIVE | INACTIVE | SURRENDERED
+  /// Created at timestamp.
+  createdAt              DateTime     @default(now())
+  /// Last updated at timestamp.
+  updatedAt              DateTime     @updatedAt
+
+  @@unique([organizationId, gstin])
+  @@index([organizationId, clientId])
+  @@index([clientId])
+  @@index([state])
 }
 
 model OrganizationMember {
@@ -241,6 +328,10 @@ model Engagement {
   name               String
   code               String? // short client code, e.g. "ACME-FY25"
   gstin              String?
+  /// Optional link to a Client entity for explicit client tracking.
+  /// Existing engagements without a clientId continue to work without disruption.
+  clientId           String?
+  client             Client? @relation(fields: [clientId], references: [id], onDelete: SetNull)
   status             String       @default("ACTIVE") // ACTIVE | PAUSED | ARCHIVED
   description        String?
   // Jurisdiction-aware handling: which country's practice, retention and
@@ -2367,7 +2458,6 @@ model Book {
   carryForwards                 CarryForward[]
   coaMappings                   CoaMapping[]
   gstEntities                   GstEntity[]
-  gstRegistrations              GstRegistration[]
   rcmRegisterEntries            RcmRegisterEntry[]
   gstNotices                    GstNotice[]
   noticeReconciliationArtifacts NoticeReconciliationArtifact[]
@@ -3370,36 +3460,6 @@ model GstEntity {
 }
 
 /// Individual GSTIN registration under an entity
-model GstRegistration {
-  id          String    @id @default(cuid())
-  workspaceId String
-  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-  entityId    String
-  entity      GstEntity @relation(fields: [entityId], references: [id], onDelete: Cascade)
-  bookId      String?
-  book        Book?     @relation(fields: [bookId], references: [id], onDelete: SetNull)
-
-  gstin                 String  @unique
-  legalName             String
-  tradeName             String?
-  stateCode             String
-  stateName             String
-  registrationType      String // regular | composition | tcs-collector | tds-deductor | non-resident | casual | isd
-  status                String // active | suspended | cancelled | pending-verification
-  registrationDate      String
-  cancellationDate      String?
-  constitution          String // proprietorship | partnership | company | llp | huf | trust | government | other
-  address               String // JSON
-  authorizedSignatories String // JSON
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@index([workspaceId])
-  @@index([entityId])
-  @@index([stateCode])
-  @@index([status])
-}
 
 /// RCM Register Entry — tracks RCM liability and ITC eligibility per supply
 model RcmRegisterEntry {

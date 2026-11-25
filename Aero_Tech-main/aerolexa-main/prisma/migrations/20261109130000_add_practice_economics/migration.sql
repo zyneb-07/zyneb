@@ -1,9 +1,10 @@
--- Practice economics: billable time and client invoices (PostgreSQL dialect).
--- Mirrors prisma/migrations-sqlite/20261109130000_add_practice_economics.
--- Additive only: no existing table is touched.
+-- Practice economics: billable time and client invoices.
+-- Time is valued in paise at the rate that applied when it was recorded and is
+-- frozen into an invoice when billed, so later rate changes never rewrite
+-- history. Deliberately separate from the subscription "Invoice" table.
 
-CREATE TABLE IF NOT EXISTS "PracticeInvoice" (
-    "id" TEXT NOT NULL,
+CREATE TABLE "PracticeInvoice" (
+    "id" TEXT NOT NULL PRIMARY KEY,
     "organizationId" TEXT NOT NULL,
     "engagementId" TEXT NOT NULL,
     "number" TEXT NOT NULL,
@@ -16,17 +17,17 @@ CREATE TABLE IF NOT EXISTS "PracticeInvoice" (
     "dueDate" TEXT NOT NULL,
     "notes" TEXT,
     "createdById" TEXT NOT NULL,
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updatedAt" TIMESTAMP(3) NOT NULL,
-    CONSTRAINT "PracticeInvoice_pkey" PRIMARY KEY ("id")
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" DATETIME NOT NULL,
+    CONSTRAINT "PracticeInvoice_engagementId_fkey" FOREIGN KEY ("engagementId") REFERENCES "Engagement" ("id") ON DELETE CASCADE ON UPDATE CASCADE
 );
 
-CREATE UNIQUE INDEX IF NOT EXISTS "PracticeInvoice_number_key" ON "PracticeInvoice"("number");
-CREATE INDEX IF NOT EXISTS "PracticeInvoice_organizationId_status_idx" ON "PracticeInvoice"("organizationId", "status");
-CREATE INDEX IF NOT EXISTS "PracticeInvoice_engagementId_issuedOn_idx" ON "PracticeInvoice"("engagementId", "issuedOn");
+CREATE UNIQUE INDEX "PracticeInvoice_number_key" ON "PracticeInvoice"("number");
+CREATE INDEX "PracticeInvoice_organizationId_status_idx" ON "PracticeInvoice"("organizationId", "status");
+CREATE INDEX "PracticeInvoice_engagementId_issuedOn_idx" ON "PracticeInvoice"("engagementId", "issuedOn");
 
-CREATE TABLE IF NOT EXISTS "PracticeTimeEntry" (
-    "id" TEXT NOT NULL,
+CREATE TABLE "PracticeTimeEntry" (
+    "id" TEXT NOT NULL PRIMARY KEY,
     "organizationId" TEXT NOT NULL,
     "engagementId" TEXT NOT NULL,
     "taskId" TEXT,
@@ -37,32 +38,12 @@ CREATE TABLE IF NOT EXISTS "PracticeTimeEntry" (
     "billable" BOOLEAN NOT NULL DEFAULT true,
     "narrative" TEXT,
     "invoiceId" TEXT,
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updatedAt" TIMESTAMP(3) NOT NULL,
-    CONSTRAINT "PracticeTimeEntry_pkey" PRIMARY KEY ("id")
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" DATETIME NOT NULL,
+    CONSTRAINT "PracticeTimeEntry_engagementId_fkey" FOREIGN KEY ("engagementId") REFERENCES "Engagement" ("id") ON DELETE CASCADE ON UPDATE CASCADE,
+    CONSTRAINT "PracticeTimeEntry_invoiceId_fkey" FOREIGN KEY ("invoiceId") REFERENCES "PracticeInvoice" ("id") ON DELETE SET NULL ON UPDATE CASCADE
 );
 
-CREATE INDEX IF NOT EXISTS "PracticeTimeEntry_organizationId_workDate_idx" ON "PracticeTimeEntry"("organizationId", "workDate");
-CREATE INDEX IF NOT EXISTS "PracticeTimeEntry_engagementId_invoiceId_idx" ON "PracticeTimeEntry"("engagementId", "invoiceId");
-CREATE INDEX IF NOT EXISTS "PracticeTimeEntry_userId_workDate_idx" ON "PracticeTimeEntry"("userId", "workDate");
-
-DO $$ BEGIN
-  ALTER TABLE "PracticeInvoice"
-    ADD CONSTRAINT "PracticeInvoice_engagementId_fkey"
-    FOREIGN KEY ("engagementId") REFERENCES "Engagement"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-EXCEPTION WHEN duplicate_object THEN NULL;
-END $$;
-
-DO $$ BEGIN
-  ALTER TABLE "PracticeTimeEntry"
-    ADD CONSTRAINT "PracticeTimeEntry_engagementId_fkey"
-    FOREIGN KEY ("engagementId") REFERENCES "Engagement"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-EXCEPTION WHEN duplicate_object THEN NULL;
-END $$;
-
-DO $$ BEGIN
-  ALTER TABLE "PracticeTimeEntry"
-    ADD CONSTRAINT "PracticeTimeEntry_invoiceId_fkey"
-    FOREIGN KEY ("invoiceId") REFERENCES "PracticeInvoice"("id") ON DELETE SET NULL ON UPDATE CASCADE;
-EXCEPTION WHEN duplicate_object THEN NULL;
-END $$;
+CREATE INDEX "PracticeTimeEntry_organizationId_workDate_idx" ON "PracticeTimeEntry"("organizationId", "workDate");
+CREATE INDEX "PracticeTimeEntry_engagementId_invoiceId_idx" ON "PracticeTimeEntry"("engagementId", "invoiceId");
+CREATE INDEX "PracticeTimeEntry_userId_workDate_idx" ON "PracticeTimeEntry"("userId", "workDate");

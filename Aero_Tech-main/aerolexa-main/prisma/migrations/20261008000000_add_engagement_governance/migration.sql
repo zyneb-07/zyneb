@@ -1,6 +1,10 @@
--- CA firm governance (engagement scope) — PostgreSQL dialect.
--- Mirrors prisma/migrations-sqlite/20261008000000_add_engagement_governance.
--- Additive only: existing rows keep their defaults.
+-- CA firm governance (engagement scope): jurisdiction-aware handling,
+-- per-engagement practice access, working papers, and an append-only,
+-- hash-chained change ledger for client data.
+--
+-- All statements are additive: new columns carry defaults and new tables are
+-- workspace/org scoped with ON DELETE CASCADE, so an existing deployment's
+-- data is untouched.
 
 -- ---------------------------------------------------------------------------
 -- Engagement: jurisdiction + retention / legal-hold posture
@@ -9,7 +13,7 @@
 ALTER TABLE "Engagement" ADD COLUMN "jurisdiction" TEXT NOT NULL DEFAULT 'IN';
 ALTER TABLE "Engagement" ADD COLUMN "dataClassification" TEXT NOT NULL DEFAULT 'CONFIDENTIAL';
 ALTER TABLE "Engagement" ADD COLUMN "legalHold" BOOLEAN NOT NULL DEFAULT false;
-ALTER TABLE "Engagement" ADD COLUMN "retentionUntil" TIMESTAMP(3);
+ALTER TABLE "Engagement" ADD COLUMN "retentionUntil" DATETIME;
 ALTER TABLE "Engagement" ADD COLUMN "retainedById" TEXT;
 
 -- ---------------------------------------------------------------------------
@@ -17,29 +21,27 @@ ALTER TABLE "Engagement" ADD COLUMN "retainedById" TEXT;
 -- ---------------------------------------------------------------------------
 
 CREATE TABLE "EngagementMember" (
-    "id" TEXT NOT NULL,
+    "id" TEXT NOT NULL PRIMARY KEY,
     "organizationId" TEXT NOT NULL,
     "engagementId" TEXT NOT NULL,
     "userId" TEXT NOT NULL,
     "practiceRole" TEXT NOT NULL DEFAULT 'ASSISTANT',
     "assignedById" TEXT,
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updatedAt" TIMESTAMP(3) NOT NULL,
-
-    CONSTRAINT "EngagementMember_pkey" PRIMARY KEY ("id")
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" DATETIME NOT NULL,
+    CONSTRAINT "EngagementMember_engagementId_fkey" FOREIGN KEY ("engagementId") REFERENCES "Engagement" ("id") ON DELETE CASCADE ON UPDATE CASCADE
 );
 
 CREATE UNIQUE INDEX "EngagementMember_engagementId_userId_key" ON "EngagementMember"("engagementId", "userId");
 CREATE INDEX "EngagementMember_organizationId_engagementId_idx" ON "EngagementMember"("organizationId", "engagementId");
 CREATE INDEX "EngagementMember_userId_idx" ON "EngagementMember"("userId");
-ALTER TABLE "EngagementMember" ADD CONSTRAINT "EngagementMember_engagementId_fkey" FOREIGN KEY ("engagementId") REFERENCES "Engagement"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- ---------------------------------------------------------------------------
 -- Working papers (SA 230) + immutable versions
 -- ---------------------------------------------------------------------------
 
 CREATE TABLE "WorkingPaper" (
-    "id" TEXT NOT NULL,
+    "id" TEXT NOT NULL PRIMARY KEY,
     "organizationId" TEXT NOT NULL,
     "engagementId" TEXT NOT NULL,
     "projectId" TEXT,
@@ -52,46 +54,42 @@ CREATE TABLE "WorkingPaper" (
     "version" INTEGER NOT NULL DEFAULT 0,
     "contentHash" TEXT,
     "preparedById" TEXT,
-    "preparedAt" TIMESTAMP(3),
+    "preparedAt" DATETIME,
     "reviewedById" TEXT,
-    "reviewedAt" TIMESTAMP(3),
+    "reviewedAt" DATETIME,
     "reviewNote" TEXT,
     "signedOffById" TEXT,
-    "signedOffAt" TIMESTAMP(3),
+    "signedOffAt" DATETIME,
     "signOffRole" TEXT,
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updatedAt" TIMESTAMP(3) NOT NULL,
-
-    CONSTRAINT "WorkingPaper_pkey" PRIMARY KEY ("id")
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" DATETIME NOT NULL,
+    CONSTRAINT "WorkingPaper_engagementId_fkey" FOREIGN KEY ("engagementId") REFERENCES "Engagement" ("id") ON DELETE CASCADE ON UPDATE CASCADE
 );
 
 CREATE UNIQUE INDEX "WorkingPaper_engagementId_indexRef_key" ON "WorkingPaper"("engagementId", "indexRef");
 CREATE INDEX "WorkingPaper_organizationId_engagementId_status_idx" ON "WorkingPaper"("organizationId", "engagementId", "status");
-ALTER TABLE "WorkingPaper" ADD CONSTRAINT "WorkingPaper_engagementId_fkey" FOREIGN KEY ("engagementId") REFERENCES "Engagement"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 CREATE TABLE "WorkingPaperVersion" (
-    "id" TEXT NOT NULL,
+    "id" TEXT NOT NULL PRIMARY KEY,
     "workingPaperId" TEXT NOT NULL,
     "version" INTEGER NOT NULL,
     "content" TEXT NOT NULL,
     "contentHash" TEXT NOT NULL,
     "changeSummary" TEXT NOT NULL,
     "preparedById" TEXT NOT NULL,
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-
-    CONSTRAINT "WorkingPaperVersion_pkey" PRIMARY KEY ("id")
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "WorkingPaperVersion_workingPaperId_fkey" FOREIGN KEY ("workingPaperId") REFERENCES "WorkingPaper" ("id") ON DELETE CASCADE ON UPDATE CASCADE
 );
 
 CREATE UNIQUE INDEX "WorkingPaperVersion_workingPaperId_version_key" ON "WorkingPaperVersion"("workingPaperId", "version");
 CREATE INDEX "WorkingPaperVersion_workingPaperId_createdAt_idx" ON "WorkingPaperVersion"("workingPaperId", "createdAt");
-ALTER TABLE "WorkingPaperVersion" ADD CONSTRAINT "WorkingPaperVersion_workingPaperId_fkey" FOREIGN KEY ("workingPaperId") REFERENCES "WorkingPaper"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- ---------------------------------------------------------------------------
 -- Change control: requests + hash-chained ledger
 -- ---------------------------------------------------------------------------
 
 CREATE TABLE "EngagementChangeRequest" (
-    "id" TEXT NOT NULL,
+    "id" TEXT NOT NULL PRIMARY KEY,
     "organizationId" TEXT NOT NULL,
     "engagementId" TEXT NOT NULL,
     "projectId" TEXT,
@@ -105,18 +103,16 @@ CREATE TABLE "EngagementChangeRequest" (
     "signOffRequiredFor" TEXT NOT NULL DEFAULT 'MANAGER',
     "reviewNote" TEXT,
     "requestedById" TEXT NOT NULL,
-    "requestedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updatedAt" TIMESTAMP(3) NOT NULL,
-
-    CONSTRAINT "EngagementChangeRequest_pkey" PRIMARY KEY ("id")
+    "requestedAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" DATETIME NOT NULL,
+    CONSTRAINT "EngagementChangeRequest_engagementId_fkey" FOREIGN KEY ("engagementId") REFERENCES "Engagement" ("id") ON DELETE CASCADE ON UPDATE CASCADE
 );
 
 CREATE INDEX "EngagementChangeRequest_organizationId_engagementId_state_idx" ON "EngagementChangeRequest"("organizationId", "engagementId", "state");
 CREATE INDEX "EngagementChangeRequest_engagementId_updatedAt_idx" ON "EngagementChangeRequest"("engagementId", "updatedAt");
-ALTER TABLE "EngagementChangeRequest" ADD CONSTRAINT "EngagementChangeRequest_engagementId_fkey" FOREIGN KEY ("engagementId") REFERENCES "Engagement"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 CREATE TABLE "EngagementChangeLog" (
-    "id" TEXT NOT NULL,
+    "id" TEXT NOT NULL PRIMARY KEY,
     "organizationId" TEXT NOT NULL,
     "engagementId" TEXT NOT NULL,
     "seq" INTEGER NOT NULL,
@@ -132,21 +128,19 @@ CREATE TABLE "EngagementChangeLog" (
     "consentAware" BOOLEAN NOT NULL DEFAULT true,
     "prevHash" TEXT,
     "entryHash" TEXT NOT NULL,
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-
-    CONSTRAINT "EngagementChangeLog_pkey" PRIMARY KEY ("id")
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "EngagementChangeLog_engagementId_fkey" FOREIGN KEY ("engagementId") REFERENCES "Engagement" ("id") ON DELETE CASCADE ON UPDATE CASCADE
 );
 
 CREATE UNIQUE INDEX "EngagementChangeLog_engagementId_seq_key" ON "EngagementChangeLog"("engagementId", "seq");
 CREATE INDEX "EngagementChangeLog_organizationId_engagementId_createdAt_idx" ON "EngagementChangeLog"("organizationId", "engagementId", "createdAt");
-ALTER TABLE "EngagementChangeLog" ADD CONSTRAINT "EngagementChangeLog_engagementId_fkey" FOREIGN KEY ("engagementId") REFERENCES "Engagement"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- ---------------------------------------------------------------------------
 -- Client consent (engagement-scoped, append-only proof)
 -- ---------------------------------------------------------------------------
 
 CREATE TABLE "ClientConsent" (
-    "id" TEXT NOT NULL,
+    "id" TEXT NOT NULL PRIMARY KEY,
     "organizationId" TEXT NOT NULL,
     "engagementId" TEXT NOT NULL,
     "purpose" TEXT NOT NULL,
@@ -155,11 +149,9 @@ CREATE TABLE "ClientConsent" (
     "policyVersion" TEXT NOT NULL,
     "evidenceNote" TEXT,
     "recordedById" TEXT NOT NULL,
-    "expiresAt" TIMESTAMP(3),
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-
-    CONSTRAINT "ClientConsent_pkey" PRIMARY KEY ("id")
+    "expiresAt" DATETIME,
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "ClientConsent_engagementId_fkey" FOREIGN KEY ("engagementId") REFERENCES "Engagement" ("id") ON DELETE CASCADE ON UPDATE CASCADE
 );
 
 CREATE INDEX "ClientConsent_organizationId_engagementId_purpose_idx" ON "ClientConsent"("organizationId", "engagementId", "purpose");
-ALTER TABLE "ClientConsent" ADD CONSTRAINT "ClientConsent_engagementId_fkey" FOREIGN KEY ("engagementId") REFERENCES "Engagement"("id") ON DELETE CASCADE ON UPDATE CASCADE;

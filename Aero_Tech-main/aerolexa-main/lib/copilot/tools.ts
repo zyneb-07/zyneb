@@ -206,6 +206,15 @@ export const TOOL_SPECS: CopilotToolSpec[] = [
     args: { summary: "One or two sentences written for the user." },
     required: ["summary"],
   },
+  {
+    name: "get_dashboard_context",
+    description:
+      "Return the saved widget specs, their cross-filter state, and the dashboard metadata for the current page context. The agent uses this to ground its answers in the exact page the user is viewing — widget titles, KPI values, and filter context. This is Roadmap A1.",
+    args: {
+      dashboardId: "The dashboard page id.",
+    },
+    required: ["dashboardId"],
+  },
 ];
 
 const TOOL_NAMES = new Set(TOOL_SPECS.map((t) => t.name));

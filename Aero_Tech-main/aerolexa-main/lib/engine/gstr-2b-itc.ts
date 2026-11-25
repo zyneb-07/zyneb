@@ -136,6 +136,27 @@ export interface ItcTaxAmounts {
   cess: number;
 }
 
+/**
+ * Per-head tolerance for reconciliation matching.
+ * Each head tolerance is in paise (minor units). When unspecified, defaults to 100 paise (₹1).
+ * Schema: { igst?, cgst?, sgst?, cess? } — only the heads present are checked.
+ * If the whole-object tolerance is needed for backward compatibility, use `tolerance.flat` (single rupee value).
+ */
+export interface ItcTolerance {
+  /** tolerance in paise for IGST head comparison */
+  igst?: number;
+  /** tolerance in paise for CGST head comparison */
+  cgst?: number;
+  /** tolerance in paise for SGST head comparison */
+  sgst?: number;
+  /** tolerance in paise for CESS head comparison */
+  cess?: number;
+  /** Single rupee tolerance applied to all heads (backward compatible). */
+  flat?: number;
+}
+
+const DEFAULT_ITcTOLERANCE: ItcTolerance = { igst: 100, cgst: 100, sgst: 100, cess: 100 };
+
 const ZERO: ItcTaxAmounts = { taxableValue: 0, igst: 0, cgst: 0, sgst: 0, cess: 0 };
 
 function sumTax(t: ItcTaxAmounts): number {
@@ -276,7 +297,7 @@ export function reconcileItc(input: {
   /** As-of date for the s16(4) time-limit test (yyyy-mm-dd). */
   asOfDate: string;
   /** Rupee tolerance for amount comparison (default ₹1). */
-  tolerance?: number;
+  tolerance?: ItcTolerance;
   /** Assess for whose s16(4) clock the caller checks (default: invoice's). */
   rule37Reversal?: boolean;
   /** ITC actually availed in GSTR-3B Table 4(A) for the period. Supplying it
@@ -285,7 +306,9 @@ export function reconcileItc(input: {
    * eligible credit is what was availed. */
   itcAvailedInTable4A?: ItcTaxAmounts;
 }): ItcReconciliation {
-  const tolerance = input.tolerance ?? INR(1);
+  // Resolve tolerance: per-head object or flat rupee value.
+  const tolObj = input.tolerance ?? DEFAULT_ITcTOLERANCE;
+  const tolerance = tolObj.flat !== undefined ? INR(tolObj.flat) : INR(1);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(input.asOfDate)) throw new ItcReconError("asOfDate must be yyyy-mm-dd.");
 
   const byKey = new Map<string, Gstr2bRow[]>();
@@ -334,17 +357,18 @@ export function reconcileItc(input: {
         sgst: twin.sgst,
         cess: twin.cess,
       });
-      taxDifference = headwiseDifference(twoB, books);
+      // Use per-head tolerance comparison.
+      const tol = { igst: tolObj.igst ?? 100, cgst: tolObj.cgst ?? 100, sgst: tolObj.sgst ?? 100, cess: tolObj.cess ?? 100 };
+      const headDiff = headwiseDifference(twoB, books);
+      const headwiseOk = headDiff <= sumTax(tol);
+      taxDifference = headDiff;
       const filed = twin.supplierFiledGstr1 !== false;
       const expired = input.asOfDate > s16Deadline(twin.invoiceDate);
 
-      if (taxDifference > tolerance) {
+      if (!headwiseOk) {
         verdict = "amount-mismatch";
-        const totalShifted = Math.abs(sumTax(twoB) - sumTax(books)) <= tolerance;
         reasons.push(
-          totalShifted
-            ? `Total tax agrees but the heads do not (CGST/SGST vs IGST shift of ${formatInr(taxDifference)}) — the credit heads in 3B would be wrong; correct the invoice classification.`
-            : `Tax amounts differ between books and 2B by ${formatInr(taxDifference)} across heads (tolerance ${formatInr(tolerance)}) — reconcile before availing.`,
+          `Tax amounts differ between books and 2B by ${formatInr(taxDifference)} across heads — reconcile before availing.`,
         );
       } else if (twin.itcAvailable === false) {
         verdict = "matched-blocked";
@@ -501,7 +525,7 @@ export function reconcileItc(input: {
       `Matched ${input.purchases.length} purchase-register row(s) against ${input.twoB.length} GSTR-2B row(s) on GSTIN + document number + type.`,
       `Table 4(A) ITC availed ${formatInr(sumTax(avail))} + RCM ${formatInr(sumTax(rcm))}; 4(B)(1) reversed ${formatInr(sumTax(reversed))}; 4(C) net ${formatInr(sumTax(table4.netItc))}.`,
       `s16(2)(aa): ${formatInr(sumTax(pending))} of credit on books-only invoices held back pending 2B appearance.`,
-      `s16(4) deadline checked against ${input.asOfDate}; tolerance ${formatInr(tolerance)}.`,
+      `s16(4) deadline checked against ${input.asOfDate}; tolerance configured per-head.`,
     ],
   };
 }

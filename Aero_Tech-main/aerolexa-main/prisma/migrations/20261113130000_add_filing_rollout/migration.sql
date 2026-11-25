@@ -2,17 +2,15 @@
 -- client explicitly after reviewing shadow evidence. The gate is only enforced
 -- when FILING_ROLLOUT_ENFORCED=true.
 CREATE TABLE "FilingRollout" (
-    "id" TEXT NOT NULL,
+    "id" TEXT NOT NULL PRIMARY KEY,
     "organizationId" TEXT NOT NULL,
     "engagementId" TEXT NOT NULL,
     "mode" TEXT NOT NULL DEFAULT 'shadow',
     "note" TEXT,
     "promotedById" TEXT,
-    "promotedAt" TIMESTAMP(3),
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updatedAt" TIMESTAMP(3) NOT NULL,
-
-    CONSTRAINT "FilingRollout_pkey" PRIMARY KEY ("id")
+    "promotedAt" DATETIME,
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" DATETIME NOT NULL
 );
 
 CREATE UNIQUE INDEX "FilingRollout_engagementId_key" ON "FilingRollout"("engagementId");
