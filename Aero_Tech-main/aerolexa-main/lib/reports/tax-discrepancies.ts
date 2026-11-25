@@ -1,15 +1,14 @@
 /**
  * Tax Discrepancies Report Template
- * 
+ *
  * Template #4 of 10 (Phase 4: Professional Reporting)
- * 
+ *
  * Generates a detailed report of amount mismatches and headwise shifts (IGST/CGST
  * shifts that keep the total tax the same but change the allocation).
  */
 
 import { ItcVerdict } from "@/lib/engine/gstr-2b-itc";
 import { BlockedItcCategory } from "@/lib/engine/gstr-2b-itc";
-import { BLOCKED_ITC_LABELS } from "@/lib/reports/tax-discrepancies";
 import { ReconciledInvoice } from "@/lib/engine/gstr-2b-itc";
 
 /** Tax Discrepancies - Complete Report Schema */
@@ -78,38 +77,29 @@ interface TaxDiscrepancySummary {
 
 /**
  * Generate a Tax Discrepancies report from reconciliation engine output
- * 
+ *
  * @param invoices - Array of ReconciledInvoice from the engine
  * @param snapshotId - The snapshot ID for evidence reference
  * @returns Complete TaxDiscrepancies object
  */
-export function generateTaxDiscrepancies(
-  invoices: ReconciledInvoice[],
-  snapshotId: string
-): TaxDiscrepancies => {
+export function generateTaxDiscrepancies(invoices: ReconciledInvoice[], snapshotId: string): TaxDiscrepancies {
   // Identify amount mismatches (where total tax differs between 2B and books)
   const amountMismatches = invoices
-    .filter(
-      (invoice) =>
-        invoice.verdict === "amount-mismatch" ||
-        (invoice.taxDifference &&
-          invoice.taxDifference.total > 0)
-    )
-    .map((invoice) => {
-      const twoBAmount = invoice.twoB || { taxableValue: 0, igst: 0, cgst: 0, sgst: 0, cess: 0 };
-      const booksAmount = invoice.books || { taxableValue: 0, igst: 0, cgst: 0, sgst: 0, cess: 0 };
-      const taxDifference = invoice.taxDifference || {
-        total: 0,
-        igst: 0,
-        cgst: 0,
-        sgst: 0,
-        cess: 0,
+    .filter((invoice) => invoice.verdict === "amount-mismatch" || invoice.taxDifference > 0)
+    .map((invoice): AmountMismatch => {
+      const zero = { taxableValue: 0, igst: 0, cgst: 0, sgst: 0, cess: 0 };
+      const twoBAmount = invoice.twoB ?? zero;
+      const booksAmount = invoice.books ?? zero;
+      const taxDifference: TaxDifference = {
+        total: invoice.taxDifference,
+        igst: twoBAmount.igst - booksAmount.igst,
+        cgst: twoBAmount.cgst - booksAmount.cgst,
+        sgst: twoBAmount.sgst - booksAmount.sgst,
+        cess: twoBAmount.cess - booksAmount.cess,
       };
 
       // Extract blocked category if any
-      const blockedCategory = invoice.blockedCategory
-        ? (invoice.blockedCategory as BlockedItcCategory)
-        : null;
+      const blockedCategory = invoice.blockedCategory ? (invoice.blockedCategory as BlockedItcCategory) : null;
 
       // Determine suggested action based on verdict and blocks
       let suggestedAction: "accept" | "reject" | "override" | "review" = "review";
@@ -141,25 +131,22 @@ export function generateTaxDiscrepancies(
     .filter(
       (invoice) =>
         invoice.verdict !== "amount-mismatch" &&
-        invoice.taxDifference?.total === 0 &&
-        Math.abs((invoice.twoB?.igst || 0) - (invoice.books?.igst || 0)) > 0
+        invoice.taxDifference === 0 &&
+        Math.abs((invoice.twoB?.igst ?? 0) - (invoice.books?.igst ?? 0)) > 0,
     )
-    .map((invoice) => {
-      const twoGst = invoice.twoB?.igst || 0;
-      const booksGst = invoice.books?.igst || 0;
+    .map((invoice): HeadwiseShift => {
+      const twoGst = invoice.twoB?.igst ?? 0;
+      const booksGst = invoice.books?.igst ?? 0;
       const igstDifference = twoGst - booksGst; // positive = IGST reduced in books
-      const cgstDifference =
-        (invoice.twoB?.cgst || 0) - (invoice.books?.cgst || 0); // positive = CGST reduced in books
+      const cgstDifference = (invoice.twoB?.cgst ?? 0) - (invoice.books?.cgst ?? 0); // positive = CGST reduced in books
 
-      let netEffect: "no-change-in-total" | "increase" | "decrease" = "no-change-in-total";
-      if (taxDifference?.total > 0) netEffect = "increase";
-      else if (taxDifference?.total < 0) netEffect = "decrease";
+      // A headwise shift keeps the total tax identical, by construction.
+      const netEffect: "no-change-in-total" | "increase" | "decrease" = "no-change-in-total";
 
       return {
         key: invoice.key,
         invoiceNumber: invoice.invoiceNumber,
-        description:
-          "IGST↔CGST shift with same total tax",
+        description: "IGST↔CGST shift with same total tax",
         igstDifference,
         cgstDifference,
         netEffect,
@@ -194,17 +181,17 @@ export function generateTaxDiscrepancies(
     if (invoice.verdict === "amount-mismatch") {
       totalAmountMismatches += 1;
       affectedInvoices += 1;
-      netTaxEffectTotal += (invoice.taxDifference?.total || 0);
-      netIgst += invoice.taxDifference?.igst || 0;
-      netCgst += invoice.taxDifference?.cgst || 0;
-      netSgst += invoice.taxDifference?.sgst || 0;
-      netCess += invoice.taxDifference?.cess || 0;
+      netTaxEffectTotal += invoice.taxDifference || 0;
+      netIgst += (invoice.twoB?.igst ?? 0) - (invoice.books?.igst ?? 0);
+      netCgst += (invoice.twoB?.cgst ?? 0) - (invoice.books?.cgst ?? 0);
+      netSgst += (invoice.twoB?.sgst ?? 0) - (invoice.books?.sgst ?? 0);
+      netCess += (invoice.twoB?.cess ?? 0) - (invoice.books?.cess ?? 0);
     }
 
     if (
       invoice.verdict !== "amount-mismatch" &&
-      invoice.taxDifference?.total === 0 &&
-      Math.abs((invoice.twoB?.igst || 0) - (invoice.books?.igst || 0)) > 0
+      invoice.taxDifference === 0 &&
+      Math.abs((invoice.twoB?.igst ?? 0) - (invoice.books?.igst ?? 0)) > 0
     ) {
       totalHeadwiseShifts += 1;
       affectedInvoices += 1;
@@ -238,7 +225,7 @@ export function generateTaxDiscrepancies(
         "Headwise shift analysis detects CGST↔IGST allocation shifts even when total tax amounts are identical. A shift from IGST to CGST (or vice versa) does not change the total tax liability but changes the ITC classification. Such shifts may affect input tax credit eligibility and must be reviewed by a qualified tax professional.",
     },
   };
-};
+}
 
 export default {
   generateTaxDiscrepancies,

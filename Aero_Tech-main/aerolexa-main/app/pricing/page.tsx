@@ -1,6 +1,6 @@
 "use client"
 
-import { DEFAULT_PLANS, PlanCatalogueEntry, PlanId } from "@/lib/server/billing"
+import { DEFAULT_PLANS, type PlanCatalogueEntry, type PlanId } from "@/lib/plans"
 
 export default function PricingPage() {
   const pricingTiers = DEFAULT_PLANS.map((plan): { tier: PlanId; entry: PlanCatalogueEntry } => ({

@@ -4,11 +4,15 @@ import { runCopilotAgent } from "@/lib/copilot/agent";
 import { buildExplanation, detectSmallTalk, matchMetrics, schemaContext, suggestActions } from "@/lib/copilot/engine";
 import type { CopilotAgentInfo, CopilotAnswer, CopilotMode } from "@/lib/copilot/engine";
 import type { MeasureProposalResult } from "@/lib/copilot/measure-proposal";
-import { buildDaxModelForAgent, type AgentContext } from "@/lib/copilot/tools";
+import {
+  buildDaxModelForAgent,
+  type AgentContext,
+  type DashboardAgentMeta,
+} from "@/lib/copilot/tools";
 import { prisma } from "@/lib/db";
 import { loadParsedDataset } from "@/lib/engine/dataset";
 import { serverEnv } from "@/lib/env";
-import { parseJsonArray } from "@/lib/json";
+import { parseJson, parseJsonArray } from "@/lib/json";
 import { getAvailableLLMProvider } from "@/lib/llm/providers";
 import { datasetColumns } from "@/lib/serialize";
 import { logActivity } from "@/lib/server/activity";
@@ -16,6 +20,7 @@ import { ok, readJsonBody, toErrorResponse } from "@/lib/server/api";
 import { applyRowSecurity } from "@/lib/server/dataset-access";
 import { requireRowRole } from "@/lib/server/members";
 import { RATE_LIMITS, enforceUserRateLimit } from "@/lib/server/rate-limit";
+import { withTenantDb } from "@/lib/server/tenant-db";
 
 /**
  * tenancy-audit: global-operator — copilot API provides workspace-wide
@@ -62,7 +67,12 @@ export async function POST(request: Request) {
       const dash = await withTenantDb(ctx, (db) =>
         db.dashboard.findUnique({ where: { id: dashboardId } }));
       if (dash) {
-        dashboardCtx = parseJson<DashboardAgentMeta>(dash.widgets ?? "[]");
+        dashboardCtx = parseJson<DashboardAgentMeta>(dash.widgets ?? "[]", {
+          title: "",
+          pageName: "",
+          widgets: [],
+          crossFilters: [],
+        });
       }
     }
 

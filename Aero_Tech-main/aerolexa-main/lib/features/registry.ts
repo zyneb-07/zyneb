@@ -528,6 +528,22 @@ export const FEATURE_REGISTRY: readonly FeatureEntry[] = featureRegistrySchema.p
     evidence: { docs: "docs/feature-registry.md" },
     owner: "tax-content",
   }),
+  entry({
+    id: "review-workflow",
+    name: "Engagement review and approval",
+    domain: "Firm operations",
+    surface: "api",
+    path: "/api/reviews/inbox",
+    status: "beta",
+    evidence: {
+      test: "__tests__/unit/review-workflow-integration.test.ts",
+      route: "/api/reviews/inbox",
+      ui: "/reviews",
+    },
+    owner: "practice-management",
+    notes:
+      "Internal review/approval workflow over engagement work. Approvals are workflow decisions, not DSC signatures or statutory attestations.",
+  }),
 ]);
 
 /** Surface rules use longest-prefix matching; dynamic segments like `[id]` are
@@ -562,6 +578,8 @@ export function featureIdForSurface(path: string, kind: "api" | "page"): string 
 export const SURFACE_RULES: readonly SurfaceRule[] = [
   /* ===== API RULES ===== */
   ...api(["/api/features"], "feature-registry"),
+  ...api(["/api/reviews"], "review-workflow"),
+  ...api(["/api/status"], "platform"),
   ...api(["/api/gst/reconciliation"], "gst-reconciliation"),
   ...api(["/api/books/[id]/gst-filing"], "gst-filing"),
   ...api(["/api/filing-proof", "/api/verify"], "filing-evidence"),

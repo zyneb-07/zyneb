@@ -39,6 +39,8 @@ export async function POST(request: Request) {
     const body = z
       .object({
         workspaceId: z.string(),
+        organizationId: z.string(),
+        clientId: z.string(),
         bookId: z.string().optional(),
         entityName: z.string().trim().min(1),
         pan: z.string().trim().min(10).max(10),
@@ -58,20 +60,19 @@ export async function POST(request: Request) {
         primaryGstin: body.primaryGstin,
         createdById: body.createdById,
         gstinRegistrations: {
+          // GstRegistration carries the firm/client owner, not the workspace:
+          // map the request onto the columns the model actually has.
           create: body.gstinRegistrations.map((r) => ({
+            organizationId: body.organizationId,
+            clientId: body.clientId,
             gstin: r.gstin,
-            legalName: r.legalName,
-            tradeName: r.tradeName,
-            stateCode: r.stateCode,
-            stateName: r.stateName,
+            state: r.stateName,
             registrationType: r.registrationType,
+            legalBusinessName: r.legalName,
+            tradeName: r.tradeName ?? null,
+            effectiveFrom: new Date(r.registrationDate),
+            effectiveTo: r.cancellationDate ? new Date(r.cancellationDate) : null,
             status: r.status,
-            registrationDate: r.registrationDate,
-            cancellationDate: r.cancellationDate,
-            constitution: r.constitution,
-            address: r.address,
-            authorizedSignatories: r.authorizedSignatories,
-            workspaceId: body.workspaceId,
           })),
         },
       },

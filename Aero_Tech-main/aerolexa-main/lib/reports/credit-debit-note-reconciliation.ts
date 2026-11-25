@@ -1,8 +1,8 @@
 /**
  * Credit and Debit Note Reconciliation Report Template
- * 
+ *
  * Template #7 of 10 (Phase 4: Professional Reporting)
- * 
+ *
  * Generates a CRN/DBN chain tracking report with net ITC impact.
  */
 
@@ -71,19 +71,17 @@ interface CrnDbnSummary {
 
 /**
  * Generate a Credit and Debit Note Reconciliation report
- * 
+ *
  * @param invoices - Array of ReconciledInvoice from the engine
  * @param snapshotId - The snapshot ID for evidence reference
  * @returns Complete CreditDebitNoteReconciliation object
  */
 export function generateCreditDebitNoteReconciliation(
   invoices: ReconciledInvoice[],
-  snapshotId: string
-): CreditDebitNoteReconciliation => {
+  snapshotId: string,
+): CreditDebitNoteReconciliation {
   // Filter to invoices with CRN/DBN references
-  const noteLinkedInvoices = invoices.filter(
-    (invoice) => invoice.invoiceNumber && invoice.matchKey
-  );
+  const noteLinkedInvoices = invoices.filter((invoice) => invoice.invoiceNumber && invoice.key);
 
   // Build CRN/DBN chain entries
   const crnDbnChain = noteLinkedInvoices.map((invoice) => {
@@ -96,17 +94,14 @@ export function generateCreditDebitNoteReconciliation(
     const noteSgst = invoice.twoB?.sgst || 0;
     const noteCess = invoice.twoB?.cess || 0;
 
-    const linkedKey = invoice.matchKey || invoice.key;
+    const linkedKey = invoice.key;
     const verdict = invoice.verdict as ItcVerdict;
-    const matchingStatus:
-      | "fully-matched"
-      | "partially-matched"
-      | "unmatched" =
+    const matchingStatus: "fully-matched" | "partially-matched" | "unmatched" =
       invoice.verdict === "matched-eligible" || invoice.verdict === "matched-eligible-rcm"
         ? "fully-matched"
         : invoice.verdict === "matched-blocked"
-        ? "partially-matched"
-        : "unmatched";
+          ? "partially-matched"
+          : "unmatched";
 
     // Calculate net ITC impact
     const netTaxableValue = (invoice.twoB?.taxableValue || 0) - (invoice.books?.taxableValue || 0);
@@ -161,41 +156,21 @@ export function generateCreditDebitNoteReconciliation(
 
   // Total ITC reversed (from matched-blocked, amount-mismatch, in-books-only verdicts)
   const totalITCReversedIgst = crnDbnChain
-    .filter(
-      (e) =>
-        e.verdict === "matched-blocked" ||
-        e.verdict === "amount-mismatch" ||
-        e.verdict === "in-books-only"
-    )
+    .filter((e) => e.verdict === "matched-blocked" || e.verdict === "amount-mismatch" || e.verdict === "in-books-only")
     .reduce((sum, e) => sum + e.netITCImpact.igst, 0);
   const totalITCReversedCgst = crnDbnChain
-    .filter(
-      (e) =>
-        e.verdict === "matched-blocked" ||
-        e.verdict === "amount-mismatch" ||
-        e.verdict === "in-books-only"
-    )
+    .filter((e) => e.verdict === "matched-blocked" || e.verdict === "amount-mismatch" || e.verdict === "in-books-only")
     .reduce((sum, e) => sum + e.netITCImpact.cgst, 0);
   const totalITCReversedSgst = crnDbnChain
-    .filter(
-      (e) =>
-        e.verdict === "matched-blocked" ||
-        e.verdict === "amount-mismatch" ||
-        e.verdict === "in-books-only"
-    )
+    .filter((e) => e.verdict === "matched-blocked" || e.verdict === "amount-mismatch" || e.verdict === "in-books-only")
     .reduce((sum, e) => sum + e.netITCImpact.sgst, 0);
   const totalITCReversedCess = crnDbnChain
-    .filter(
-      (e) =>
-        e.verdict === "matched-blocked" ||
-        e.verdict === "amount-mismatch" ||
-        e.verdict === "in-books-only"
-    )
+    .filter((e) => e.verdict === "matched-blocked" || e.verdict === "amount-mismatch" || e.verdict === "in-books-only")
     .reduce((sum, e) => sum + e.netITCImpact.cess, 0);
 
   // Resolution rate: (fully-matched + partially-matched) / total * 100
   const resolved = crnDbnChain.filter(
-    (e) => e.matchingStatus === "fully-matched" || e.matchingStatus === "partially-matched"
+    (e) => e.matchingStatus === "fully-matched" || e.matchingStatus === "partially-matched",
   ).length;
   const resolutionRate = totalNotes > 0 ? Math.round((resolved / totalNotes) * 100) : 0;
 
@@ -230,6 +205,7 @@ export function generateCreditDebitNoteReconciliation(
         "ITC eligibility is not confirmed. This report presents computed evidence and verdicts based on matching logic and tolerance configuration. Tax eligibility determination is a statutory function and must be assessed by a qualified tax professional.",
     },
   };
+}
 
 export default {
   generateCreditDebitNoteReconciliation,

@@ -33,36 +33,35 @@ export async function POST(request: Request, props: { params: Promise<{ engageme
   }
 }
 
-export async function DELETE(request: Request, props: { params: Promise<{ engagementId: string; userId: string }> }) {
+export async function DELETE(request: Request, props: { params: Promise<{ engagementId: string }> }) {
   try {
     const params = await props.params;
-    const result = await removeEngagementMember(
-      await requireAuth(),
-      params.engagementId,
-      params.userId,
-    );
+    const userId = new URL(request.url).searchParams.get("userId");
+    if (!userId) throw new ApiError(400, "VALIDATION", "userId query parameter is required.");
+    const result = await removeEngagementMember(await requireAuth(), params.engagementId, userId);
     return ok(result);
   } catch (err) {
     return toErrorResponse(err);
   }
 }
 
-export async function PATCH(request: Request, props: { params: Promise<{ engagementId: string; userId: string }> }) {
+export async function PATCH(request: Request, props: { params: Promise<{ engagementId: string }> }) {
   try {
     const params = await props.params;
     const body = await readJsonBody<{
+      userId?: string;
       practiceRole?: "PARTNER" | "MANAGER" | "REVIEWER" | "SENIOR" | "ASSISTANT" | "AUDITOR";
     }>(request);
 
-    if (!body.practiceRole) {
-      throw new ApiError(400, "VALIDATION", "practiceRole is required.");
+    if (!body.userId || !body.practiceRole) {
+      throw new ApiError(400, "VALIDATION", "userId and practiceRole are required.");
     }
 
     const result = await updateEngagementMemberRole(
       await requireAuth(),
       params.engagementId,
-      params.userId,
-      body.practiceRole.toUpperCase() as any,
+      body.userId,
+      body.practiceRole.toUpperCase() as "PARTNER" | "MANAGER" | "REVIEWER" | "SENIOR" | "ASSISTANT" | "AUDITOR",
     );
     return ok(result);
   } catch (err) {

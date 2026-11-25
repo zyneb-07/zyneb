@@ -674,6 +674,23 @@
       "owner": "tax-content",
       "since": "2026-11-21",
       "lastVerified": "2026-11-21"
+    },
+    {
+      "id": "review-workflow",
+      "name": "Engagement review and approval",
+      "domain": "Firm operations",
+      "surface": "api",
+      "path": "/api/reviews/inbox",
+      "status": "beta",
+      "evidence": {
+        "test": "__tests__/unit/review-workflow-integration.test.ts",
+        "route": "/api/reviews/inbox",
+        "ui": "/reviews"
+      },
+      "owner": "practice-management",
+      "since": "2026-11-21",
+      "lastVerified": "2026-11-21",
+      "notes": "Internal review/approval workflow over engagement work. Approvals are workflow decisions, not DSC signatures or statutory attestations."
     }
   ],
   "surfaces": [
@@ -2304,6 +2321,12 @@
       "status": "beta"
     },
     {
+      "path": "/api/organization/engagements/[engagementId]/members",
+      "kind": "api",
+      "featureId": "firm-collaboration",
+      "status": "beta"
+    },
+    {
       "path": "/api/organization/engagements/[id]",
       "kind": "api",
       "featureId": "firm-collaboration",
@@ -2431,6 +2454,30 @@
     },
     {
       "path": "/api/organization/engagements/[id]/portal/uploads/[uploadId]",
+      "kind": "api",
+      "featureId": "firm-collaboration",
+      "status": "beta"
+    },
+    {
+      "path": "/api/organization/engagements/[id]/reviews",
+      "kind": "api",
+      "featureId": "firm-collaboration",
+      "status": "beta"
+    },
+    {
+      "path": "/api/organization/engagements/[id]/reviews/[reviewId]",
+      "kind": "api",
+      "featureId": "firm-collaboration",
+      "status": "beta"
+    },
+    {
+      "path": "/api/organization/engagements/[id]/reviews/[reviewId]/comments",
+      "kind": "api",
+      "featureId": "firm-collaboration",
+      "status": "beta"
+    },
+    {
+      "path": "/api/organization/engagements/[id]/reviews/[reviewId]/comments/[commentId]",
       "kind": "api",
       "featureId": "firm-collaboration",
       "status": "beta"
@@ -2802,6 +2849,12 @@
       "status": "beta"
     },
     {
+      "path": "/api/reviews/inbox",
+      "kind": "api",
+      "featureId": "review-workflow",
+      "status": "beta"
+    },
+    {
       "path": "/api/rls/rules",
       "kind": "api",
       "featureId": "platform",
@@ -2919,6 +2972,12 @@
       "path": "/api/statements/validation/report",
       "kind": "api",
       "featureId": "analytics",
+      "status": "internal"
+    },
+    {
+      "path": "/api/status",
+      "kind": "api",
+      "featureId": "platform",
       "status": "internal"
     },
     {
@@ -3288,6 +3347,12 @@
       "status": "internal"
     },
     {
+      "path": "/engagement/[engagementId]",
+      "kind": "page",
+      "featureId": "platform",
+      "status": "internal"
+    },
+    {
       "path": "/engagements",
       "kind": "page",
       "featureId": "engagements",
@@ -3462,6 +3527,18 @@
       "status": "internal"
     },
     {
+      "path": "/reviews",
+      "kind": "page",
+      "featureId": "platform",
+      "status": "internal"
+    },
+    {
+      "path": "/reviews/[reviewId]",
+      "kind": "page",
+      "featureId": "platform",
+      "status": "internal"
+    },
+    {
       "path": "/scheduled-reports",
       "kind": "page",
       "featureId": "scheduled-reports",
@@ -3489,6 +3566,12 @@
       "path": "/sql-lab",
       "kind": "page",
       "featureId": "notebooks",
+      "status": "internal"
+    },
+    {
+      "path": "/status",
+      "kind": "page",
+      "featureId": "platform",
       "status": "internal"
     },
     {
@@ -3522,6 +3605,30 @@
       "status": "internal"
     },
     {
+      "path": "/trust",
+      "kind": "page",
+      "featureId": "platform",
+      "status": "internal"
+    },
+    {
+      "path": "/trust/data-residency",
+      "kind": "page",
+      "featureId": "platform",
+      "status": "internal"
+    },
+    {
+      "path": "/trust/encryption",
+      "kind": "page",
+      "featureId": "platform",
+      "status": "internal"
+    },
+    {
+      "path": "/trust/security-architecture",
+      "kind": "page",
+      "featureId": "platform",
+      "status": "internal"
+    },
+    {
       "path": "/verify-email",
       "kind": "page",
       "featureId": "auth",
@@ -3548,15 +3655,15 @@
   ],
   "excluded": [],
   "summary": {
-    "features": 46,
-    "pages": 81,
-    "routes": 397,
-    "mapped": 478,
+    "features": 47,
+    "pages": 89,
+    "routes": 404,
+    "mapped": 493,
     "excluded": 0,
     "unmapped": 0,
     "byStatus": {
       "live": 0,
-      "beta": 22,
+      "beta": 23,
       "simulation": 1,
       "internal": 19,
       "stub": 4,

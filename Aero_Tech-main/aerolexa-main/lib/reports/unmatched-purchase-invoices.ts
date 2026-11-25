@@ -1,15 +1,13 @@
 /**
  * Unmatched Purchase Invoices Report Template
- * 
+ *
  * Template #3 of 10 (Phase 4: Professional Reporting)
- * 
+ *
  * Generates a list of purchase invoices with `in-books-only` verdict, with s16(2)(aa)
  * reason references and blocked category details.
  */
 
-import { ItcVerdict } from "@/lib/engine/gstr-2b-itc";
-import { BlockedItcCategory } from "@/lib/engine/gstr-2b-itc";
-import { BLOCKED_ITC_LABELS } from "@/lib/reports/unmatched-purchase-invoices";
+import { BlockedItcCategory, BLOCKED_ITC_LABELS } from "@/lib/engine/gstr-2b-itc";
 import { ReconciledInvoice } from "@/lib/engine/gstr-2b-itc";
 
 /** Unmatched Purchase Invoices - Complete Report Schema */
@@ -90,22 +88,20 @@ interface UnmatchedInvoicesSummary {
 
 /**
  * Generate an Unmatched Purchase Invoices report from reconciliation engine output
- * 
+ *
  * @param invoices - Array of ReconciledInvoice from the engine (filtered to in-books-only)
  * @param snapshotId - The snapshot ID for evidence reference
  * @returns Complete UnmatchedPurchaseInvoices object
  */
 export function generateUnmatchedPurchaseInvoices(
   invoices: ReconciledInvoice[],
-  snapshotId: string
-): UnmatchedPurchaseInvoices => {
+  snapshotId: string,
+): UnmatchedPurchaseInvoices {
   // Filter to in-books-only verdicts
-  const booksOnlyInvoices = invoices.filter(
-    (invoice) => invoice.verdict === "in-books-only"
-  );
+  const booksOnlyInvoices = invoices.filter((invoice) => invoice.verdict === "in-books-only");
 
   // Build per-invoice unmatched records
-  const unmatchedInvoices = booksOnlyInvoices.map((invoice) => {
+  const unmatchedInvoices = booksOnlyInvoices.map((invoice): UnmatchedInvoice => {
     // Determine the s16(2) reason based on blocked category
     let reason: s16Ref2aaReason = "other-s16-other";
     let blocks: BlockedInvoice[] = [];
@@ -114,9 +110,7 @@ export function generateUnmatchedPurchaseInvoices(
       blocks = [
         {
           category: invoice.blockedCategory as BlockedItcCategory,
-          label:
-            BLOCKED_ITC_LABELS[invoice.blockedCategory as BlockedItcCategory] ||
-            invoice.blockedCategory,
+          label: BLOCKED_ITC_LABELS[invoice.blockedCategory as BlockedItcCategory] || invoice.blockedCategory,
         },
       ];
 
@@ -165,7 +159,7 @@ export function generateUnmatchedPurchaseInvoices(
         case "tax-paid-u/s-74-129-130":
           reason = "s16(2)(an)";
           break;
-        case csr:
+        case "csr":
           reason = "s16(2)(ao)";
           break;
         case "goods-services-rental-repair-subcontracted":
@@ -191,11 +185,11 @@ export function generateUnmatchedPurchaseInvoices(
       reason,
       blocks,
       recommendation:
-        blocks.length > 0 && blocks[0].category === "composition-dealer"
+        blocks.length > 0 && blocks[0]?.category === "composition-dealer"
           ? "do-not-claim"
-          : blocks.length > 0 && blocks[0].category === "personal-consumption"
-          ? "do-not-claim"
-          : "claim-ITC",
+          : blocks.length > 0 && blocks[0]?.category === "personal-consumption"
+            ? "do-not-claim"
+            : "claim-ITC",
     };
   });
 
@@ -262,7 +256,7 @@ export function generateUnmatchedPurchaseInvoices(
             return "s16(2)(am)";
           case "tax-paid-u/s-74-129-130":
             return "s16(2)(an)";
-          case csr:
+          case "csr":
             return "s16(2)(ao)";
           case "goods-services-rental-repair-subcontracted":
             return "s16(2)(ap)";
@@ -309,8 +303,6 @@ export function generateUnmatchedPurchaseInvoices(
         sgst: ITCIfClaimedSgst,
         cess: ITCIfClaimedCess,
       },
-      // Alias for compatibility
-      totalUnmatched: booksOnlyInvoices.length,
     },
     disclaimers: {
       notStatutoryFiling:
@@ -323,7 +315,7 @@ export function generateUnmatchedPurchaseInvoices(
         "Invoices with verdict `in-books-only` are blocked under section 16 of the CGST Act, 2017. The specific s16(2) sub-section applies based on the blocked ITC category (e.g., s16(2)(aa) for motor vehicles, s16(2)(ab) for vessels/aircraft, etc.).",
     },
   };
-};
+}
 
 export default {
   generateUnmatchedPurchaseInvoices,

@@ -1,10 +1,7 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { api } from "@/lib/api";
-import { requireAuth } from "@/lib/auth/guard";
-import { useDSC } from "@/lib/contexts";
+import React, { useCallback, useEffect, useState } from "react";
 
 interface EngagementSummary {
   id: string;
@@ -17,6 +14,8 @@ interface EngagementSummary {
   updatedAt: string;
   clientName: string;
   clientId: string;
+  assignedManagerId?: string | null;
+  assignedReviewerId?: string | null;
 }
 
 interface EngagementTeamMember {
@@ -51,8 +50,6 @@ interface EngagementDetails {
 export default function EngagementDetailsPage() {
   const { engagementId } = useParams();
   const router = useRouter();
-  const { user, organization } = requireAuth();
-  const { capability, isValid, daysUntilExpiry, isConfigured } = useDSC();
 
   const [engagement, setEngagement] = useState<EngagementDetails | null>(null);
   const [loading, setLoading] = useState(true);
@@ -320,10 +317,10 @@ export default function EngagementDetailsPage() {
                           Remove
                         </button>
                         <button
-                          onClick={() =>
-                            setNewMember({ userId: member.userId, practiceRole: member.practiceRole }),
-                            setOpenModal(true)
-                          }
+                          onClick={() => {
+                            setNewMember({ userId: member.userId, practiceRole: member.practiceRole });
+                            setOpenModal(true);
+                          }}
                           className="text-xs text-blue-600 hover:underline ml-2"
                         >
                           Update

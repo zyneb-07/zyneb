@@ -88,6 +88,8 @@ const SOURCE_LABELS: Record<ReportSectionSource["kind"], string> = {
   profile: "Dataset profile",
   analysis: "From analysis",
   insight: "From insight",
+  reconciliation: "Reconciliation",
+  engine: "Reconciliation engine",
   manual: "Editorial",
   awaiting: "Awaiting evidence",
 };

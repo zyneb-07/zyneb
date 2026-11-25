@@ -4,16 +4,16 @@ Generated from `app/**/page.tsx + app/api/**/route.ts + lib/features/registry.ts
 
 ## Summary
 
-- Features: 46
-- Mapped pages: 81
-- Mapped API routes: 397
+- Features: 47
+- Mapped pages: 89
+- Mapped API routes: 404
 - Excluded surfaces: 0
 - Unmapped surfaces: 0
 
 ## Status counts
 
 - live: 0
-- beta: 22
+- beta: 23
 - simulation: 1
 - internal: 19
 - stub: 4
@@ -69,6 +69,7 @@ Generated from `app/**/page.tsx + app/api/**/route.ts + lib/features/registry.ts
 | apps | Shared apps and embeds | page | internal | platform-architecture | docs/feature-registry.md |
 | experiments | Experiments and studio | page | stub | growth | docs/product-surface-decisions.md |
 | tax | Tax engines | api | internal | tax-content | docs/feature-registry.md |
+| review-workflow | Engagement review and approval | api | beta | practice-management | __tests__/unit/review-workflow-integration.test.ts<br>/api/reviews/inbox<br>/reviews |
 
 ## Surface map
 
@@ -345,6 +346,7 @@ Generated from `app/**/page.tsx + app/api/**/route.ts + lib/features/registry.ts
 | /api/organization/deliverables | api | firm-collaboration | beta |
 | /api/organization/document-requests/remind | api | firm-collaboration | beta |
 | /api/organization/engagements | api | firm-collaboration | beta |
+| /api/organization/engagements/[engagementId]/members | api | firm-collaboration | beta |
 | /api/organization/engagements/[id] | api | firm-collaboration | beta |
 | /api/organization/engagements/[id]/access | api | firm-collaboration | beta |
 | /api/organization/engagements/[id]/changes | api | firm-collaboration | beta |
@@ -367,6 +369,10 @@ Generated from `app/**/page.tsx + app/api/**/route.ts + lib/features/registry.ts
 | /api/organization/engagements/[id]/portal/[tokenId] | api | firm-collaboration | beta |
 | /api/organization/engagements/[id]/portal/accounts | api | firm-collaboration | beta |
 | /api/organization/engagements/[id]/portal/uploads/[uploadId] | api | firm-collaboration | beta |
+| /api/organization/engagements/[id]/reviews | api | firm-collaboration | beta |
+| /api/organization/engagements/[id]/reviews/[reviewId] | api | firm-collaboration | beta |
+| /api/organization/engagements/[id]/reviews/[reviewId]/comments | api | firm-collaboration | beta |
+| /api/organization/engagements/[id]/reviews/[reviewId]/comments/[commentId] | api | firm-collaboration | beta |
 | /api/organization/engagements/[id]/working-papers | api | firm-collaboration | beta |
 | /api/organization/engagements/[id]/working-papers/[wpId] | api | firm-collaboration | beta |
 | /api/organization/engagements/[id]/working-papers/[wpId]/upload | api | firm-collaboration | beta |
@@ -428,6 +434,7 @@ Generated from `app/**/page.tsx + app/api/**/route.ts + lib/features/registry.ts
 | /api/reports/[id]/publish | api | reports | internal |
 | /api/reports/[id]/render | api | reports | internal |
 | /api/reports/audit-trail | api | audit-evidence | beta |
+| /api/reviews/inbox | api | review-workflow | beta |
 | /api/rls/rules | api | platform | internal |
 | /api/sample-data | api | analytics | internal |
 | /api/scheduled-notebooks | api | notebooks | internal |
@@ -448,6 +455,7 @@ Generated from `app/**/page.tsx + app/api/**/route.ts + lib/features/registry.ts
 | /api/statements/match | api | analytics | internal |
 | /api/statements/test/precision-recall | api | analytics | internal |
 | /api/statements/validation/report | api | analytics | internal |
+| /api/status | api | platform | internal |
 | /api/statutes | api | statutes | beta |
 | /api/statutes/ingest | api | statutes | beta |
 | /api/statutes/notifications | api | statutes | beta |
@@ -509,6 +517,7 @@ Generated from `app/**/page.tsx + app/api/**/route.ts + lib/features/registry.ts
 | /deliverables | page | deliverables | beta |
 | /document-requests | page | documents | internal |
 | /embed/[token] | page | apps | internal |
+| /engagement/[engagementId] | page | platform | internal |
 | /engagements | page | engagements | beta |
 | /features | page | feature-registry | beta |
 | /forgot-password | page | auth | internal |
@@ -538,16 +547,23 @@ Generated from `app/**/page.tsx + app/api/**/route.ts + lib/features/registry.ts
 | /reports/[id] | page | reports | internal |
 | /reports/new | page | reports | internal |
 | /reset-password | page | auth | internal |
+| /reviews | page | platform | internal |
+| /reviews/[reviewId] | page | platform | internal |
 | /scheduled-reports | page | scheduled-reports | internal |
 | /search | page | settings | internal |
 | /settings | page | settings | internal |
 | /signup | page | auth | internal |
 | /sql-lab | page | notebooks | internal |
+| /status | page | platform | internal |
 | /statutes | page | statutes | beta |
 | /studio | page | notebooks | internal |
 | /tds-recon | page | tds-recon | beta |
 | /templates | page | apps | internal |
 | /templates/[id] | page | apps | internal |
+| /trust | page | platform | internal |
+| /trust/data-residency | page | platform | internal |
+| /trust/encryption | page | platform | internal |
+| /trust/security-architecture | page | platform | internal |
 | /verify-email | page | auth | internal |
 | /verify/filing-proof | page | filing-evidence | beta |
 | /verify/receipt | page | filing-evidence | beta |

@@ -82,6 +82,10 @@ const PROTECTED_PREFIXES = [
   "/deliverables",
   "/engagements",
   "/tds-recon",
+  // Internal review workspace (Sprint 3): review queues and comment threads
+  // carry engagement work in progress, so the shell must never render for an
+  // anonymous visitor.
+  "/reviews",
 ];
 
 const PUBLIC_ONLY = ["/login", "/signup", "/forgot-password", "/reset-password", "/verify-email"];

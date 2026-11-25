@@ -358,7 +358,13 @@ export function reconcileItc(input: {
         cess: twin.cess,
       });
       // Use per-head tolerance comparison.
-      const tol = { igst: tolObj.igst ?? 100, cgst: tolObj.cgst ?? 100, sgst: tolObj.sgst ?? 100, cess: tolObj.cess ?? 100 };
+      const tol: ItcTaxAmounts = {
+        taxableValue: 0,
+        igst: tolObj.igst ?? 100,
+        cgst: tolObj.cgst ?? 100,
+        sgst: tolObj.sgst ?? 100,
+        cess: tolObj.cess ?? 100,
+      };
       const headDiff = headwiseDifference(twoB, books);
       const headwiseOk = headDiff <= sumTax(tol);
       taxDifference = headDiff;

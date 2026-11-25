@@ -82,15 +82,11 @@ export function createSnapshot(input: CreateSnapshotInput): { snapshot: Reconcil
     id: snapshotId,
     version,
     datasetId: input.datasetId,
-    reconciliationId: recon.invoices.length > 0 ? recon.invoices[0].key : "",
-    asOfDate: recon.invoices.length > 0 ? recon.invoices[0].invoiceDate : input.reconciliation.asOfDate,
-    tolerance: {
-      taxableValue: 1,
-      igst: input.reconciliation.tolerance?.igst ?? 100,
-      cgst: input.reconciliation.tolerance?.cgst ?? 100,
-      sgst: input.reconciliation.tolerance?.sgst ?? 100,
-      cess: input.reconciliation.tolerance?.cess ?? 100,
-    },
+    reconciliationId: recon.invoices[0]?.key ?? "",
+    asOfDate: recon.invoices[0]?.invoiceDate ?? new Date().toISOString().slice(0, 10),
+    // The reconciliation output does not carry the tolerance it ran with, so
+    // the snapshot records the engine's labelled default (₹1 per head).
+    tolerance: { taxableValue: 0, igst: 100, cgst: 100, sgst: 100, cess: 100 },
     invoiceCount: recon.invoices.length,
     verdictCounts: { ...recon.counts },
     table4: recon.table4,
@@ -227,6 +223,3 @@ function sumTax(amounts: ItcTaxAmounts): number {
 // ---------------------------------------------------------------------------
 // Export types for API/routes
 // ---------------------------------------------------------------------------
-
-export type { ReconciliationSnapshot, ReconciliationChangeLog, SnapshotComparison, CreateSnapshotInput };
-export { createSnapshot, compareSnapshots, sumTax };

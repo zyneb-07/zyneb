@@ -1,4 +1,4 @@
-import { ApiError, type AuthContext } from "@/lib/auth/guard";
+import { ApiError, assertWorkspaceAccess, type AuthContext } from "@/lib/auth/guard";
 import { prisma } from "@/lib/db";
 import {
   buildReconciliationDashboard,
@@ -127,7 +127,9 @@ export async function loadGstReconciliation(
     select: { id: true, name: true },
   });
 
-  assertWorkspaceAccess(ctx, book, "Book");
+  // The lookup is already workspace-scoped; the guard receives the workspace
+  // id explicitly because the projection does not select the column.
+  assertWorkspaceAccess(ctx, book ? { workspaceId: ctx.workspace.id } : null, "Book");
 
   if (requestedBookId && !book) {
     // The lookup is already workspace-scoped, so a missing row is either a

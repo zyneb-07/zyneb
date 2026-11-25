@@ -1,15 +1,15 @@
 /**
  * Executive Engagement Summary Report Template
- * 
+ *
  * Template #10 of 10 (Phase 4: Professional Reporting)
- * 
+ *
  * Generates a stakeholder-facing engagement summary with high-level metrics, pending
  * items, and upcoming tasks.
  */
 
+import { Snapshot } from "@/app/api/gst/itc-recon/route";
 import { ItcVerdict } from "@/lib/engine/gstr-2b-itc";
 import { ReconciledInvoice } from "@/lib/engine/gstr-2b-itc";
-import { Snapshot } from "@/app/api/gst/itc-recon/route";
 
 /** Executive Engagement Summary - Complete Report Schema */
 export interface ExecutiveEngagementSummary {
@@ -66,11 +66,7 @@ interface ExecutiveKeyMetrics {
 
 /** Pending item for action */
 interface PendingItem {
-  type:
-    | "exception-review"
-    | "documentation"
-    | "compliance"
-    | "follow-up";
+  type: "exception-review" | "documentation" | "compliance" | "follow-up";
   description: string;
   urgency: "high" | "medium" | "low";
   assignedTo: string; // user ID
@@ -93,7 +89,7 @@ interface EvidenceReferences {
 
 /**
  * Generate an Executive Engagement Summary report
- * 
+ *
  * @param firmIdentity - Firm identity information
  * @param period - Reporting period dates
  * @param snapshot - Current reconciliation snapshot
@@ -114,8 +110,8 @@ export function generateExecutiveEngagementSummary(
   },
   snapshot: Snapshot,
   pending: PendingItem[],
-  tasks: UpcomingTask[]
-): ExecutiveEngagementSummary => {
+  tasks: UpcomingTask[],
+): ExecutiveEngagementSummary {
   // Derive verdict counts from snapshot
   const verdictCounts: Record<ItcVerdict, number> = snapshot.verdictCounts || {
     "matched-eligible": 0,
@@ -138,10 +134,11 @@ export function generateExecutiveEngagementSummary(
   };
 
   // Count headwise shifts (simplified: invoices where IGST/CGST allocation differs)
-  const headwiseShifts = (snapshot.table4?.pending2b?.taxableValue > 0 || 
-    (snapshot.table4?.itcAvailed.igst > 0 && snapshot.table4?.itcAvailed.cgst === 0))
-    ? 1
-    : 0;
+  const headwiseShifts =
+    snapshot.table4?.pending2b?.taxableValue > 0 ||
+    (snapshot.table4?.itcAvailed.igst > 0 && snapshot.table4?.itcAvailed.cgst === 0)
+      ? 1
+      : 0;
 
   // Resolution rate approximation: (eligible + rcm) / total invoices * 100
   const totalInvoices =
@@ -153,12 +150,8 @@ export function generateExecutiveEngagementSummary(
     verdictCounts["amount-mismatch"] +
     verdictCounts["in-2b-only"] +
     verdictCounts["in-books-only"];
-  const eligibleInvoices =
-    (verdictCounts["matched-eligible"] || 0) +
-    (verdictCounts["matched-eligible-rcm"] || 0);
-  const resolutionRate = totalInvoices > 0
-    ? Math.round((eligibleInvoices / totalInvoices) * 100)
-    : 0;
+  const eligibleInvoices = (verdictCounts["matched-eligible"] || 0) + (verdictCounts["matched-eligible-rcm"] || 0);
+  const resolutionRate = totalInvoices > 0 ? Math.round((eligibleInvoices / totalInvoices) * 100) : 0;
 
   return {
     firmIdentity,
@@ -167,8 +160,7 @@ export function generateExecutiveEngagementSummary(
       totalInvoicesAnalyzed: totalInvoices || 0,
       totalITCIdentified: table4NetItc,
       effectiveTaxRate: 0, // would need taxable turnover denominator
-      reconciliationStatus:
-        totalInvoices > 0 ? "complete" : "pending-review",
+      reconciliationStatus: totalInvoices > 0 ? "complete" : "pending-review",
     },
     keyMetrics: {
       invoicesByVerdict: verdictCounts,
@@ -199,6 +191,7 @@ export function generateExecutiveEngagementSummary(
         "ITC eligibility is not confirmed for any amounts presented in this executive summary. All ITC amounts must be assessed by a qualified tax professional before claiming or filing.",
     },
   };
+}
 
 export default {
   generateExecutiveEngagementSummary,

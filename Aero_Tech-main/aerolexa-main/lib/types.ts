@@ -1769,7 +1769,15 @@ export interface RecommendationWidget {
   priority: InsightSeverity;
 }
 
-export type ReportSectionSourceKind = "dataset" | "profile" | "analysis" | "insight" | "manual" | "awaiting";
+export type ReportSectionSourceKind =
+  | "dataset"
+  | "profile"
+  | "analysis"
+  | "insight"
+  | "reconciliation"
+  | "engine"
+  | "manual"
+  | "awaiting";
 
 /**
  * Provenance of a report section — which real, stored artifact the section's

@@ -834,6 +834,25 @@ export const EXPORT_SECTIONS: Section[] = [
       }),
   },
   {
+    key: "reviewWorkflow",
+    models: ["ReviewRequest", "ReviewComment"],
+    description:
+      "Work the subject submitted for internal review, and the review comments and correction requests they authored",
+    load: async ({ userId }, db) => {
+      const requests = await db.reviewRequest.findMany({
+        where: { submittedById: userId },
+        orderBy: { createdAt: "desc" },
+        take: 500,
+      });
+      const comments = await db.reviewComment.findMany({
+        where: { authorId: userId },
+        orderBy: { createdAt: "desc" },
+        take: 500,
+      });
+      return [...requests, ...comments];
+    },
+  },
+  {
     key: "assistant",
     models: ["AssistantRun", "AssistantToolCall"],
     description:
@@ -1088,6 +1107,11 @@ export const NOT_EXPORTED: { model: string; reason: string }[] = [
     model: "AssistantOrganizationSetting",
     reason:
       "Organization-level feature switch for the books assistant (on/off plus who last changed it). It is firm configuration rather than the subject's content, and the assistant conversations themselves ARE exported in the assistant section.",
+  },
+  {
+    model: "Client",
+    reason:
+      "Client records are the firm's client-master data about third-party legal entities, not the requesting staff member's personal data. The engagement metadata the subject is entitled to is exported under the engagements section; exporting the client master would disclose other data subjects' identities.",
   },
   {
     model: "ClientPortalAccount",

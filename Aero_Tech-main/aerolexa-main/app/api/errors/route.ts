@@ -77,6 +77,8 @@ export async function POST(request: Request) {
           lastSeenAt: now,
           count: 1,
           resolvedAt: null,
+          // `tags` is a JSON string column with no default; write the empty set.
+          tags: "[]",
         },
       });
     }
@@ -112,7 +114,7 @@ export async function GET(request: Request) {
       resolvedAt: resolved ? { not: null } : null,
       ...(severity && { severity }),
       ...(category && { category }),
-      ...(tag && { tags: { has: tag } }),
+      ...(tag && { tags: { contains: tag } }),
     };
 
     const total = await prisma.errorReport.count({ where });

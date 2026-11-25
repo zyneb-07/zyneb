@@ -61,10 +61,24 @@ describe("retention policy", () => {
     const user = await seedUser();
     const old = new Date(now().getTime() - 200 * DAY);
     await prisma.errorReport.create({
-      data: { fingerprint: `old-${user.id}`, name: "TypeError", message: "boom", resolvedAt: old, lastSeenAt: old },
+      data: {
+        fingerprint: `old-${user.id}`,
+        name: "TypeError",
+        message: "boom",
+        resolvedAt: old,
+        lastSeenAt: old,
+        tags: "[]",
+      },
     });
     await prisma.errorReport.create({
-      data: { fingerprint: `new-${user.id}`, name: "TypeError", message: "boom", resolvedAt: now(), lastSeenAt: now() },
+      data: {
+        fingerprint: `new-${user.id}`,
+        name: "TypeError",
+        message: "boom",
+        resolvedAt: now(),
+        lastSeenAt: now(),
+        tags: "[]",
+      },
     });
 
     const result = await runRetentionSweep(now());
@@ -79,7 +93,7 @@ describe("retention policy", () => {
     const user = await seedUser();
     const stale = new Date(now().getTime() - 120 * DAY); // past 90d, not past 180d
     await prisma.errorReport.create({
-      data: { fingerprint: `open-${user.id}`, name: "RangeError", message: "still open", lastSeenAt: stale },
+      data: { fingerprint: `open-${user.id}`, name: "RangeError", message: "still open", lastSeenAt: stale, tags: "[]" },
     });
 
     await runRetentionSweep(now());

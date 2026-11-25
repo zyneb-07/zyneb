@@ -1,7 +1,6 @@
 import { ApiError, requireAuth } from "@/lib/auth/guard";
 import { ok, readJsonBody, toErrorResponse } from "@/lib/server/api";
 import { listEngagements, createEngagement } from "@/lib/server/organization";
-import type { EngagementSummary } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 

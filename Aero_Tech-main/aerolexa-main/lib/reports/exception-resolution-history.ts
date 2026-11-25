@@ -1,15 +1,14 @@
 /**
  * Exception Resolution History Report Template
- * 
+ *
  * Template #9 of 10 (Phase 4: Professional Reporting)
- * 
+ *
  * Generates a history of exception resolutions with who resolved what, when, and how
  * it affected Table 4(C).
  */
 
 import { ItcVerdict } from "@/lib/engine/gstr-2b-itc";
 import { ReconciledInvoice } from "@/lib/engine/gstr-2b-itc";
-import { Snapshot } from "@/app/api/gst/itc-recon/route";
 
 /** Exception Resolution History - Complete Report Schema */
 export interface ExceptionResolutionHistory {
@@ -36,6 +35,19 @@ interface ResolutionRecord {
   comment: string | null;
   affectedTable4: AffectedTable4;
   auditLogId: string; // reference to ledger entry
+  /** Populated when the record is read straight from the audit ledger. */
+  timestamp?: string;
+  userId?: string;
+  action?: ResolutionRecord["resolutionType"];
+  targetId?: string;
+  invoiceKey?: string;
+  engagementId?: string;
+  table4Deltas?: {
+    igstDelta?: number;
+    cgstDelta?: number;
+    sgstDelta?: number;
+    cessDelta?: number;
+  };
 }
 
 /** Affected Table 4 figures from a resolution */
@@ -64,15 +76,15 @@ interface ResolutionSummary {
 
 /**
  * Generate an Exception Resolution History report from audit log data
- * 
+ *
  * @param resolutions - Array of resolution records from audit log
  * @param snapshotId - The snapshot ID for evidence reference
  * @returns Complete ExceptionResolutionHistory object
  */
 export function generateExceptionResolutionHistory(
   resolutions: ResolutionRecord[],
-  snapshotId: string
-): ExceptionResolutionHistory => {
+  snapshotId: string,
+): ExceptionResolutionHistory {
   // Build resolution records
   const resolutionRecords = resolutions.map((resolution) => ({
     resolutionId: resolution.auditLogId || `res_${Math.random().toString(36).substring(2, 9)}`,
@@ -80,8 +92,8 @@ export function generateExceptionResolutionHistory(
     resolvedBy: resolution.userId || "system",
     resolutionType: resolution.action || "verdict-change",
     targetKey: resolution.targetId || resolution.invoiceKey || "unknown",
-    previousVerdict: resolution.previousVerdict as ItcVerdict || "matched-eligible",
-    newVerdict: resolution.newVerdict as ItcVerdict || "matched-eligible",
+    previousVerdict: (resolution.previousVerdict as ItcVerdict) || "matched-eligible",
+    newVerdict: (resolution.newVerdict as ItcVerdict) || "matched-eligible",
     reason: resolution.comment || "Resolution recorded",
     comment: resolution.comment || null,
     affectedTable4: {
@@ -122,13 +134,13 @@ export function generateExceptionResolutionHistory(
 
     // Track resolution count for average time calculation
     resolutionsThisPeriod += 1;
-    totalResolutionTimeHours += (resolution.resolvedAt ? new Date(resolution.resolvedAt).getTime() : 0);
+    totalResolutionTimeHours += resolution.resolvedAt ? new Date(resolution.resolvedAt).getTime() : 0;
     resolutionCountForTime += 1;
   }
 
   const averageResolutionTime =
     resolutionCountForTime > 0
-      ? Math.round((totalResolutionTimeHours / resolutionCountForTime) / 3600000) // convert ms to hours
+      ? Math.round(totalResolutionTimeHours / resolutionCountForTime / 3600000) // convert ms to hours
       : 0;
 
   return {
@@ -155,6 +167,7 @@ export function generateExceptionResolutionHistory(
         "ITC eligibility is not confirmed. This report presents computed evidence and verdicts based on matching logic and tolerance configuration. Tax eligibility determination is a statutory function and must be assessed by a qualified tax professional.",
     },
   };
+}
 
 export default {
   generateExceptionResolutionHistory,

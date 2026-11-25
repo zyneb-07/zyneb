@@ -335,15 +335,15 @@ export async function listOrganizationEngagements(ctx: AuthContext): Promise<Eng
 
 export interface CreateEngagementInput {
   name: string;
-  code?: string;
-  gstin?: string;
-  description?: string;
+  code?: string | null;
+  gstin?: string | null;
+  description?: string | null;
   /** Auto-create a Project to hold the engagement's artifacts (default true). */
   createProject?: boolean;
   /** User ID of the assigned engagement manager (must be an org member). */
-  assignedManagerId?: string;
+  assignedManagerId?: string | null;
   /** User ID of the assigned reviewer (must be an org member). */
-  assignedReviewerId?: string;
+  assignedReviewerId?: string | null;
 }
 
 /**
@@ -366,7 +366,7 @@ export async function createEngagement(
   if (code) {
     const dupe = await withTenantDb(ctx, (db) =>
       db.engagement.findUnique({
-        where: { organizationId_code: { organizationId: organization.id, code } },
+        where: { organizationId_code: { organizationId: organization!.id, code } },
       }),
     );
     if (dupe) throw new ApiError(400, "VALIDATION", `An engagement with the code “${code}” already exists.`);
@@ -375,7 +375,7 @@ export async function createEngagement(
   const result = await withTenantDb(ctx, async (tx) => {
     const engagement = await tx.engagement.create({
       data: {
-        organizationId: organization.id,
+        organizationId: organization!.id,
         name,
         code,
         gstin: input.gstin?.trim() || null,
@@ -392,24 +392,26 @@ export async function createEngagement(
           ownerId: ctx.user.id,
           name,
           description: input.description?.trim() || null,
-          organizationId: organization.id,
+          organizationId: organization!.id,
           engagementId: engagement.id,
           status: "ACTIVE",
         },
       });
     }
-    return { engagement, project };
     // Assign manager if provided and user is org member
     if (input.assignedManagerId) {
       const orgMember = await tx.organizationMember.findFirst({
-        where: { userId: input.assignedManagerId, organizationId: organization.id, isActive: true },
+        where: { userId: input.assignedManagerId, organizationId: organization!.id, isActive: true },
       });
       if (orgMember) {
         await tx.engagementMember.create({
           data: {
+            organizationId: organization!.id,
             engagementId: engagement.id,
             userId: input.assignedManagerId,
-            practiceRole: orgMember.role === "OWNER" || orgMember.role === "ADMIN" ? "MANAGER" : orgMember.role,
+            practiceRole: (orgMember.role === "OWNER" || orgMember.role === "ADMIN"
+              ? "MANAGER"
+              : orgMember.role) as "PARTNER" | "MANAGER" | "REVIEWER" | "SENIOR" | "ASSISTANT" | "AUDITOR",
             assignedById: ctx.user.id,
           },
         });
@@ -418,11 +420,12 @@ export async function createEngagement(
     // Assign reviewer if provided and different from manager
     if (input.assignedReviewerId && input.assignedReviewerId !== input.assignedManagerId) {
       const orgMember = await tx.organizationMember.findFirst({
-        where: { userId: input.assignedReviewerId, organizationId: organization.id, isActive: true },
+        where: { userId: input.assignedReviewerId, organizationId: organization!.id, isActive: true },
       });
       if (orgMember) {
         await tx.engagementMember.create({
           data: {
+            organizationId: organization!.id,
             engagementId: engagement.id,
             userId: input.assignedReviewerId,
             practiceRole: "REVIEWER",
@@ -431,6 +434,7 @@ export async function createEngagement(
         });
       }
     }
+    return { engagement, project };
   });
 
   await logOrgActivity(ctx, "ENGAGEMENT_CREATED", `Engagement “${name}” created`, {
@@ -454,7 +458,9 @@ export async function createEngagement(
 
 export interface UpdateEngagementInput {
   name?: string;
-  status?:"DRAFT" | "ACTIVE" | "PAUSED" | "UNDER_REVIEW" | "COMPLETED" | "ARCHIVED";
+  code?: string | null;
+  description?: string | null;
+  status?: "DRAFT" | "ACTIVE" | "PAUSED" | "UNDER_REVIEW" | "COMPLETED" | "ARCHIVED";
   gstin?: string | null;
 }
 
@@ -514,6 +520,7 @@ export async function archiveEngagement(ctx: AuthContext, engagementId: string):
   const updated = await updateEngagement(ctx, engagementId, { status: ENGAGEMENT_ARCHIVE_STATUS });
   await logOrgActivity(ctx, "ENGAGEMENT_ARCHIVED", `Engagement “${updated.name}” archived`, { engagementId });
   return updated;
+}
 
 /** List all engagements for the authenticated organization. */
 export async function listEngagements(
@@ -522,22 +529,22 @@ export async function listEngagements(
     status?: "DRAFT" | "ACTIVE" | "PAUSED" | "UNDER_REVIEW" | "COMPLETED" | "ARCHIVED";
     search?: string;
     clientId?: string;
+    skip?: number;
+    take?: number;
   },
 ): Promise<{ engagements: EngagementSummary[] }> {
   const organization = ctx.organization;
   if (!organization) throw new ApiError(404, "NO_ORGANIZATION", "No organization context.");
   await requireOrgRole(ctx, organization.id, "ADMIN");
   
-  const where: Prisma.EngagementWhereInput = {
-    organizationId: organization.id,
-    ...(options?.status && { status: options.status }),
-    ...(options?.clientId && { clientId: options.clientId }),
-    ...(options?.search && {
-      OR: [
-        { name: { contains: options.search, mode: "insensitive" } },
-        { code: { contains: options.search, mode: "insensitive" } },
-      ],
-    }),
+  const search = options?.search?.trim();
+  const where = {
+    organizationId: organization!.id,
+    ...(options?.status ? { status: options.status } : {}),
+    ...(options?.clientId ? { clientId: options.clientId } : {}),
+    // SQLite has no `mode: "insensitive"`; `contains` is already
+    // case-insensitive for the ASCII engagement names/codes stored here.
+    ...(search ? { OR: [{ name: { contains: search } }, { code: { contains: search } }] } : {}),
   };
   
   const [total, engagements] = await withTenantDb(ctx, async (db) => {
@@ -567,8 +574,6 @@ export async function listEngagements(
   return { engagements: summaries };
 }
 
-}
-
 /** Convenience: orgRank wrapper so API routes can lint an org role without importing members.ts. */
 
 
@@ -585,37 +590,42 @@ export async function addEngagementMember(
   await requireOrgRole(ctx, organization.id, "ADMIN");
 
   // Check the user belongs to the same organization
-  const userMember = await prisma.organizationMember.findFirst({
-    where: { userId, organizationId: organization.id, isActive: true },
-    select: { role: true },
-  });
+  const userMember = await withTenantDb(ctx, (db) =>
+    db.organizationMember.findFirst({
+      where: { userId, organizationId: organization!.id, isActive: true },
+      select: { role: true },
+    }),
+  );
   if (!userMember) {
     throw new ApiError(400, "VALIDATION", "User is not a member of the organization.");
   }
 
   // Check the role is appropriate for the caller
   const minRole: "OWNER" | "ADMIN" | "MEMBER" | "AUDITOR" = "ADMIN";
-  const allowed = (roleLevel[userMember.role as keyof typeof roleLevel] ?? 0) >= (roleLevel[minRole] ?? 0);
+  const allowed = orgRank(userMember.role as OrganizationRole) >= orgRank(minRole);
   if (!allowed) {
     throw new ApiError(403, "FORBIDDEN", "Only ADMIN/OWNER can add members to engagements.");
   }
 
   // Check the user is not already a member of this engagement
-  const existing = await prisma.engagementMember.findFirst({
-    where: { engagementId, userId, isActive: true },
-  });
+  const existing = await withTenantDb(ctx, (db) =>
+    db.engagementMember.findFirst({ where: { engagementId, userId } }),
+  );
   if (existing) {
     throw new ApiError(400, "VALIDATION", "User is already a member of this engagement.");
   }
 
-  const member = await prisma.engagementMember.create({
-    data: {
-      engagementId,
-      userId,
-      practiceRole,
-      assignedById: ctx.user.id,
-    },
-  });
+  await withTenantDb(ctx, (db) =>
+    db.engagementMember.create({
+      data: {
+        organizationId: organization!.id,
+        engagementId,
+        userId,
+        practiceRole,
+        assignedById: ctx.user.id,
+      },
+    }),
+  );
 
   await logOrgActivity(ctx, "ENGAGEMENT_MEMBER_ADDED", `Member added to engagement`, {
     engagementId,
@@ -638,40 +648,41 @@ export async function removeEngagementMember(
   await requireOrgRole(ctx, organization.id, "ADMIN");
 
   // Check the user belongs to the same organization
-  const callerMember = await prisma.organizationMember.findFirst({
-    where: { userId: ctx.user.id, organizationId: organization.id, isActive: true },
-    select: { role: true },
-  });
+  const callerMember = await withTenantDb(ctx, (db) =>
+    db.organizationMember.findFirst({
+      where: { userId: ctx.user.id, organizationId: organization!.id, isActive: true },
+      select: { role: true },
+    }),
+  );
   if (!callerMember) {
     throw new ApiError(400, "VALIDATION", "Caller is not a member of the organization.");
   }
 
   const minRole: "OWNER" | "ADMIN" | "MEMBER" | "AUDITOR" = "ADMIN";
-  const allowed = (roleLevel[callerMember.role as keyof typeof roleLevel] ?? 0) >= (roleLevel[minRole] ?? 0);
+  const allowed = orgRank(callerMember.role as OrganizationRole) >= orgRank(minRole);
   if (!allowed) {
     throw new ApiError(403, "FORBIDDEN", "Only ADMIN/OWNER can remove members from engagements.");
   }
 
   // Cannot remove the last admin/organization owner
-  const memberCount = await prisma.engagementMember.count({
-    where: { engagementId, isActive: true },
-  });
+  const memberCount = await withTenantDb(ctx, (db) =>
+    db.engagementMember.count({ where: { engagementId } }),
+  );
   if (memberCount <= 1) {
     throw new ApiError(400, "VALIDATION", "Cannot remove the last member from an engagement.");
   }
 
   // Check the member exists
-  const member = await prisma.engagementMember.findFirst({
-    where: { engagementId, userId, isActive: true },
-  });
+  const member = await withTenantDb(ctx, (db) =>
+    db.engagementMember.findFirst({ where: { engagementId, userId } }),
+  );
   if (!member) {
     throw new ApiError(404, "NOT_FOUND", "Member not found in this engagement.");
   }
 
-  await prisma.engagementMember.update({
-    where: { id: member.id },
-    data: { isActive: false },
-  });
+  // EngagementMember has no soft-delete flag; removing the assignment is the
+  // delete, and the ledger entry above preserves who removed it and when.
+  await withTenantDb(ctx, (db) => db.engagementMember.delete({ where: { id: member.id } }));
 
   await logOrgActivity(ctx, "ENGAGEMENT_MEMBER_REMOVED", `Member removed from engagement`, {
     engagementId,
@@ -694,32 +705,36 @@ export async function updateEngagementMemberRole(
   await requireOrgRole(ctx, organization.id, "ADMIN");
 
   // Check the user belongs to the same organization
-  const callerMember = await prisma.organizationMember.findFirst({
-    where: { userId: ctx.user.id, organizationId: organization.id, isActive: true },
-    select: { role: true },
-  });
+  const callerMember = await withTenantDb(ctx, (db) =>
+    db.organizationMember.findFirst({
+      where: { userId: ctx.user.id, organizationId: organization!.id, isActive: true },
+      select: { role: true },
+    }),
+  );
   if (!callerMember) {
     throw new ApiError(400, "VALIDATION", "Caller is not a member of the organization.");
   }
 
   const minRole: "OWNER" | "ADMIN" | "MEMBER" | "AUDITOR" = "ADMIN";
-  const allowed = (roleLevel[callerMember.role as keyof typeof roleLevel] ?? 0) >= (roleLevel[minRole] ?? 0);
+  const allowed = orgRank(callerMember.role as OrganizationRole) >= orgRank(minRole);
   if (!allowed) {
     throw new ApiError(403, "FORBIDDEN", "Only ADMIN/OWNER can update engagement member roles.");
   }
 
   // Check the member exists
-  const member = await prisma.engagementMember.findFirst({
-    where: { engagementId, userId, isActive: true },
-  });
+  const member = await withTenantDb(ctx, (db) =>
+    db.engagementMember.findFirst({ where: { engagementId, userId } }),
+  );
   if (!member) {
     throw new ApiError(404, "NOT_FOUND", "Member not found in this engagement.");
   }
 
-  await prisma.engagementMember.update({
-    where: { id: member.id },
-    data: { practiceRole: newPracticeRole },
-  });
+  await withTenantDb(ctx, (db) =>
+    db.engagementMember.update({
+      where: { id: member.id },
+      data: { practiceRole: newPracticeRole },
+    }),
+  );
 
   await logOrgActivity(ctx, "ENGAGEMENT_MEMBER_UPDATED", `Member role updated`, {
     engagementId,
@@ -739,35 +754,41 @@ export async function listEngagementMembers(
   if (!organization) throw new ApiError(404, "NO_ORGANIZATION", "No organization context.");
 
   // Check the user has access to this engagement
-  const userMember = await prisma.engagementMember.findFirst({
-    where: { engagementId, userId: ctx.user.id, isActive: true },
-  });
+  const userMember = await withTenantDb(ctx, (db) =>
+    db.engagementMember.findFirst({ where: { engagementId, userId: ctx.user.id } }),
+  );
   if (!userMember) {
     // Check org-level access for AUDITOR
-    const orgMember = await prisma.organizationMember.findFirst({
-      where: { userId: ctx.user.id, organizationId: organization.id, isActive: true },
-    });
+    const orgMember = await withTenantDb(ctx, (db) =>
+      db.organizationMember.findFirst({
+        where: { userId: ctx.user.id, organizationId: organization!.id, isActive: true },
+      }),
+    );
     if (!orgMember || orgMember.role !== "AUDITOR") {
       throw new ApiError(403, "FORBIDDEN", "You do not have access to this engagement's team.");
     }
   }
 
-  const members = await prisma.engagementMember.findMany({
-    where: { engagementId, isActive: true },
-    include: {
-      user: {
-        select: { id: true, email: true, name: true },
-      },
-    },
-    orderBy: { createdAt: "asc" },
-  });
+  const members = await withTenantDb(ctx, (db) =>
+    db.engagementMember.findMany({ where: { engagementId }, orderBy: { createdAt: "asc" } }),
+  );
+
+  // EngagementMember has no User relation in the schema, so the display fields
+  // are resolved with one follow-up query rather than a join.
+  const users = await withTenantDb(ctx, (db) =>
+    db.user.findMany({
+      where: { id: { in: members.map((m) => m.userId) } },
+      select: { id: true, email: true, name: true },
+    }),
+  );
+  const userById = new Map(users.map((u) => [u.id, u]));
 
   const result: EngagementMemberWithRole[] = members.map((m) => ({
     id: m.id,
     userId: m.userId,
     practiceRole: m.practiceRole,
-    user: m.user,
-    assignedById: m.assignedById,
+    user: userById.get(m.userId),
+    assignedById: m.assignedById ?? undefined,
     createdAt: m.createdAt.toISOString(),
     assignedAt: m.createdAt.toISOString(),
   }));

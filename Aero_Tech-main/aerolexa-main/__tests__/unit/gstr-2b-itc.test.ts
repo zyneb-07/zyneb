@@ -228,7 +228,7 @@ describe("reconcileItc — tolerance and duplicates", () => {
         }),
       ],
       asOfDate: AS_OF,
-      tolerance: INR(2),
+      tolerance: { flat: INR(2) },
     });
     expect(recon.invoices[0]!.verdict).toBe("matched-eligible");
   });

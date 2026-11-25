@@ -1,8 +1,8 @@
 /**
  * Detailed Invoice Matching Report Template
- * 
+ *
  * Template #2 of 10 (Phase 4: Professional Reporting)
- * 
+ *
  * Generates a per-invoice verdict report with source comparison for all invoices
  * in a reconciliation run.
  */
@@ -10,7 +10,6 @@
 import { ItcVerdict, type ItcVerdict as ItcVerdictType } from "@/lib/engine/gstr-2b-itc";
 import { BlockedItcCategory, type BlockedItcCategory as BlockedItcCategoryType } from "@/lib/engine/gstr-2b-itc";
 import { ReconciledInvoice } from "@/lib/engine/gstr-2b-itc";
-import { Snapshot } from "@/app/api/gst/itc-recon/route";
 
 /**
  * Blocked ITC category human labels
@@ -115,15 +114,15 @@ interface InvoiceMatchingSummary {
 
 /**
  * Generate a Detailed Invoice Matching report from engine output
- * 
+ *
  * @param invoices - Array of ReconciledInvoice from the engine
  * @param snapshotId - The snapshot ID for evidence reference
  * @returns Complete DetailedInvoiceMatching object
  */
 export function generateDetailedInvoiceMatching(
   invoices: ReconciledInvoice[],
-  snapshotId: string
-): DetailedInvoiceMatching => {
+  snapshotId: string,
+): DetailedInvoiceMatching {
   // Build per-invoice detailed records
   const detailedInvoices = invoices.map((invoice) => {
     const blockedLabel = invoice.blockedCategory
@@ -152,8 +151,8 @@ export function generateDetailedInvoiceMatching(
       docType: invoice.docType,
       verdict: invoice.verdict as ItcVerdictType,
       twoB: {
-        invoiceNumber: invoice.twoB?.invoiceNumber || "",
-        invoiceDate: invoice.twoB?.invoiceDate || "",
+        invoiceNumber: invoice.invoiceNumber,
+        invoiceDate: invoice.invoiceDate,
         taxableValue: invoice.twoB?.taxableValue || 0,
         igst: invoice.twoB?.igst || 0,
         cgst: invoice.twoB?.cgst || 0,
@@ -161,7 +160,7 @@ export function generateDetailedInvoiceMatching(
         cess: invoice.twoB?.cess || 0,
       },
       books: {
-        invoiceNumber: invoice.books?.invoiceNumber || "",
+        invoiceNumber: invoice.invoiceNumber,
         taxableValue: invoice.books?.taxableValue || 0,
         igst: invoice.books?.igst || 0,
         cgst: invoice.books?.cgst || 0,
@@ -170,19 +169,19 @@ export function generateDetailedInvoiceMatching(
         reason: invoice.reasons?.includes("blocked") ? "s16(2)(aa)" : undefined,
       },
       taxDifference: {
-        total: invoice.taxDifference?.total || 0,
-        igst: invoice.taxDifference?.igst || 0,
-        cgst: invoice.taxDifference?.cgst || 0,
-        sgst: invoice.taxDifference?.sgst || 0,
-        cess: invoice.taxDifference?.cess || 0,
+        total: invoice.taxDifference,
+        igst: (invoice.twoB?.igst ?? 0) - (invoice.books?.igst ?? 0),
+        cgst: (invoice.twoB?.cgst ?? 0) - (invoice.books?.cgst ?? 0),
+        sgst: (invoice.twoB?.sgst ?? 0) - (invoice.books?.sgst ?? 0),
+        cess: (invoice.twoB?.cess ?? 0) - (invoice.books?.cess ?? 0),
       },
       blockedCategory: invoice.blockedCategory as BlockedItcCategoryType | null,
       blockedLabel: blockedLabel,
       reasons: invoice.reasons || [],
       s16Ref2aa,
       s17Ref,
-      matchKey: invoice.matchKey || "",
-      consumed2b: invoice.consumed2b ?? false,
+      matchKey: invoice.key,
+      consumed2b: invoice.twoB !== null,
     };
   });
 
@@ -261,8 +260,6 @@ export function generateDetailedInvoiceMatching(
       eligible,
       totalTaxValue,
       ITCIfClaimed,
-      // Alias for compatibility
-      total: invoices.length,
     },
     disclaimers: {
       notStatutoryFiling:
@@ -271,6 +268,7 @@ export function generateDetailedInvoiceMatching(
         "ITC eligibility is not confirmed. This report presents computed evidence and verdicts based on matching logic and tolerance configuration. Tax eligibility determination is a statutory function and must be assessed by a qualified tax professional.",
     },
   };
+}
 
 export default {
   generateDetailedInvoiceMatching,

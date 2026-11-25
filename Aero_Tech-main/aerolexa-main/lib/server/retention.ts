@@ -190,35 +190,6 @@ export async function runRetentionSweep(now: Date = new Date()): Promise<Retenti
 }
 
 /**
- * Garbage-collection-aware retention sweep.
- *
- * Runs each policy in isolated try/catch so one failure never blocks the rest.
- * Each policy.run() must be idempotent (deleteMany) and return the row count.
- * The scheduler ticks every 60s; maybeRunRetentionSweep gates to once per day
- * per process to avoid pointless load.
- */
-export async function runRetentionSweep(now: Date = new Date()): Promise<RetentionSweepResult> {
-  const deleted: Record<string, number> = {};
-  const failures: { id: string; error: string }[] = [];
-
-  for (const policy of RETENTION_POLICIES) {
-    try {
-      deleted[policy.id] = await policy.run(now);
-    } catch (err) {
-      deleted[policy.id] = 0;
-      failures.push({ id: policy.id, error: err instanceof Error ? err.message : String(err) });
-    }
-  }
-
-  return {
-    ranAt: now.toISOString(),
-    deleted,
-    failures,
-    totalDeleted: Object.values(deleted).reduce((a, b) => a + b, 0),
-  };
-}
-
-/**
  * Run a single retention policy by id, for use by the scheduled job.
  * Isolates one policy's run so a failure does not block other policies.
  */

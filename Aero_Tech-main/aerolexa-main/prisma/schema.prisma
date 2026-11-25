@@ -214,6 +214,8 @@ model Organization {
   organizationReportTemplates OrganizationReportTemplate[]
   accountGroups               AccountGroup[]
   accounts                    Account[]
+  reviewRequests              ReviewRequest[]
+  reviewComments              ReviewComment[]
 
   @@index([name])
 }
@@ -259,6 +261,8 @@ model Client {
   engagements            Engagement[]
   /// GST registrations associated with this client.
   gstRegistrations       GstRegistration[]
+  /// Review requests raised against this client's engagements.
+  reviewRequests         ReviewRequest[]
 
   @@index([organizationId, status])
   @@index([organizationId, financialYear])
@@ -376,6 +380,8 @@ model Engagement {
   practiceInvoices                PracticeInvoice[]
   entities                        Entity[]
   eliminationEntries              EliminationEntry[]
+  reviewRequests                  ReviewRequest[]
+  reviewComments                  ReviewComment[]
 
   @@unique([organizationId, code])
   @@index([organizationId])
@@ -1068,6 +1074,116 @@ model ComplianceEvent {
   @@index([subjectId])
 }
 
+// ---------------------------------------------------------------------------
+// Review request workflow (Sprint 3)
+//
+// Engagements can have review requests tracking the internal review and
+// approval workflow: prepared work → submitted for review → reviewed →
+// corrections requested → resubmitted → approved → recorded in engagement history.
+//
+model ReviewRequest {
+  id                      String     @id @default(cuid())
+  organizationId           String
+  organization             Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  engagementId            String
+  engagement               Engagement @relation(fields: [engagementId], references: [id], onDelete: Cascade)
+  clientId                String?
+  client                   Client? @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  /// Reference to the reviewable artifact (e.g. a deliverable version ID,
+  /// working paper ID, compliance filing run ID, or similar).
+  artifactId              String
+  /// Type of the reviewable artifact (deliverable | workingPaper | complianceFiling | engagementChangeRequest | other).
+  artifactType            String // deliverable | workingPaper | complianceFiling | engagementChangeRequest | other
+  /// Immutable snapshot reference (version, UDIN, or similar) that this
+  /// review is associated with. The review remains tied to this version.
+  versionReference        String?
+  /// Current review status.
+  status                  String     @default("DRAFT") // DRAFT | SUBMITTED_FOR_REVIEW | REVIEW_IN_PROGRESS | CHANGES_REQUESTED | RESUBMITTED | APPROVED | REJECTED | WITHDRAWN | ARCHIVED
+  /// User who submitted the request.
+  submittedById           String?
+  /// Assigned reviewer (plain reference — resolved through EngagementMember
+  /// authorization, never trusted as an access grant).
+  assignedReviewerId      String?
+  /// Optional partner/approver assigned to the review.
+  assignedPartnerId       String?
+  /// Submission timestamp.
+  submittedAt             DateTime?
+  /// Review start timestamp (when a reviewer begins the review).
+  reviewedAt              DateTime?
+  /// Decision timestamp (when a final decision is made).
+  decidedAt               DateTime?
+  /// Due date for the review.
+  dueDate                 DateTime?
+  /// Priority level where applicable.
+  priority                String?    // HIGH | MEDIUM | LOW
+  /// Review instructions for the assigned reviewer.
+  reviewInstructions      String?
+  /// Final decision reason (for APPROVED or REJECTED decisions).
+  decisionReason          String?
+  /// Created and updated timestamps.
+  createdAt               DateTime   @default(now())
+  updatedAt               DateTime   @updatedAt
+
+  @@index([organizationId, status])
+  @@index([engagementId, status])
+  @@index([artifactType, status])
+  @@index([submittedById])
+  /// Review comments for this request.
+  reviewComments          ReviewComment[]
+}
+
+// ---------------------------------------------------------------------------
+// Review comments (Sprint 3)
+//
+// Structured review comments attached to a review request. Each comment
+// inherits engagement and organization scope. Comments are append-only for
+// auditability; edits preserve history.
+// ---------------------------------------------------------------------------
+
+model ReviewComment {
+  id                       String     @id @default(cuid())
+  organizationId           String
+  organization             Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  engagementId            String
+  engagement               Engagement @relation(fields: [engagementId], references: [id], onDelete: Cascade)
+  reviewRequestId        String
+  reviewRequest            ReviewRequest @relation(fields: [reviewRequestId], references: [id], onDelete: Cascade)
+  /// Author of the comment.
+  authorId                String?
+  author                   User?   @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  /// Comment text.
+  text                    String
+  /// Comment category.
+  category                String     @default("OTHER") // DATA_ISSUE | RECONCILIATION_ISSUE | SUPPORTING_EVIDENCE | REPORTING_ISSUE | COMPLIANCE_REVIEW | OTHER
+  /// Severity or priority where supported.
+  severity                String?    // HIGH | MEDIUM | LOW
+  /// Reference to the affected artifact, section or record where possible.
+  artifactReference       String?
+  /// Section or identifier within the artifact (e.g. working paper ref, schedule number).
+  sectionReference        String?
+  /// Created timestamp.
+  createdAt               DateTime   @default(now())
+  /// Resolved timestamp (when a comment is addressed, if applicable).
+  resolvedAt              DateTime?
+  /// Resolution metadata (e.g. whether the issue was addressed).
+  resolutionMetadata      String? // JSON
+  /// Whether the comment has been resolved.
+  isResolved              Boolean    @default(false)
+  /// Edits to comments must preserve the required audit history.
+  /// The original text and timestamp are preserved; edits append a new
+  /// version rather than replacing the original.
+  originalText            String?
+  originalCreatedAt       DateTime?
+  /// Engagement member role of the author at the time of commenting.
+  authorRoleAtComment     String?    // PARTNER | MANAGER | REVIEWER | SENIOR | ASSISTANT | AUDITOR
+  /// Created at timestamp on the organization.
+  createdAtOrg            DateTime   @default(now())
+  @@index([engagementId, createdAt])
+  @@index([reviewRequestId, createdAt])
+  @@index([authorId])
+  @@index([category])
+}
+
 model User {
   id              String     @id @default(cuid())
   email           String     @unique
@@ -1133,6 +1249,7 @@ model User {
   scheduledNotebooks  ScheduledNotebook[]
   projectMemberships  ProjectMember[]
   comments            Comment[]
+  reviewComments      ReviewComment[]
   prompts             Prompt[]
   chats               Chat[]
   connectors          Connector[]

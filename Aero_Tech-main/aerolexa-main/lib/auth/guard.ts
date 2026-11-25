@@ -105,9 +105,15 @@ export function assertWorkspaceAccess(
 ): void {
   if (!row) throw notFoundError(`${label} not found.`);
   if (row.workspaceId !== ctx.workspace.id) throw forbiddenError();
-  // Enforce MFA for OWNER role in production
-  if (process.env.NODE_ENV === "production" && ctx.user?.role === "OWNER") {
-    if (!ctx.user?.mfaVerified) throw forbiddenError("MFA verification required for OWNER in production. Complete MFA challenge at /api/mfa/challenge.");
+  // Enforce MFA for OWNER role in production. `role`/`mfaVerified` are
+  // session-level flags that are not columns on User, so they are read through
+  // a narrow structural type rather than widening the Prisma model.
+  const sessionUser = ctx.user as typeof ctx.user & { role?: string; mfaVerified?: boolean };
+  if (process.env.NODE_ENV === "production" && sessionUser.role === "OWNER") {
+    if (!sessionUser.mfaVerified)
+      throw forbiddenError(
+        "MFA verification required for OWNER in production. Complete MFA challenge at /api/mfa/challenge.",
+      );
   }
 }
 

@@ -1,15 +1,15 @@
 /**
  * GST Reconciliation Summary Report Template
- * 
+ *
  * Template #1 of 10 (Phase 4: Professional Reporting)
- * 
+ *
  * Generates a B2B-ready GST reconciliation summary with all required fields,
  * Table 4 figures, verdict breakdowns, exceptions, and disclaimers.
  */
 
+import { Snapshot } from "@/app/api/gst/itc-recon/route";
 import { ItcVerdict } from "@/lib/engine/gstr-2b-itc";
 import { BlockedItcCategory } from "@/lib/engine/gstr-2b-itc";
-import { Snapshot } from "@/app/api/gst/itc-recon/route";
 
 /**
  * Blocked ITC category human labels
@@ -145,7 +145,7 @@ export interface GstReconciliationSummary {
 
 /**
  * Generate a GST Reconciliation Summary report from engine state + snapshot
- * 
+ *
  * @param snapshot - The reconciliation snapshot (immutable version record)
  * @param firms - Firm identity information
  * @param period - Reporting period dates
@@ -177,8 +177,8 @@ export function generateGstReconciliationSummary(
   approvalInfo: {
     approvedBy: string;
     reviewerComments?: string;
-  }
-): GstReconciliationSummary => {
+  },
+): GstReconciliationSummary {
   // Derive verdictCounts from snapshot - extract from verdictCounts field
   // The snapshot has verdictCounts: Record<ItcVerdict, number>
   const verdictCounts: Record<ItcVerdict, number> = snapshot.verdictCounts || {
@@ -245,11 +245,12 @@ export function generateGstReconciliationSummary(
   const amountMismatch = verdictCounts["amount-mismatch"] || 0;
   const inBooksOnly = verdictCounts["in-books-only"] || 0;
   const matchedBlocked = verdictCounts["matched-blocked"] || 0;
-  const headwiseShifts = (table4.pending2b.taxableValue > 0 || 
+  const headwiseShifts =
+    table4.pending2b.taxableValue > 0 ||
     (table4.itcAvailed.igst > 0 && table4.itcAvailed.cgst === 0) ||
-    (table4.itcAvailed.cgst > 0 && table4.itcAvailed.igst === 0))
-    ? 1
-    : 0;
+    (table4.itcAvailed.cgst > 0 && table4.itcAvailed.igst === 0)
+      ? 1
+      : 0;
 
   return {
     clientIdentity: {
@@ -274,54 +275,49 @@ export function generateGstReconciliationSummary(
       matchingAlgorithm: methodology.matchingAlgorithm,
     },
     keyResults: {
-      totalInvoices: verdictCounts["matched-eligible"] + 
-                     verdictCounts["matched-eligible-rcm"] + 
-                     verdictCounts["matched-blocked"] + 
-                     verdictCounts["matched-rule37"] + 
-                     verdictCounts["matched-expired-s16"] + 
-                     amountMismatch + 
-                     inBooksOnly,
+      totalInvoices:
+        verdictCounts["matched-eligible"] +
+        verdictCounts["matched-eligible-rcm"] +
+        verdictCounts["matched-blocked"] +
+        verdictCounts["matched-rule37"] +
+        verdictCounts["matched-expired-s16"] +
+        amountMismatch +
+        inBooksOnly,
       totalITC,
       netITC: table4.netItc,
       verdictCounts,
       table4,
-      // Derive exceptions
-      exceptions: {
-        amountMismatch,
-        inBooksOnly,
-        matchedBlocked,
-        headwiseShifts,
-      },
-      evidenceReferences: {
-        snapshotId: snapshot.id,
-        evidenceExportId: `evidence_${snapshot.id}`,
-        comparisonLinks: [], // Would be populated from comparison API
-      },
-      approvalInfo: {
-        approvedBy: approvalInfo.approvedBy,
-        reviewerComments: approvalInfo.reviewerComments ?? null,
-      },
-      disclaimers: {
-        notStatutoryFiling:
-          "This is not a statutory GST filing. The engine output is for analytical and reconciliation purposes only and does not constitute an official GSTN result. Final filing must be done through the GST portal.",
-        evidenceBasedOnly:
-          "ITC eligibility is not confirmed. This report presents computed evidence and verdicts based on matching logic and tolerance configuration. Tax eligibility determination is a statutory function and must be assessed by a qualified tax professional.",
-        dataResidency: undefined, // Would be set based on data storage location
-      },
     },
-    // Alias for compatibility
+    // Derive exceptions
     exceptions: {
       amountMismatch,
       inBooksOnly,
       matchedBlocked,
       headwiseShifts,
     },
+    evidenceReferences: {
+      snapshotId: snapshot.id,
+      evidenceExportId: `evidence_${snapshot.id}`,
+      comparisonLinks: [], // Would be populated from comparison API
+    },
+    approvalInfo: {
+      approvedBy: approvalInfo.approvedBy,
+      approvedAt: new Date().toISOString(),
+      reviewerComments: approvalInfo.reviewerComments ?? null,
+    },
+    disclaimers: {
+      notStatutoryFiling:
+        "This is not a statutory GST filing. The engine output is for analytical and reconciliation purposes only and does not constitute an official GSTN result. Final filing must be done through the GST portal.",
+      evidenceBasedOnly:
+        "ITC eligibility is not confirmed. This report presents computed evidence and verdicts based on matching logic and tolerance configuration. Tax eligibility determination is a statutory function and must be assessed by a qualified tax professional.",
+      dataResidency: undefined, // Would be set based on data storage location
+    },
   };
-};
+}
 
 /**
  * Export the GST Reconciliation Summary as PDF
- * 
+ *
  * @param summary - The GstReconciliationSummary object
  * @param options - PDF generation options
  * @returns Promise resolving to PDF buffer
@@ -332,19 +328,19 @@ export async function exportGstReconciliationSummaryPdf(
     title?: string;
     includePageNumbers?: boolean;
     confidential?: boolean;
-  }
+  },
 ): Promise<Buffer> {
   // TODO: Implement PDF export using pdfmake or puppeteer
   // This would generate a professional B2B-ready PDF layout
   // For now, throw indicating implementation pending
   throw new Error(
-    "PDF export not yet implemented. Use the GstReconciliationSummary schema data for manual PDF generation or implement with pdfmake/puppeteer."
+    "PDF export not yet implemented. Use the GstReconciliationSummary schema data for manual PDF generation or implement with pdfmake/puppeteer.",
   );
 }
 
 /**
  * Export the GST Reconciliation Summary as XLSX
- * 
+ *
  * @param summary - The GstReconciliationSummary object
  * @param options - XLSX generation options
  * @returns Promise resolving to XLSX buffer
@@ -355,19 +351,19 @@ export async function exportGstReconciliationSummaryXlsx(
     sheetName?: string;
     includeHeaders?: boolean;
     includeEvidenceReferences?: boolean;
-  }
+  },
 ): Promise<Buffer> {
   // TODO: Implement XLSX export using exceljs
   // This would produce a data-friendly spreadsheet with all Table 4 figures,
   // verdict counts, and evidence references
   throw new Error(
-    "XLSX export not yet implemented. Use the GstReconciliationSummary schema data for manual XLSX generation or implement with exceljs."
+    "XLSX export not yet implemented. Use the GstReconciliationSummary schema data for manual XLSX generation or implement with exceljs.",
   );
 }
 
 /**
  * Export the GST Reconciliation Summary as HTML
- * 
+ *
  * @param summary - The GstReconciliationSummary object
  * @param options - HTML generation options
  * @returns Promise resolving to HTML string
@@ -378,12 +374,12 @@ export async function exportGstReconciliationSummaryHtml(
     includeCollapsibleSections?: boolean;
     includeSearch?: boolean;
     printFriendly?: boolean;
-  }
+  },
 ): Promise<string> {
   // TODO: Implement HTML export using handlebars/templating
   // This would produce a web-readable, collapsible, searchable HTML report
   throw new Error(
-    "HTML export not yet implemented. Use the GstReconciliationSummary schema data for manual HTML generation or implement with a templating engine."
+    "HTML export not yet implemented. Use the GstReconciliationSummary schema data for manual HTML generation or implement with a templating engine.",
   );
 }
 

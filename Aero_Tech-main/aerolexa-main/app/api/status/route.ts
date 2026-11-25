@@ -1,4 +1,3 @@
-import type { Metadata } from "next"
 import { NextResponse } from "next/server"
 
 // Component health status types
@@ -43,12 +42,12 @@ const COMPONENTS: ComponentHealth[] = [
 const INCIDENTS: IncidentSummary[] = []
 
 // Get component health for all components
-export function getComponentHealth(): ComponentHealth[] {
+function getComponentHealth(): ComponentHealth[] {
   return COMPONENTS
 }
 
 // Get status page data
-export function getStatusPageData(): StatusPageData {
+function getStatusPageData(): StatusPageData {
   return {
     pageId: "ledgerly-status-page",
     timestamp: new Date(),
@@ -63,11 +62,5 @@ export const GET = async () => {
   const data = getStatusPageData()
   return NextResponse.json(data)
 }
-
-// Generate static metadata
-export const revalidate = 60 // Revalidate every 60 seconds
-
-export const metadata: Metadata = {
-  title: "Ledgerly Status Page",
-  description: "Real-time status of Ledgerly services and components",
-}
+// Revalidate every 60 seconds
+export const revalidate = 60

@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react"
+"use client";
 
-import { getStatusPageData } from "./route"
+import { useEffect, useState } from "react"
 
 interface ComponentStatus {
   id: string

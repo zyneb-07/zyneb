@@ -1,19 +1,27 @@
+import type { ItcTaxAmounts } from "@/lib/engine/gstr-2b-itc";
 import { parseJson } from "@/lib/json";
 import type {
   AnalysisResult,
   ChartSpec,
+  DashboardWidget,
   DatasetProfile,
-  GstReconReport,
-  GstReconSection,
-  GstReconSectionKind,
-  GstReconSource,
-  GstReconSummary,
-  GstReconTable,
   InsightCard,
+  PresentationSlide,
   ReportSection,
   ReportSectionSource,
   TableSpec,
 } from "@/lib/types";
+
+/** Canonical table shape used by the GST report builders. */
+export type GstReconTable = TableSpec;
+
+// The GST builders reuse the report's own provenance and section kinds so a
+// GST section is a first-class ReportSection and never a parallel shape.
+export type GstReconSectionKind = ReportSection["kind"];
+export type GstReconSource = ReportSectionSource;
+
+/** Provenance tag for a section authored by the preparer, not the engine. */
+const MANUAL_SOURCE: ReportSection["source"] = { kind: "manual" };
 
 /** Build a provenance tag for a section, or null when the evidence is missing. */
 function evidenceSource(kind: GstReconSource["kind"], label?: string, id?: string): GstReconSource {
@@ -539,6 +547,8 @@ export interface GstReconSummary {
   duplicateInvoices: number;
   taxDiscrepancies: number;
   exceptions: number;
+  /** Total tax across the reconciled invoices, when the caller computed it. */
+  totalTax?: number;
 }
 
 export interface GstReconReportMeta {
@@ -561,26 +571,27 @@ export interface GstReconSection {
   chartTitle?: string;
 }
 
-export type GstReconSectionKind =
-  | "text"
-  | "table"
-  | "chart"
-  | "source-tag";
 
-export type GstReconSource =
-  | { kind: "dataset"; label: string; id: string }
-  | { kind: "reconciliation"; label: string; id: string }
-  | { kind: "engine"; label: string }
-  | { kind: "insight"; label: string; id: string }
-  | { kind: "awaiting" };;
 
 /** Build a GST reconciliation report template from engine output. */
 export function buildGstReconReport(
   summary: GstReconSummary,
   meta: GstReconReportMeta,
-  invoices: { verdict: string; taxableValue: number; igst: number; cgst: number; sgst: number; cess: number }[],
+  invoices: {
+    verdict: string;
+    taxableValue: number;
+    igst: number;
+    cgst: number;
+    sgst: number;
+    cess: number;
+    key?: string;
+    invoiceNumber?: string;
+    docType?: string;
+    blockedLabel?: string | null;
+    reasons?: string[];
+  }[],
   reconciliationMethodology: string,
-  exceptions: { verdict: string; taxDifference: number; taxHeads: { igst: number; cgst: number; sgst: number; cess: number }[] }[],
+  exceptions: { verdict: string; taxDifference: number; taxHeads: { igst: number; cgst: number; sgst: number; cess: number } }[],
   evidence: { dataset?: { id: string; name: string }; reconciliationId?: string },
 ): ReportSection[] {
   const fmt = (v: number): string => v.toLocaleString("en-IN", { style: "currency", currency: "INR", minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -594,9 +605,9 @@ export function buildGstReconReport(
 
   const sections: ReportSection[] = [];
   const mk = (
-    heading: GstReconSectionKind,
+    heading: string,
     body: string,
-    kind: GstReconSectionKind = "text" as GstReconSectionKind,
+    kind: GstReconSectionKind = "text",
     source?: GstReconSource,
     table?: GstReconTable,
     chartTitle?: string,
@@ -619,7 +630,7 @@ export function buildGstReconReport(
         `Prepared: ${summary.preparationDate}\n\n` +
         `Dataset version: ${summary.datasetVersion ?? "not linked"} · Analysis version: ${summary.analysisVersion ?? "not linked"}\n\n` +
         `Tolerance: ${fmt(summary.tolerance.igst)} IGST, ${fmt(summary.tolerance.cgst)} CGST, ${fmt(summary.tolerance.sgst)} SGST, ${fmt(summary.tolerance.cess)} CESS per head\n\n` +
-        `Key results: ${summary.exactMatches} exact matches, ${summary.potentialMatches} potential matches, ${summary.unmatchedInvoices} unmatched invoices, ${summary.duplicateInvoices} duplicates, ${summary.taxDiscrepancies} tax discrepancies, ${summary.exceptions} exceptions${summary.totalTax > 0 ? ` · Total tax: ${fmt(summary.totalTax)}` : ""}\n\n` +
+        `Key results: ${summary.exactMatches} exact matches, ${summary.potentialMatches} potential matches, ${summary.unmatchedInvoices} unmatched invoices, ${summary.duplicateInvoices} duplicates, ${summary.taxDiscrepancies} tax discrepancies, ${summary.exceptions} exceptions${totalTax > 0 ? ` · Total tax: ${fmt(totalTax)}` : ""}\n\n` +
         `Methodology: ${reconciliationMethodology}`,
       "text",
       srcDataset ?? srcRecon ?? { kind: "awaiting" },
@@ -634,7 +645,7 @@ export function buildGstReconReport(
         `Reporting period: ${summary.reportingPeriod}\n\n` +
         `This report summarises the reconciliation of the purchase register against GSTR-2B data, identifying exact matches, mismatches, and exceptions requiring review as per GST law and ICAI guidance.`,
       "text",
-      manual,
+      MANUAL_SOURCE,
     ),
   );
 
@@ -700,7 +711,7 @@ export function buildGstReconReport(
   );
 
   // 7. Duplicate Transactions
-  const dupInvoices = invoices.filter((i) => i.verdict === "in-2b-only" && i.key.includes("DUP")).length;
+  const dupInvoices = invoices.filter((i) => i.verdict === "in-2b-only" && (i.key ?? "").includes("DUP")).length;
   sections.push(
     mk(
       "Duplicate Transactions",
@@ -728,7 +739,7 @@ export function buildGstReconReport(
   // 9. Credit and Debit Notes
   const creditNotes = invoices.filter((i) => i.verdict === "matched-eligible-rcm" || i.docType === "CRN");
   const creditDetails = creditNotes.slice(0, 10).map((i) => `
-  • ${i.docType ?? "INV"} ${i.invoiceNumber}: Taxable ${fmt(i.taxableValue)} · IGST ${fmt(i.igst)} · CGST ${fmt(i.cgst)} · SGST ${fmt(i.sgst)}`)
+  •  • ${i.docType ?? "INV"} ${i.invoiceNumber ?? "—"}: Taxable ${fmt(i.taxableValue)} · IGST ${fmt(i.igst)} · CGST ${fmt(i.cgst)} · SGST ${fmt(i.sgst)}`)
     .join("");
   sections.push(
     mk(
@@ -789,9 +800,9 @@ export function buildMinimalGstReconReport(
 
   const sections: ReportSection[] = [];
   const mk = (
-    heading: GstReconSectionKind,
+    heading: string,
     body: string,
-    kind: GstReconSectionKind = "text" as GstReconSectionKind,
+    kind: GstReconSectionKind = "text",
   ): ReportSection => ({
     id: `sec-${heading.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
     heading,
@@ -812,7 +823,7 @@ export function buildMinimalGstReconReport(
     ),
     mk(
       "Key Results",
-      `Exact matches: ${summary.exactMatches}\nUnmatched: ${summary.unmatchedInvoices}\nTax discrepancies: ${summary.taxDiscrepancies}\nExceptions: ${summary.exceptions}\nTotal tax: ${fmt(totalTax ?? 0)}`,
+      `Exact matches: ${summary.exactMatches}\nUnmatched: ${summary.unmatchedInvoices}\nTax discrepancies: ${summary.taxDiscrepancies}\nExceptions: ${summary.exceptions}\nTotal tax: ${fmt(summary.totalTax ?? 0)}`,
       "text",
     ),
     mk(

@@ -62,6 +62,8 @@ const SOURCE_LABEL: Record<Exclude<ReportSectionSource["kind"], "manual" | "awai
   profile: "Dataset profile",
   analysis: "Analysis",
   insight: "Insight",
+  reconciliation: "Reconciliation",
+  engine: "Reconciliation engine",
 };
 
 /** Honest provenance / evidence-status tag shown on every section. */

@@ -1,9 +1,10 @@
 "use client";
 
+import { AlertTriangle } from "lucide-react";
 import { useState, useEffect, useCallback } from "react";
 
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle, AlertTriangle } from "@/components/ui/primitives";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/primitives";
 import { api, errorMessage } from "@/lib/client/api";
 import { cn } from "@/lib/utils";
 
@@ -288,7 +289,7 @@ export function DiscrepancyReviewWorkspace({
                 {/* Audit line — who reviewed when (placeholder) */}
                 <div className="mt-3 p-2 text-caption text-muted flex flex-col sm:flex-row justify-between items-end">
                   <span className="text-caption text-muted">
-                    Reviewed by: {{reviewerName}} on {{reviewDate}}
+                    Reviewed by: —
                   </span>
                   <Button
                     size="sm"
