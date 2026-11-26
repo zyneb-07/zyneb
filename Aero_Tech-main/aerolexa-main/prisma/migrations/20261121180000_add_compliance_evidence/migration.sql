@@ -2,7 +2,7 @@
 -- filing and audit exports). Kept separate from free-text notes so an auditor
 -- can query actor, provider, environment and hashes directly.
 CREATE TABLE "ComplianceEvidence" (
-    "id" TEXT NOT NULL PRIMARY KEY,
+    "id" TEXT NOT NULL,
     "organizationId" TEXT,
     "workspaceId" TEXT,
     "bookId" TEXT,
@@ -14,10 +14,11 @@ CREATE TABLE "ComplianceEvidence" (
     "payloadHash" TEXT NOT NULL,
     "responseHash" TEXT,
     "previousHash" TEXT,
-    "artifacts" JSON,
-    "verification" JSON,
-    "occurredAt" DATETIME NOT NULL,
-    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+    "artifacts" JSONB,
+    "verification" JSONB,
+    "occurredAt" TIMESTAMP(3) NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "ComplianceEvidence_pkey" PRIMARY KEY ("id")
 );
 
 CREATE INDEX "ComplianceEvidence_organizationId_occurredAt_idx" ON "ComplianceEvidence"("organizationId", "occurredAt");

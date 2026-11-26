@@ -1,12 +1,8 @@
--- Backfill: models used by the application whose tables no migration created.
---
--- `Client` (firm client master), `SubscriptionTransition` (billing audit trail)
--- and `UsageMetric` (metering) were declared in schema.prisma and queried by
--- the app, but no migration ever issued CREATE TABLE, so a freshly migrated
--- database died with P2021. This migration only adds the missing tables.
+-- Backfill (PostgreSQL): models used by the application whose tables no
+-- migration created. Mirrors the SQLite backfill migration.
 
 CREATE TABLE "Client" (
-    "id" TEXT NOT NULL PRIMARY KEY,
+    "id" TEXT NOT NULL,
     "organizationId" TEXT NOT NULL,
     "name" TEXT NOT NULL,
     "tradeName" TEXT,
@@ -20,9 +16,9 @@ CREATE TABLE "Client" (
     "clientReference" TEXT,
     "status" TEXT NOT NULL DEFAULT 'ACTIVE',
     "financialYear" TEXT,
-    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updatedAt" DATETIME NOT NULL,
-    CONSTRAINT "Client_organizationId_fkey" FOREIGN KEY ("organizationId") REFERENCES "Organization" ("id") ON DELETE CASCADE ON UPDATE CASCADE
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+    CONSTRAINT "Client_pkey" PRIMARY KEY ("id")
 );
 
 CREATE INDEX "Client_organizationId_status_idx" ON "Client"("organizationId", "status");
@@ -30,21 +26,22 @@ CREATE INDEX "Client_organizationId_financialYear_idx" ON "Client"("organization
 CREATE INDEX "Client_organizationId_name_idx" ON "Client"("organizationId", "name");
 
 CREATE TABLE "SubscriptionTransition" (
-    "id" TEXT NOT NULL PRIMARY KEY,
+    "id" TEXT NOT NULL,
     "workspaceId" TEXT NOT NULL,
     "fromStatus" TEXT NOT NULL,
     "toStatus" TEXT NOT NULL,
     "actor" TEXT NOT NULL DEFAULT 'system',
     "reason" TEXT,
     "prorationAmount" INTEGER,
-    "timestamp" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+    "timestamp" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "SubscriptionTransition_pkey" PRIMARY KEY ("id")
 );
 
 CREATE INDEX "SubscriptionTransition_workspaceId_createdAt_idx" ON "SubscriptionTransition"("workspaceId", "createdAt");
 
 CREATE TABLE "UsageMetric" (
-    "id" TEXT NOT NULL PRIMARY KEY,
+    "id" TEXT NOT NULL,
     "workspaceId" TEXT NOT NULL,
     "metricName" TEXT NOT NULL,
     "unit" TEXT NOT NULL,
@@ -52,8 +49,11 @@ CREATE TABLE "UsageMetric" (
     "periodStart" TEXT NOT NULL,
     "periodEnd" TEXT NOT NULL,
     "sourceId" TEXT NOT NULL,
-    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updatedAt" DATETIME NOT NULL
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+    CONSTRAINT "UsageMetric_pkey" PRIMARY KEY ("id")
 );
 
 CREATE INDEX "UsageMetric_workspaceId_metricName_sourceId_idx" ON "UsageMetric"("workspaceId", "metricName", "sourceId");
+
+ALTER TABLE "Client" ADD CONSTRAINT "Client_organizationId_fkey" FOREIGN KEY ("organizationId") REFERENCES "Organization"("id") ON DELETE CASCADE ON UPDATE CASCADE;

@@ -1259,7 +1259,7 @@ export async function buildPortabilityBundle(userId: string): Promise<Portabilit
     if (outcome?.status === "fulfilled") {
       const rows = outcome.value as unknown[];
       bundle[section.key] = rows;
-      sections.push({ key: section.key, description: section.description, count: rows.length });
+      sections.push({ key: section.key, description: section.description, count: (rows ?? []).length });
     } else {
       const reason =
         outcome?.status === "rejected" ? String(outcome.reason?.message ?? outcome.reason) : "not attempted";

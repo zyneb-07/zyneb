@@ -1,18 +1,11 @@
--- Sprint 3: engagement review, approval and workflow management.
+-- Sprint 3: engagement review, approval and workflow management (PostgreSQL).
 --
--- Two additive tables. Nothing existing is altered, so the migration is
--- backward compatible and rollback is a simple DROP of the two tables.
---
---   ReviewRequest — one row per internal review of a piece of engagement work.
---   ReviewComment — append-only reviewer comments / corrections tied to it.
---
--- Artifact linkage is deliberately typed: `artifactType` + `artifactId` is
--- validated server-side against the concrete model for every supported type
--- (workingPaper | deliverable | complianceFiling | engagementChangeRequest),
--- so an arbitrary id can never be treated as a reviewable artifact.
+-- Mirrors prisma/migrations-sqlite/20261125000000_review_request_and_comments:
+-- two additive tables, no existing column altered. Rollback is a DROP of the
+-- two tables.
 
 CREATE TABLE "ReviewRequest" (
-    "id" TEXT NOT NULL PRIMARY KEY,
+    "id" TEXT NOT NULL,
     "organizationId" TEXT NOT NULL,
     "engagementId" TEXT NOT NULL,
     "clientId" TEXT,
@@ -23,18 +16,16 @@ CREATE TABLE "ReviewRequest" (
     "submittedById" TEXT,
     "assignedReviewerId" TEXT,
     "assignedPartnerId" TEXT,
-    "submittedAt" DATETIME,
-    "reviewedAt" DATETIME,
-    "decidedAt" DATETIME,
-    "dueDate" DATETIME,
+    "submittedAt" TIMESTAMP(3),
+    "reviewedAt" TIMESTAMP(3),
+    "decidedAt" TIMESTAMP(3),
+    "dueDate" TIMESTAMP(3),
     "priority" TEXT,
     "reviewInstructions" TEXT,
     "decisionReason" TEXT,
-    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updatedAt" DATETIME NOT NULL,
-    CONSTRAINT "ReviewRequest_organizationId_fkey" FOREIGN KEY ("organizationId") REFERENCES "Organization" ("id") ON DELETE CASCADE ON UPDATE CASCADE,
-    CONSTRAINT "ReviewRequest_engagementId_fkey" FOREIGN KEY ("engagementId") REFERENCES "Engagement" ("id") ON DELETE CASCADE ON UPDATE CASCADE,
-    CONSTRAINT "ReviewRequest_clientId_fkey" FOREIGN KEY ("clientId") REFERENCES "Client" ("id") ON DELETE SET NULL ON UPDATE CASCADE
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+    CONSTRAINT "ReviewRequest_pkey" PRIMARY KEY ("id")
 );
 
 CREATE INDEX "ReviewRequest_organizationId_status_idx" ON "ReviewRequest"("organizationId", "status");
@@ -44,7 +35,7 @@ CREATE INDEX "ReviewRequest_submittedById_idx" ON "ReviewRequest"("submittedById
 CREATE INDEX "ReviewRequest_assignedReviewerId_status_idx" ON "ReviewRequest"("assignedReviewerId", "status");
 
 CREATE TABLE "ReviewComment" (
-    "id" TEXT NOT NULL PRIMARY KEY,
+    "id" TEXT NOT NULL,
     "organizationId" TEXT NOT NULL,
     "engagementId" TEXT NOT NULL,
     "reviewRequestId" TEXT NOT NULL,
@@ -54,21 +45,27 @@ CREATE TABLE "ReviewComment" (
     "severity" TEXT,
     "artifactReference" TEXT,
     "sectionReference" TEXT,
-    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "resolvedAt" DATETIME,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "resolvedAt" TIMESTAMP(3),
     "resolutionMetadata" TEXT,
     "isResolved" BOOLEAN NOT NULL DEFAULT false,
     "originalText" TEXT,
-    "originalCreatedAt" DATETIME,
+    "originalCreatedAt" TIMESTAMP(3),
     "authorRoleAtComment" TEXT,
-    "createdAtOrg" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT "ReviewComment_organizationId_fkey" FOREIGN KEY ("organizationId") REFERENCES "Organization" ("id") ON DELETE CASCADE ON UPDATE CASCADE,
-    CONSTRAINT "ReviewComment_engagementId_fkey" FOREIGN KEY ("engagementId") REFERENCES "Engagement" ("id") ON DELETE CASCADE ON UPDATE CASCADE,
-    CONSTRAINT "ReviewComment_reviewRequestId_fkey" FOREIGN KEY ("reviewRequestId") REFERENCES "ReviewRequest" ("id") ON DELETE CASCADE ON UPDATE CASCADE,
-    CONSTRAINT "ReviewComment_authorId_fkey" FOREIGN KEY ("authorId") REFERENCES "User" ("id") ON DELETE SET NULL ON UPDATE CASCADE
+    "createdAtOrg" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "ReviewComment_pkey" PRIMARY KEY ("id")
 );
 
 CREATE INDEX "ReviewComment_engagementId_createdAt_idx" ON "ReviewComment"("engagementId", "createdAt");
 CREATE INDEX "ReviewComment_reviewRequestId_createdAt_idx" ON "ReviewComment"("reviewRequestId", "createdAt");
 CREATE INDEX "ReviewComment_authorId_idx" ON "ReviewComment"("authorId");
 CREATE INDEX "ReviewComment_category_idx" ON "ReviewComment"("category");
+
+ALTER TABLE "ReviewRequest" ADD CONSTRAINT "ReviewRequest_organizationId_fkey" FOREIGN KEY ("organizationId") REFERENCES "Organization"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "ReviewRequest" ADD CONSTRAINT "ReviewRequest_engagementId_fkey" FOREIGN KEY ("engagementId") REFERENCES "Engagement"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "ReviewRequest" ADD CONSTRAINT "ReviewRequest_clientId_fkey" FOREIGN KEY ("clientId") REFERENCES "Client"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE "ReviewComment" ADD CONSTRAINT "ReviewComment_organizationId_fkey" FOREIGN KEY ("organizationId") REFERENCES "Organization"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "ReviewComment" ADD CONSTRAINT "ReviewComment_engagementId_fkey" FOREIGN KEY ("engagementId") REFERENCES "Engagement"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "ReviewComment" ADD CONSTRAINT "ReviewComment_reviewRequestId_fkey" FOREIGN KEY ("reviewRequestId") REFERENCES "ReviewRequest"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "ReviewComment" ADD CONSTRAINT "ReviewComment_authorId_fkey" FOREIGN KEY ("authorId") REFERENCES "User"("id") ON DELETE SET NULL ON UPDATE CASCADE;

@@ -1,17 +1,17 @@
 -- Durable compliance evidence, independent of any workspace (DPDP erasure
--- proof). See the ComplianceEvent model comment in prisma/schema.prisma: the
--- proof previously lived in Activity, which cascades when erasure deletes the
--- personal workspace — so the record of the erasure was erased with it.
+-- proof). See the ComplianceEvent model comment in prisma/schema.prisma.
 
 -- CreateTable
 CREATE TABLE "ComplianceEvent" (
-    "id" TEXT NOT NULL PRIMARY KEY,
+    "id" TEXT NOT NULL,
     "kind" TEXT NOT NULL,
     "subjectId" TEXT,
     "organizationId" TEXT,
     "ipHash" TEXT,
     "detail" TEXT,
-    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "ComplianceEvent_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateIndex
