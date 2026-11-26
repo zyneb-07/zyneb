@@ -13,7 +13,7 @@ export async function GET(request: Request, props: { params: Promise<{ id: strin
   const params = await props.params;
   try {
     const ctx = await requireAuth();
-    await requireEngagementRole(ctx, params.id, "ASSISTANT");
+    await requireEngagementRole(ctx, params.engagementId, "ASSISTANT");
 
     const searchParams = new URL(request.url).searchParams;
     const variant = z
@@ -22,7 +22,7 @@ export async function GET(request: Request, props: { params: Promise<{ id: strin
       .parse(searchParams.get("variant") ?? "CLIENT");
 
     const rendered = await renderDeliverableVersion({
-      engagementId: params.id,
+      engagementId: params.engagementId,
       versionId: params.versionId,
       variant,
     });
