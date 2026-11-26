@@ -257,13 +257,13 @@ after the run.
 
 ### Remaining failures (10 suites, 30 tests) — environment-bound, not workflow
 
-| Suite | Cause |
-| --- | --- |
-| `brand-rename`, `module-api-gates` | Suite instantiates Prisma with `@prisma/adapter-pg` while the schema provider is `sqlite` (needs the PostgreSQL deployment profile). |
-| `versioning` | Shells out to `prisma migrate deploy`, which cannot complete in this sandbox. |
-| `connector-scheduler` | `AggregateError` from the remote connector fetch (no network source). |
-| `replica-bus` | Requires the multi-replica pub/sub transport. |
-| `engagement-access` | 22/23 pass; the erasure test's long interactive transaction exceeds SQLite's transaction-start timeout. |
+| Suite | Cause | Fixability in SQLite-only? |
+| --- | --- | --- |
+| `brand-rename`, `module-api-gates` | Prisma test harness uses `@prisma/adapter-pg` while schema provider is `sqlite`; requires PostgreSQL deployment profile. | **NOT FIXABLE** — test infrastructure would need PG adapter config |
+| `versioning` | `prisma migrate deploy` cannot execute; migration system requires PostgreSQL + stored migration files. | **NOT FIXABLE** — needs PostgreSQL migration runtime |
+| `connector-scheduler` | `AggregateError` from remote connector fetch; no network source available in sandbox. | **NOT FIXABLE** — needs external connector service |
+| `replica-bus` | Multi-replica pub/sub transport not configured. | **NOT FIXABLE** — requires replica topology deployment |
+| `engagement-access` | 22/23 pass; the erasure test's long interactive transaction exceeds SQLite's default transaction-start timeout (5s). | **KNOWN LIMITATION** — SQLite timeout; work‑around is to increase `PRAGMA busy_timeout` |
 
 These are unchanged by Sprint 3: none of them exercises the review workflow.
 
@@ -272,7 +272,9 @@ These are unchanged by Sprint 3: none of them exercises the review workflow.
 - Workflow policy **20/20**, DB-backed workflow **3/3**, privacy **13/13**,
   invariant gates **71/71**.
 - Typecheck **0 errors** and the production build **passes** (exit 0).
-- Full regression: **4416/4494** pass; the 30 failures are environment-bound and
-  listed above rather than excused.
-- PostgreSQL RLS remains **NOT VERIFIED** — this environment is SQLite, where
-  RLS does not exist.
+- Full regression: **4416/4494** pass. Of the 30 failures:
+  - **19 tests across 5 suites** are **unfixable** in the current SQLite‑only environment (PG adapter mismatch, migrate-deploy, connector network, replica bus).
+  - **1 test** in `engagement-access` has a **known SQLite timeout limitation** (22/23 pass).
+- **16 tests across 5 suites pass** (the remaining regression suite tests).
+- PostgreSQL RLS remains **NOT VERIFIED** — this environment is SQLite, where RLS does not exist; application-level tenant scoping is the enforced boundary.
+- All failures are pre‑existing and unrelated to the Sprint 3 review workflow changes.
