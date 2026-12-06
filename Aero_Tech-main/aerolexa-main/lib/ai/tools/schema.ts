@@ -12,24 +12,24 @@ import { z } from "zod";
 
 type Json = Record<string, unknown>;
 
-function describe(schema: z.ZodTypeAny): Json {
-  const description = schema._def.description as string | undefined;
+type AnyZod = z.ZodType;
+
+function describe(schema: AnyZod): Json {
+  const description = (schema._def as unknown as { description?: string }).description;
   return description ? { description } : {};
 }
 
-export function zodToJsonSchema(schema: z.ZodTypeAny): Json {
+export function zodToJsonSchema(schema: AnyZod): Json {
   if (schema instanceof z.ZodOptional || schema instanceof z.ZodNullable) {
-    return zodToJsonSchema(schema.unwrap());
+    return zodToJsonSchema(schema.unwrap() as unknown as AnyZod);
   }
   if (schema instanceof z.ZodDefault) {
-    const inner = zodToJsonSchema(schema._def.innerType);
-    return { ...inner, default: schema._def.defaultValue() };
-  }
-  if (schema instanceof z.ZodEffects) {
-    return zodToJsonSchema(schema.innerType());
+    const def = schema._def as unknown as { innerType: AnyZod; defaultValue: () => unknown };
+    const inner = zodToJsonSchema(def.innerType);
+    return { ...inner, default: def.defaultValue() };
   }
   if (schema instanceof z.ZodObject) {
-    const shape = schema.shape as Record<string, z.ZodTypeAny>;
+    const shape = schema.shape as Record<string, AnyZod>;
     const properties: Json = {};
     const required: string[] = [];
     for (const [key, child] of Object.entries(shape)) {
@@ -45,7 +45,8 @@ export function zodToJsonSchema(schema: z.ZodTypeAny): Json {
     };
   }
   if (schema instanceof z.ZodString) {
-    const checks = schema._def.checks as Array<{ kind: string; value?: number; regex?: RegExp }>;
+    const checks = (schema._def as unknown as { checks?: Array<{ kind: string; value?: number; regex?: RegExp }> })
+      .checks ?? [];
     const out: Json = { type: "string", ...describe(schema) };
     for (const check of checks) {
       if (check.kind === "min" && typeof check.value === "number") out.minLength = check.value;
@@ -55,7 +56,8 @@ export function zodToJsonSchema(schema: z.ZodTypeAny): Json {
     return out;
   }
   if (schema instanceof z.ZodNumber) {
-    const checks = schema._def.checks as Array<{ kind: string; value?: number }>;
+    const checks = (schema._def as unknown as { checks?: Array<{ kind: string; value?: number }> })
+      .checks ?? [];
     const out: Json = { type: "number", ...describe(schema) };
     for (const check of checks) {
       if (check.kind === "int") out.type = "integer";
@@ -73,7 +75,7 @@ export function zodToJsonSchema(schema: z.ZodTypeAny): Json {
     return { const: schema.value, ...describe(schema) };
   }
   if (schema instanceof z.ZodArray) {
-    return { type: "array", items: zodToJsonSchema(schema.element), ...describe(schema) };
+    return { type: "array", items: zodToJsonSchema(schema.element as AnyZod), ...describe(schema) };
   }
   throw new Error(`Unsupported Zod schema in assistant tool definition: ${schema.constructor.name}`);
 }

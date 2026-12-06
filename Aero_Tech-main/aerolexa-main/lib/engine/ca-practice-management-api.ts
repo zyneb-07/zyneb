@@ -52,8 +52,7 @@ const clientConfig = z.object({
       cin: z.string().nullish(),
       gstin: z.string().nullish(),
     })
-    .optional()
-    .default({}),
+    .prefault({}),
   workpaperTemplateIds: z.array(z.string().min(1)).default([]),
   primaryContact: z.string().min(1),
   allowedRoles: z.array(role),

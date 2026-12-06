@@ -291,7 +291,7 @@ function logGamma(x: number): number {
     76.18009172947146,
     // Documented Lanczos coefficients quoted to their published precision — the
     // nearest double is intended, so the lint rule's "precision loss" is a no-op.
-    // eslint-disable-next-line @typescript-eslint/no-loss-of-precision
+     
     -86.50532032941677, 24.01409824083091, -1.231739572450155, 0.1208650973866179e-2, -0.5395239384953e-5,
   ];
   const g = 5;
@@ -300,7 +300,7 @@ function logGamma(x: number): number {
   tmp -= (x + 0.5) * Math.log(tmp);
   let ser = 1.000000000190015;
   for (let j = 0; j < cof.length; j++) ser += (cof[j] as number) / (y = y + 1);
-  // eslint-disable-next-line @typescript-eslint/no-loss-of-precision -- sqrt(2π) at published precision
+   
   return -tmp + Math.log((2.5066282746310005 * ser) / x);
 }
 

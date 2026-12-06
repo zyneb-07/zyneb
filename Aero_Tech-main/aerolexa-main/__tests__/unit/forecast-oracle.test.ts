@@ -35,7 +35,7 @@ import { canImportModules, resolveTestPythonOrAnnounce } from "../helpers/python
 const py = resolveTestPythonOrAnnounce("forecast-oracle (statsmodels oracle)");
 const hasOracle = py !== null && canImportModules(py.bin, ["statsmodels"]);
 if (py && !hasOracle) {
-  // eslint-disable-next-line no-console
+   
   console.warn(
     "forecast-oracle: skipping statsmodels oracle — the resolved interpreter lacks statsmodels " +
       `(install it with: ${py.bin} -m pip install statsmodels).`,

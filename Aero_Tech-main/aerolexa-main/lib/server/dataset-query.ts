@@ -123,7 +123,7 @@ export async function runQueryOnDatasets(
     } catch (err) {
       if (!(err instanceof DuckDbUnavailableError)) throw err;
       duckdbUnavailable = err;
-      // eslint-disable-next-line no-console
+       
       console.error(`[duckdb] engine unavailable: ${err.message}`);
     }
   }

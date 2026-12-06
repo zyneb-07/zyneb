@@ -398,8 +398,7 @@ function Toggle({ label, checked, onChange }: { label: string; checked: boolean;
         type="checkbox"
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
-        className="size-4 rounded accent-[#5AA8AA]"
-      />
+        className="size-4 rounded accent-accent"      />
       {label}
     </label>
   );

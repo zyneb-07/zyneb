@@ -65,7 +65,7 @@ export function BillingPanel() {
 
   useEffect(() => {
     void load();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, []);
 
   const checkout = async (planId: string, interval: "month" | "year") => {

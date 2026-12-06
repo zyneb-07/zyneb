@@ -81,7 +81,7 @@ beforeAll(async () => {
   } catch (err) {
     // DuckDB-wasm cannot initialize in this environment (e.g. no worker
     // support): skip with the reason — earned, like the Postgres suites.
-    // eslint-disable-next-line no-console
+     
     console.warn(`duckdb-benchmark: skipping — engine unavailable: ${(err as Error).message}`);
   }
 });
@@ -101,7 +101,7 @@ describe(`DuckDB performance budget (${ROWS.toLocaleString()} rows, ${BUDGET_MS}
       const started = Date.now();
       const res = await runDuckDbSql(columns, source.rows, shape.sql, { rowCap: 5000 });
       const elapsed = Date.now() - started;
-      // eslint-disable-next-line no-console
+       
       console.log(`[bench] ${shape.name}: ${elapsed}ms (${res.rowCount} rows)`);
       expect(elapsed).toBeLessThan(BUDGET_MS);
     });

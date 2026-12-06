@@ -903,6 +903,8 @@ export const SURFACE_RULES: readonly SurfaceRule[] = [
   ...api(["/api/organization/compliance/reports/monthly"], "compliance-operations"),
   ...api(["/api/organization/compliance/route"], "compliance-operations"),
   ...api(["/api/organization/deliverables"], "firm-collaboration"),
+  ...api(["/api/tasks"], "firm-collaboration"),
+  ...api(["/api/tasks/[taskId]"], "firm-collaboration"),
   ...api(["/api/organization/document-requests/remind"], "firm-collaboration"),
   ...api(["/api/organization/engagements/[id]/access"], "firm-collaboration"),
   ...api(["/api/organization/engagements/[id]/changes/[changeId]"], "firm-collaboration"),

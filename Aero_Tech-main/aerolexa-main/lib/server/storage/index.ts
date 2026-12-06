@@ -315,7 +315,7 @@ export function logStorageConfig(): void {
     kind === "s3"
       ? `bucket=${process.env.S3_BUCKET ?? "(unset)"} endpoint=${process.env.S3_ENDPOINT ?? "aws-default"}`
       : `root=${storageRoot()}`;
-  // eslint-disable-next-line no-console
+   
   console.log(
     JSON.stringify({ level: "info", msg: "storage configured", driver: kind, detail, ts: new Date().toISOString() }),
   );

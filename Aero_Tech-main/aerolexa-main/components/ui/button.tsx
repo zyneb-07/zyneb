@@ -21,7 +21,8 @@ const variants: Record<Variant, string> = {
   // light through the brand tint), the rest are neutral convex solids. Shading
   // is layered on top of the flat colour, never instead of it, so the tokens
   // that carry text contrast stay exactly where the design system put them.
-  primary: "mat-accent mat-raised bg-accent text-on-accent hover:bg-accent-strong disabled:hover:bg-accent font-medium",
+  primary:
+    "mat-accent mat-raised bg-accent-strong text-on-accent hover:bg-accent-hover active:bg-accent-hover disabled:hover:bg-accent-strong font-medium",
   secondary: "mat-raised border border-line bg-surface text-foreground hover:bg-surface-2 font-medium",
   ghost: "mat-panel text-foreground hover:bg-surface-2 font-medium",
   // Destructive actions are solid, not tinted, in both themes: a 10% red wash
@@ -41,7 +42,7 @@ const variants: Record<Variant, string> = {
 const sizes: Record<Size, string> = {
   xs: "h-7 px-2 text-xs gap-1.5",
   sm: "h-8 px-2.5 text-sm gap-1.5",
-  md: "h-9 px-3.5 text-sm gap-2",
+  md: "h-10 px-3.5 text-sm gap-2",
   lg: "h-11 px-5 text-body gap-2",
 };
 

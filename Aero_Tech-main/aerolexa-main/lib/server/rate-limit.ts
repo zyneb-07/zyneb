@@ -113,7 +113,7 @@ function warnReconcileDegraded(err: unknown): void {
   const at = Date.now();
   if (at - lastReconcileWarnAt < 60_000) return;
   lastReconcileWarnAt = at;
-  // eslint-disable-next-line no-console
+   
   console.warn(
     "[rate-limit] cluster reconciliation failed — enforcing PER-REPLICA limits only " +
       "until the shared ledger recovers. Effective cluster limit may rise to limit×replicas.",

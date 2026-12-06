@@ -217,6 +217,11 @@ describe("realism without an accessibility cost", () => {
     accents.map((a) => [a, blockFor(GLOBALS_CSS, `html[data-accent="${a}"]`)]),
   ) as Record<(typeof accents)[number], Record<string, string>>;
 
+  /** The filled-surface tokens are theme-aware, so they are read per theme. */
+  function accentSurface(theme: "dark" | "light", accent: (typeof accents)[number]) {
+    return blockFor(GLOBALS_CSS, `html.${theme}[data-accent="${accent}"]`);
+  }
+
   /** The real token, composited over the surface it sits on when translucent. */
   function token(vars: Record<string, string>, name: string, over?: readonly [number, number, number]) {
     const raw = vars[name];
@@ -247,7 +252,10 @@ describe("realism without an accessibility cost", () => {
     // Pairings that were already sub-AA *before* the material system existed
     // are acknowledged explicitly rather than quietly allowed: if a new one
     // appears it fails here, and the set below is the whole known list.
-    const knownSubAA = new Set(["dark/blue primary", "light/blue primary"]);
+    // Nothing is tolerated below AA. The primary button paints --accent-strong
+    // (and --accent-hover on hover/press); measuring the flat --accent token
+    // instead was what made this gate report shortfalls the button never had.
+    const knownSubAA = new Set<string>();
     const foundSubAA = new Set<string>();
     for (const { theme, vars } of themes) {
       const page = token(vars, "--background");
@@ -255,14 +263,18 @@ describe("realism without an accessibility cost", () => {
         const a = { ...vars, ...accentBlocks[accent] } as Record<string, string>;
         const onAccent = token(a, "--on-accent");
         const foreground = token(a, "--foreground");
+        const surface = accentSurface(theme, accent);
         const cases: {
           name: string;
           base: readonly [number, number, number];
           text: readonly [number, number, number];
           kind: DomMaterialKind | "accent";
         }[] = [
-          { name: "primary", base: token(a, "--accent"), text: onAccent, kind: "accent" },
-          { name: "amber", base: token(a, "--amber"), text: onAccent, kind: "accent" },
+          { name: "primary", base: token(surface, "--accent-strong"), text: onAccent, kind: "accent" },
+          { name: "primary hover", base: token(surface, "--accent-hover"), text: onAccent, kind: "accent" },
+          { name: "primary active", base: token(surface, "--accent-hover"), text: onAccent, kind: "accent" },
+          // The amber button prints a black label in both themes (`text-black`).
+          { name: "amber", base: token(a, "--amber"), text: parseHex("#000000"), kind: "accent" },
           { name: "secondary", base: token(a, "--surface"), text: foreground, kind: "raised" },
           // The destructive button is solid per theme, so each theme is checked
           // against the pair it actually renders.

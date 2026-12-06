@@ -176,7 +176,7 @@ export function startMailOutboxWorker(intervalMs = 30_000): void {
   if (timer) return;
   timer = setInterval(() => {
     void drainMailOutbox().catch((err) => {
-      // eslint-disable-next-line no-console
+       
       console.error("[mail-outbox] drain failed", err instanceof Error ? err.message : err);
     });
   }, intervalMs);

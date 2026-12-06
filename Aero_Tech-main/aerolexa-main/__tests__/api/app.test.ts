@@ -132,7 +132,7 @@ describe("full journey: signup → upload → analysis", () => {
     const detail = await userA.get(`/analyses/${analysisId}`);
     console.log(`GET /analyses/${analysisId} took ${Date.now() - startGet}ms`);
     if (detail.status !== 200) {
-      // eslint-disable-next-line no-console
+       
       console.error("analysis detail status", detail.status, detail.text.slice(0, 1500));
     }
     expect(detail.status).toBe(200);

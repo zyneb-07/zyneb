@@ -65,7 +65,7 @@ export function __resetMailTransporterForTests(): void {
 export async function sendMail(mail: OutgoingMail): Promise<void> {
   const transport = serverEnv().MAIL_TRANSPORT;
   if (transport === "console") {
-    // eslint-disable-next-line no-console
+     
     console.log(
       [
         "---- Ledgerly outbound mail (console transport) ----",

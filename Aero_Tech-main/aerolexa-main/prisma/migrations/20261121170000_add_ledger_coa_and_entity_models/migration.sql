@@ -215,7 +215,7 @@ CREATE TABLE "EliminationLineItem" (
 CREATE INDEX "EliminationLineItem_eliminationId_idx" ON "EliminationLineItem"("eliminationId");
 
 -- CreateTable
-CREATE TABLE "MarketplacePlugin" (
+CREATE TABLE IF NOT EXISTS "MarketplacePlugin" (
     "id" TEXT NOT NULL,
     "name" TEXT NOT NULL,
     "description" TEXT NOT NULL,
@@ -235,11 +235,11 @@ CREATE TABLE "MarketplacePlugin" (
     CONSTRAINT "MarketplacePlugin_pkey" PRIMARY KEY ("id")
 );
 
--- CreateIndex
-CREATE INDEX "MarketplacePlugin_category_idx" ON "MarketplacePlugin"("category");
+-- CreateIndex (idempotent)
+CREATE INDEX IF NOT EXISTS "MarketplacePlugin_category_idx" ON "MarketplacePlugin"("category");
 
--- CreateIndex
-CREATE INDEX "MarketplacePlugin_rating_idx" ON "MarketplacePlugin"("rating");
+-- CreateIndex (idempotent)
+CREATE INDEX IF NOT EXISTS "MarketplacePlugin_rating_idx" ON "MarketplacePlugin"("rating");
 
 -- AddForeignKey
 ALTER TABLE "AccountGroup" ADD CONSTRAINT "AccountGroup_parentId_fkey" FOREIGN KEY ("parentId") REFERENCES "AccountGroup"("id") ON DELETE SET NULL ON UPDATE CASCADE;

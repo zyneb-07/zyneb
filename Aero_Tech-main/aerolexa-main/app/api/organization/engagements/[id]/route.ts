@@ -22,7 +22,7 @@ export async function PATCH(request: Request, props: { params: Promise<{ id: str
         throw new ApiError(400, "VALIDATION", "Nothing to update.");
       }
 
-      const engagement = await updateEngagement(ctx, params.engagementId, body);
+      const engagement = await updateEngagement(ctx, params.id, body);
       return ok({ engagement });
     } catch (err) {
       return toErrorResponse(err);
@@ -37,7 +37,7 @@ export async function DELETE(_request: Request, props: { params: Promise<{ id: s
     const params = await props.params;
     try {
       const ctx = await requireAuth();
-      const engagement = await archiveEngagement(ctx, params.engagementId);
+      const engagement = await archiveEngagement(ctx, params.id);
       return ok({ engagement });
     } catch (err) {
       return toErrorResponse(err);

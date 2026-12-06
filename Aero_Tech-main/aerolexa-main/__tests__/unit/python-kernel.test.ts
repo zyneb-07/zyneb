@@ -33,7 +33,7 @@ const canAttempt = (() => {
 
 const maybeDescribe = canAttempt ? describe : describe.skip;
 if (!canAttempt) {
-  // eslint-disable-next-line no-console
+   
   console.log(
     "[python-kernel.test] SKIPPED: set PYODIDE_SERVER_ENABLED=true (or AEROLEXA_TEST_PYTHON=1) to run real Python execution tests — heavy wheels download from the Pyodide CDN on first use and are cached afterwards.",
   );
@@ -51,7 +51,7 @@ maybeDescribe("server-side Python kernel (real Pyodide)", () => {
     disposeServerPython = mod.disposeServerPython;
     ensureServerPythonReady = mod.ensureServerPythonReady;
     const bootMs = await ensureServerPythonReady();
-    // eslint-disable-next-line no-console
+     
     console.log(`[python-kernel.test] Pyodide booted in ${bootMs} ms`);
   });
 

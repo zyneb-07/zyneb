@@ -59,7 +59,7 @@ export interface OtpDelivery {
 }
 
 async function deliverConsole(d: OtpDelivery): Promise<void> {
-  // eslint-disable-next-line no-console
+   
   console.log(
     [
       "---- Ledgerly outbound OTP (console transport) ----",

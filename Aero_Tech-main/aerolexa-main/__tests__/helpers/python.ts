@@ -98,7 +98,7 @@ export function resolveTestPythonOrAnnounce(suiteLabel: string): TestPython | nu
   try {
     return resolveTestPython();
   } catch (err) {
-    // eslint-disable-next-line no-console
+     
     console.warn(`${suiteLabel}: skipping — ${(err as Error).message}`);
     return null;
   }

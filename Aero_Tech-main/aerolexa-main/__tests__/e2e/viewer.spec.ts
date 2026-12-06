@@ -80,7 +80,7 @@ test.describe("S10: memory audit during scenes", () => {
           requestAnimationFrame(tick);
         }),
     );
-    // eslint-disable-next-line no-console
+     
     console.log(`[scene] hero heap over 2.5s: ${heapMB.toFixed(1)}MB (budget 250MB)`);
     // Chromium-only measurement: performance.memory is absent elsewhere, in
     // which case the sampler resolves 0 and the assertion is vacuously true —

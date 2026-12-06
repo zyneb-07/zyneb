@@ -37,7 +37,7 @@ async function expectNoSeriousViolations(container: HTMLElement, label: string) 
   const blocking = results.violations.filter((v) => v.impact === "critical" || v.impact === "serious");
   for (const v of results.violations) {
     if (v.impact !== "critical" && v.impact !== "serious") continue;
-    // eslint-disable-next-line no-console
+     
     console.error(
       `[axe] ${label} — [${v.impact}] ${v.id}: ${v.help} — ${v.nodes
         .slice(0, 3)

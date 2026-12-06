@@ -32,7 +32,7 @@ export function Backdrop3D() {
       />
 
       <motion.div
-        className="absolute -left-40 top-24 h-[420px] w-[420px] rounded-full bg-accent/10 blur-[100px] dark:bg-[#5AA8AA]/10"
+        className="absolute -left-40 top-24 h-[420px] w-[420px] rounded-full bg-accent/10 blur-[100px] dark:bg-[#218C83]/10"
         animate={{ x: [0, 60, 0], y: [0, 30, 0] }}
         transition={{ duration: 26, repeat: Infinity, ease: "easeInOut" }}
       />

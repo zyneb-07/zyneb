@@ -37,7 +37,7 @@ function seededRandom(seed: number): () => number {
 
 const ORBS: { position: [number, number, number]; color: string; radius: number }[] = [
   { position: [-8, 2, -6], color: "#3D9BE9", radius: 3 },
-  { position: [10, 4, -4], color: "#5AA8AA", radius: 2.6 },
+  { position: [10, 4, -4], color: "#218C83", radius: 2.6 },
   { position: [-4, -1, 8], color: "#FFB400", radius: 2.2 },
 ];
 
@@ -81,7 +81,7 @@ const SubtleParticles = function SubtleParticles() {
   const colors = useMemo(() => {
     const rand = seededRandom(42);
     const arr = new Float32Array(PARTICLE_COUNT * 3);
-    const palette = [new THREE.Color("#3D9BE9"), new THREE.Color("#5AA8AA"), new THREE.Color("#FFB400")];
+    const palette = [new THREE.Color("#3D9BE9"), new THREE.Color("#218C83"), new THREE.Color("#FFB400")];
     for (let i = 0; i < PARTICLE_COUNT; i++) {
       const c = palette[Math.floor(rand() * palette.length)] as THREE.Color;
       arr[i * 3] = c.r;
@@ -128,7 +128,7 @@ export function BackdropWebGL({ capability, className }: BackdropWebGLProps) {
       >
         <ambientLight intensity={0.4} />
         <directionalLight position={[8, 12, 6]} intensity={0.8} />
-        <directionalLight position={[-8, 6, -6]} intensity={0.4} color="#5AA8AA" />
+        <directionalLight position={[-8, 6, -6]} intensity={0.4} color="#218C83" />
         <fogExp2 attach="fog" args={[isDarkTheme() ? "#0b1016" : "#eef1f6", 0.008]} />
         <Orbs />
         <GroundPlane />

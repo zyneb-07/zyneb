@@ -83,7 +83,7 @@ describe("scheduler claim (compare-and-swap)", () => {
       await prisma.$queryRaw`SELECT 1`;
       dbReady = true;
     } catch (err) {
-      // eslint-disable-next-line no-console
+       
       console.warn(
         `storage-scheduler: skipping claim test — scratch DB unavailable (${(err as Error).message.split("\n")[0]}).`,
       );

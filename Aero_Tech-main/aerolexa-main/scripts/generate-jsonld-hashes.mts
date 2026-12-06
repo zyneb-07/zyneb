@@ -55,5 +55,5 @@ ${hashes.map((h) => `  "${h}",`).join("\n")}
 `;
 
 writeFileSync(path.join(root, "lib/server/jsonld-hashes.ts"), body, "utf8");
-// eslint-disable-next-line no-console
+ 
 console.log(`wrote ${hashes.length} JSON-LD hash(es) → lib/server/jsonld-hashes.ts`);

@@ -19,13 +19,20 @@
   --color-line: rgb(var(--line));
   --color-accent: rgb(var(--accent));
   --color-accent-strong: rgb(var(--accent-strong));
+  --color-accent-hover: rgb(var(--accent-hover));
   --color-on-accent: rgb(var(--on-accent));
   --color-amber: rgb(var(--amber));
+  --color-amber-foreground: rgb(var(--amber-foreground));
   --color-focus: rgb(var(--focus));
   --color-success: rgb(var(--success));
+  --color-success-foreground: rgb(var(--success-foreground));
   --color-danger: rgb(var(--danger));
+  --color-danger-foreground: rgb(var(--danger-foreground));
   --color-warning: rgb(var(--warning));
+  --color-warning-foreground: rgb(var(--warning-foreground));
   --color-info: rgb(var(--info));
+  --color-info-foreground: rgb(var(--info-foreground));
+  --color-neutral-foreground: rgb(var(--neutral-foreground));
   /* Names keep the v3 config's `chart1`…`chart10` utilities. */
   --color-chart1: rgb(var(--chart-1));
   --color-chart2: rgb(var(--chart-2));
@@ -79,7 +86,16 @@ html.dark {
   --danger: 240 90 100;
   --warning: 255 180 0;
   --info: 96 150 255;
-  --chart-1: 90 168 170;
+  --info-foreground: 147 197 253;
+  --success-foreground: 134 239 172;
+  --warning-foreground: 252 211 77;
+  --danger-foreground: 252 165 165;
+  --neutral-foreground: 209 213 219;
+  --amber-foreground: 255 196 0;
+  --accent: 33 140 131;
+  --accent-strong: 77 184 174;
+  --accent-hover: 99 201 192;
+  --chart-1: 33 140 131;
   --chart-2: 0 102 255;
   --chart-3: 124 92 255;
   --chart-4: 255 180 0;
@@ -92,28 +108,37 @@ html.dark {
 }
 
 html.light {
-  --background: 250 250 250;
+  --background: 255 255 255;
   --surface: 255 255 255;
-  --surface-2: 244 244 246;
-  --surface-3: 235 235 238;
-  --foreground: 17 17 17;
-  --muted: 84 84 90;
-  --line: 229 229 229;
-  --on-accent: 10 10 10;
+  --surface-2: 246 248 250;
+  --surface-3: 241 245 247;
+  --foreground: 23 43 42;
+  --muted: 107 114 128;
+  --line: 231 237 240;
+  --on-accent: 255 255 255;
   --amber: 255 180 0;
-  --focus: 0 102 255;
-  --success: 16 138 92;
+  --focus: 33 140 131;
+  --success: 21 128 61;
   --danger: 200 45 55;
-  --warning: 180 105 0;
+  --warning: 180 83 9;
   --info: 37 99 235;
-  --chart-1: 90 168 170;
+  --info-foreground: 29 78 216;
+  --success-foreground: 22 101 52;
+  --warning-foreground: 146 64 14;
+  --danger-foreground: 153 27 27;
+  --neutral-foreground: 75 85 99;
+  --amber-foreground: 122 77 0;
+  --accent: 33 140 131;
+  --accent-strong: 14 111 106;
+  --accent-hover: 10 92 88;
+  --chart-1: 33 140 131;
   --chart-2: 0 102 255;
   --chart-3: 124 92 255;
   --chart-4: 255 180 0;
   --chart-5: 16 138 92;
   --chart-6: 200 45 55;
   --chart-7: 180 105 0;
-  --chart-8: 37 99 235;
+  --chart-8: 37 190 138;
   --chart-9: 58 190 138;
   --chart-10: 240 90 100;
 }
@@ -121,29 +146,34 @@ html.light {
 /* System preference fallback (when no explicit class) */
 @media (prefers-color-scheme: light) {
   html:not(.light):not(.dark) {
-    --background: 250 250 250;
+    --background: 255 255 255;
     --surface: 255 255 255;
-    --surface-2: 244 244 246;
-    --surface-3: 235 235 238;
-    --foreground: 17 17 17;
-    --muted: 84 84 90;
-    --line: 229 229 229;
-    --on-accent: 10 10 10;
+    --surface-2: 246 248 250;
+    --surface-3: 241 245 247;
+    --foreground: 23 43 42;
+    --muted: 107 114 128;
+    --line: 231 237 240;
+    --on-accent: 255 255 255;
     --amber: 255 180 0;
-    --focus: 0 102 255;
-    --success: 16 138 92;
+    --focus: 33 140 131;
+    --success: 21 128 61;
     --danger: 200 45 55;
-    --warning: 180 105 0;
+    --warning: 180 83 9;
     --info: 37 99 235;
-    --chart-1: 90 168 170;
+    --info-foreground: 29 78 216;
+    --success-foreground: 22 101 52;
+    --warning-foreground: 146 64 14;
+    --danger-foreground: 153 27 27;
+    --neutral-foreground: 75 85 99;
+    --amber-foreground: 122 77 0;
+    --chart-1: 33 140 131;
     --chart-2: 0 102 255;
     --chart-3: 124 92 255;
     --chart-4: 255 180 0;
     --chart-5: 16 138 92;
     --chart-6: 200 45 55;
     --chart-7: 180 105 0;
-    --chart-8: 37 99 235;
-    --chart-9: 58 190 138;
+    --chart-8: 37 190 138;
     --chart-10: 240 90 100;
   }
 }
@@ -164,7 +194,13 @@ html.light {
     --danger: 240 90 100;
     --warning: 255 180 0;
     --info: 96 150 255;
-    --chart-1: 90 168 170;
+    --info-foreground: 147 197 253;
+    --success-foreground: 134 239 172;
+    --warning-foreground: 252 211 77;
+    --danger-foreground: 252 165 165;
+    --neutral-foreground: 209 213 219;
+    --amber-foreground: 255 196 0;
+    --chart-1: 33 140 131;
     --chart-2: 0 102 255;
     --chart-3: 124 92 255;
     --chart-4: 255 180 0;
@@ -177,18 +213,87 @@ html.light {
   }
 }
 
-/* User-selectable accent colours (Settings → Appearance) */
+/* User-selectable accent colours (Settings → Appearance).
+   `--accent` is the canonical brand colour — #218C83 for teal, preserved.
+   `--accent-strong` is the filled-surface colour and `--accent-hover` its
+   hover/pressed step. Both are theme-aware, because the label colour flips with
+   the theme: a near-white label needs a deep fill, a near-black label needs a
+   bright one. Pairings are pinned at 4.5:1 or better, for normal and hover, in
+   __tests__/unit/ui-materials.test.ts. */
 html[data-accent="teal"] {
-  --accent: 90 168 170;
-  --accent-strong: 64 148 150;
+  --accent: 33 140 131;
 }
+
 html[data-accent="blue"] {
   --accent: 0 102 255;
-  --accent-strong: 0 82 210;
 }
+
 html[data-accent="violet"] {
   --accent: 124 92 255;
+}
+
+/* Light theme — deep fill under the white --on-accent label. */
+html.light[data-accent="teal"] {
+  --accent-strong: 14 111 106;
+  --accent-hover: 10 92 88;
+}
+
+html.light[data-accent="blue"] {
+  --accent-strong: 0 82 210;
+  --accent-hover: 0 67 173;
+}
+
+html.light[data-accent="violet"] {
   --accent-strong: 100 66 224;
+  --accent-hover: 84 51 201;
+}
+
+/* Dark theme — bright fill under the near-black --on-accent label. */
+html.dark[data-accent="teal"] {
+  --accent-strong: 77 184 174;
+  --accent-hover: 99 201 192;
+}
+
+html.dark[data-accent="blue"] {
+  --accent-strong: 92 157 255;
+  --accent-hover: 127 179 255;
+}
+
+html.dark[data-accent="violet"] {
+  --accent-strong: 164 143 255;
+  --accent-hover: 188 172 255;
+}
+
+/* System-preference fallbacks: with no .light/.dark class the media queries
+   above pick the theme, so the accent fill must follow the same choice. */
+@media (prefers-color-scheme: light) {
+  html:not(.light):not(.dark)[data-accent="teal"] {
+    --accent-strong: 14 111 106;
+    --accent-hover: 10 92 88;
+  }
+  html:not(.light):not(.dark)[data-accent="blue"] {
+    --accent-strong: 0 82 210;
+    --accent-hover: 0 67 173;
+  }
+  html:not(.light):not(.dark)[data-accent="violet"] {
+    --accent-strong: 100 66 224;
+    --accent-hover: 84 51 201;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not(.light):not(.dark)[data-accent="teal"] {
+    --accent-strong: 77 184 174;
+    --accent-hover: 99 201 192;
+  }
+  html:not(.light):not(.dark)[data-accent="blue"] {
+    --accent-strong: 92 157 255;
+    --accent-hover: 127 179 255;
+  }
+  html:not(.light):not(.dark)[data-accent="violet"] {
+    --accent-strong: 164 143 255;
+    --accent-hover: 188 172 255;
+  }
 }
 
 /* Focus ring — visible 3px focus everywhere, keyboard-only trigger, works in light/dark */
@@ -452,21 +557,7 @@ html.light {
   }
 }
 
-/* Brand accent colours */
-html[data-accent="teal"] {
-  --accent: 90 168 170;
-  --accent-strong: 64 148 150;
-}
-
-html[data-accent="blue"] {
-  --accent: 0 102 255;
-  --accent-strong: 0 82 210;
-}
-
-html[data-accent="violet"] {
-  --accent: 124 92 255;
-  --accent-strong: 100 66 224;
-}
+/* Brand accent colours are declared once, in the accent section above. */
 
 /* Surface variations */
 :root,

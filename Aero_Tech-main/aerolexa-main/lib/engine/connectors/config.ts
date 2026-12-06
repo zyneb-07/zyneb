@@ -575,7 +575,7 @@ export type S3CsvConfig = z.infer<typeof s3CsvConfigSchema>;
 export const httpSourceConfigSchema = z.object({
   url: z.string().url().min(1, "Endpoint URL is required"),
   /** Extra request headers, e.g. { "Authorization": "Bearer …" }. */
-  headers: z.record(z.string()).optional(),
+  headers: z.record(z.string(), z.string()).optional(),
   format: z.enum(["json", "csv", "auto"]).default("auto"),
 });
 

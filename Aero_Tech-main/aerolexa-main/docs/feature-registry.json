@@ -2321,12 +2321,6 @@
       "status": "beta"
     },
     {
-      "path": "/api/organization/engagements/[engagementId]/members",
-      "kind": "api",
-      "featureId": "firm-collaboration",
-      "status": "beta"
-    },
-    {
       "path": "/api/organization/engagements/[id]",
       "kind": "api",
       "featureId": "firm-collaboration",
@@ -3053,6 +3047,18 @@
       "status": "internal"
     },
     {
+      "path": "/api/tasks",
+      "kind": "api",
+      "featureId": "firm-collaboration",
+      "status": "beta"
+    },
+    {
+      "path": "/api/tasks/[taskId]",
+      "kind": "api",
+      "featureId": "firm-collaboration",
+      "status": "beta"
+    },
+    {
       "path": "/api/tax/form-16",
       "kind": "api",
       "featureId": "form-16",
@@ -3267,6 +3273,12 @@
       "kind": "page",
       "featureId": "gst-reconciliation",
       "status": "beta"
+    },
+    {
+      "path": "/dashboard/workload",
+      "kind": "page",
+      "featureId": "analytics",
+      "status": "internal"
     },
     {
       "path": "/dashboards",
@@ -3587,6 +3599,18 @@
       "status": "internal"
     },
     {
+      "path": "/tasks/[taskId]",
+      "kind": "page",
+      "featureId": "platform",
+      "status": "internal"
+    },
+    {
+      "path": "/tasks/my-tasks",
+      "kind": "page",
+      "featureId": "platform",
+      "status": "internal"
+    },
+    {
       "path": "/tds-recon",
       "kind": "page",
       "featureId": "tds-recon",
@@ -3656,9 +3680,9 @@
   "excluded": [],
   "summary": {
     "features": 47,
-    "pages": 89,
-    "routes": 404,
-    "mapped": 493,
+    "pages": 92,
+    "routes": 405,
+    "mapped": 497,
     "excluded": 0,
     "unmapped": 0,
     "byStatus": {

@@ -446,7 +446,7 @@ function readTraceLabel(
   return identity;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+ 
 function readDate(
   sourceKind: CaSourceKind,
   profile: CaMappingProfile,
@@ -483,7 +483,7 @@ function knownDateColumn(sourceKind: CaSourceKind): string {
   return KNOWN_DATE_COLUMN[sourceKind] ?? "date";
 }
 
-// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+ 
 const KNOWN_DATE_COLUMN_FALLBACK: CaSourceKind[] = [
   "tally-vouchers",
   "books-vouchers",

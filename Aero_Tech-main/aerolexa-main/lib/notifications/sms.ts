@@ -63,7 +63,7 @@ export async function sendSms(params: SendSmsParams): Promise<SendSmsResult> {
   }
 
   if (transport === "console") {
-    // eslint-disable-next-line no-console
+     
     console.log(
       [
         "---- Ledgerly outbound SMS (console transport — NOT delivered) ----",

@@ -1,4 +1,4 @@
-/* eslint-disable no-console */
+ 
 import { mkdirSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 

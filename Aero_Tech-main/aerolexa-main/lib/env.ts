@@ -685,10 +685,10 @@ function loadServerEnv(): ServerEnv {
         const missing = /requires (.+?)\./.exec(filingIssue.message)?.[1]?.split(", ") ?? [];
         throw new CredentialMissingError(channel, missing, { provider: "live" });
       }
-      // eslint-disable-next-line no-console
+       
       console.error("[env] Invalid server environment configuration:");
       for (const issue of err.issues) {
-        // eslint-disable-next-line no-console
+         
         console.error(`  - ${issue.path.join(".")}: ${issue.message}`);
       }
     }
@@ -774,7 +774,7 @@ export function warnLegacyEnvVars(): void {
   });
   if (stale.length === 0) return;
   for (const [current, legacy] of stale) {
-    // eslint-disable-next-line no-console
+     
     console.warn(
       `[env] ${legacy} is deprecated — rename it to ${current}. The old name still works and will be removed in a future release.`,
     );

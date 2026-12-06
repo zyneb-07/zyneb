@@ -88,7 +88,7 @@ describe("extended modules journey (owning workspace)", () => {
     const res = await userA
       .post(`/api/datasets/${datasetId}/query`)
       .send({ sql: "SELECT region, SUM(revenue) AS total FROM sales GROUP BY region ORDER BY total DESC" });
-    // eslint-disable-next-line no-console
+     
     console.error("SQL DEBUG:", JSON.stringify(res.body));
     expect(res.status).toBe(200);
     expect(res.body.data.result.rows).toEqual([
@@ -206,7 +206,7 @@ describe("extended modules journey (owning workspace)", () => {
       reportId,
       recipients: ["exec@example.com"],
     });
-    // eslint-disable-next-line no-console
+     
     console.error("SCHEDULE DEBUG:", JSON.stringify(schedule.body));
     expect(schedule.status).toBe(200);
     expect(schedule.body.data.schedule.nextRunAt).toBeTruthy();

@@ -425,7 +425,7 @@ export async function requestPortalLogin(
   } catch (err) {
     // Do not reveal whether the address exists (or that mail is misconfigured)
     // through this public endpoint. The failure is recorded for the firm.
-    // eslint-disable-next-line no-console
+     
     console.warn("[portal-auth] sign-in link delivery failed", err instanceof Error ? err.message : err);
     await recordDelivery(loginToken.id, "failed", err instanceof Error ? err.message : "unknown mail error");
     return { sent: true };

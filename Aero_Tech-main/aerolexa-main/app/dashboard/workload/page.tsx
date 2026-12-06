@@ -1,10 +1,9 @@
 "use client";
 
+import { useSearchParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { useSearchParams, useLocation, useNavigate } from "react-router-dom";
+
 import { useAuth } from "@/lib/auth/context";
-import { api } from "@/lib/api";
-import { useToast } from "@/components/ui/use-toast";
 
 interface WorkloadWorkloadItem {
   userId: string;
@@ -53,9 +52,7 @@ export default function TeamWorkloadDashboard() {
   const [error, setError] = useState<string | null>(null);
   const [filters, setFilters] = useState<FilterOptions>({});
   const searchParams = useSearchParams();
-  const location = useLocation();
-  const navigate = useNavigate();
-  const { toast } = useToast();
+  const router = useRouter();
 
   // Initialize filters from URL
   useEffect(() => {
@@ -206,7 +203,7 @@ export default function TeamWorkloadDashboard() {
           {/* Date range filter */}
           <select
             onChange={(e) => {
-              setFilters((prev) => ({ ...prev, dateRange: e.target.value }));
+              setFilters((prev) => ({ ...prev, dateRange: e.target.value as FilterOptions["dateRange"] }));
               const params = new URLSearchParams();
               Object.entries(filters).forEach(([key, value]) => {
                 if (value !== undefined && value !== null) {
@@ -215,21 +212,21 @@ export default function TeamWorkloadDashboard() {
                   params.delete(key);
                 }
               });
-              navigate(`?${params.toString()}`, { replace: true });
+              router.replace(`?${params.toString()}`);
             }}
             className="border rounded px-2 py-1 text-sm"
           >
             <option value="">All Time</option>
-            <option value="today" {...filters.dateRange === "today" && "selected"}>
+            <option value="today" selected={filters.dateRange === "today"}>
               Today
             </option>
-            <option value="week" {...filters.dateRange === "week" && "selected"}>
+            <option value="week" selected={filters.dateRange === "week"}>
               This Week
             </option>
-            <option value="month" {...filters.dateRange === "month" && "selected"}>
+            <option value="month" selected={filters.dateRange === "month"}>
               This Month
             </option>
-            <option value="quarter" {...filters.dateRange === "quarter" && "selected"}>
+            <option value="quarter" selected={filters.dateRange === "quarter"}>
               This Quarter
             </option>
           </select>
@@ -246,27 +243,27 @@ export default function TeamWorkloadDashboard() {
                   params.delete(key);
                 }
               });
-              navigate(`?${params.toString()}`, { replace: true });
+              router.replace(`?${params.toString()}`);
             }}
             className="border rounded px-2 py-1 text-sm"
           >
             <option value="">All Statuses</option>
-            <option value="TODO" {...filters.status === "TODO" && "selected"}>
+            <option value="TODO" selected={filters.status === "TODO"}>
               TODO
             </option>
-            <option value="IN_PROGRESS" {...filters.status === "IN_PROGRESS" && "selected"}>
+            <option value="IN_PROGRESS" selected={filters.status === "IN_PROGRESS"}>
               IN_PROGRESS
             </option>
-            <option value="BLOCKED" {...filters.status === "BLOCKED" && "selected"}>
+            <option value="BLOCKED" selected={filters.status === "BLOCKED"}>
               BLOCKED
             </option>
-            <option value="COMPLETED" {...filters.status === "COMPLETED" && "selected"}>
+            <option value="COMPLETED" selected={filters.status === "COMPLETED"}>
               COMPLETED
             </option>
-            <option value="CANCELLED" {...filters.status === "CANCELLED" && "selected"}>
+            <option value="CANCELLED" selected={filters.status === "CANCELLED"}>
               CANCELLED
             </option>
-            <option value="ARCHIVED" {...filters.status === "ARCHIVED" && "selected"}>
+            <option value="ARCHIVED" selected={filters.status === "ARCHIVED"}>
               ARCHIVED
             </option>
           </select>

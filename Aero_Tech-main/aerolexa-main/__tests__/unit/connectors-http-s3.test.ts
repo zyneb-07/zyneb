@@ -53,7 +53,7 @@ describe("connector registry (1.3)", () => {
   });
 
   it("rejects an http config with a non-URL endpoint", () => {
-    expect(() => validateConnectorConfig("http", { url: "not-a-url" })).toThrow(/Endpoint URL is required|Invalid url/);
+    expect(() => validateConnectorConfig("http", { url: "not-a-url" })).toThrow(/Endpoint URL is required|Invalid URL/);
   });
 });
 

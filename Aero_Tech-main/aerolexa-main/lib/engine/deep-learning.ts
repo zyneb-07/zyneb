@@ -1085,6 +1085,6 @@ export function trainParallel(opts: ParallelTrainOptions): ParallelTrainResult {
 
 function now(): number {
   if (typeof performance !== "undefined" && typeof performance.now === "function") return performance.now();
-  // eslint-disable-next-line @typescript-eslint/no-require-imports -- Node fallback without importing perf_hooks
+   
   return Number(process.hrtime.bigint() / 1000n) / 1000;
 }

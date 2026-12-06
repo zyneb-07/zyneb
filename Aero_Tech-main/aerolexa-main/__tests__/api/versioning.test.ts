@@ -224,7 +224,7 @@ describe("dataset versioning: upload → replace → diff-able history", () => {
       cvFolds: 0,
     });
     if (train.status !== 200) {
-      // eslint-disable-next-line no-console
+       
       console.error("TRAIN FAILED:", JSON.stringify(train.body));
     }
     expect(train.status).toBe(200);
