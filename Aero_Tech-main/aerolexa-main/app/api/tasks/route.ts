@@ -1,6 +1,6 @@
 import { ApiError, requireAuth, assertOrganizationAccess, requireOrganizationRole } from "@/lib/auth/guard";
 import { ok, readJsonBody, toErrorResponse } from "@/lib/server/api";
-import { prisma } from "@/lib/db";
+import { withTenantDb } from "@/lib/server/tenant-db";
 
 export const dynamic = "force-dynamic";
 
@@ -12,6 +12,8 @@ export async function GET(request: Request) {
     if (!ctx.organization) {
       throw new ApiError(400, "NO_ORGANIZATION", "Create an organization first.");
     }
+
+    const organizationId = ctx.organization.id;
     
     const { searchParams } = new URL(request.url);
     const status = searchParams.get("status");
@@ -25,7 +27,7 @@ export async function GET(request: Request) {
     const page = parseInt(searchParams.get("page") || "1");
     const limit = parseInt(searchParams.get("limit") || "20");
 
-    const where: any = { organizationId: ctx.organization.id };
+    const where: any = { organizationId: organizationId };
 
     // Scope by status
     if (status) {
@@ -53,9 +55,9 @@ export async function GET(request: Request) {
     if (engagementId) {
       where.engagementId = engagementId;
       // Validate engagement belongs to organization
-      const engagement = await prisma.engagement.findFirst({
-        where: { id: engagementId, organizationId: ctx.organization.id },
-      });
+      const engagement = await withTenantDb(ctx, (db) => db.engagement.findFirst({
+        where: { id: engagementId, organizationId: organizationId },
+      }));
       if (!engagement) {
         throw new ApiError(404, "ENGAGEMENT_NOT_FOUND", "Engagement not found in this organization.");
       }
@@ -94,7 +96,7 @@ export async function GET(request: Request) {
     const take = limit;
 
     const [tasks, total] = await Promise.all([
-      prisma.task.findMany({
+      withTenantDb(ctx, (db) => db.task.findMany({
         where,
         include: {
           organization: true,
@@ -106,8 +108,8 @@ export async function GET(request: Request) {
         skip,
         take,
         orderBy: { createdAt: "desc" },
-      }),
-      prisma.task.count({ where }),
+      })),
+      withTenantDb(ctx, (db) => db.task.count({ where })),
     ]);
 
     return ok({ tasks, total, page, totalPages: Math.ceil(total / limit) });
@@ -124,6 +126,8 @@ export async function POST(request: Request) {
     if (!ctx.organization) {
       throw new ApiError(400, "NO_ORGANIZATION", "Create an organization first.");
     }
+
+    const organizationId = ctx.organization.id;
 
     const body = await readJsonBody<{
       title: string;
@@ -167,55 +171,52 @@ export async function POST(request: Request) {
 
     // Validate client if provided
     if (body.clientId) {
-      const client = await prisma.client.findFirst({
-        where: { id: body.clientId, organizationId: ctx.organization.id },
-      });
+      const client = await withTenantDb(ctx, (db) => db.client.findFirst({
+        where: { id: body.clientId, organizationId: organizationId },
+      }));
       if (!client) {
         throw new ApiError(400, "VALIDATION", "Client not found in this organization.");
       }
-      where.clientId = body.clientId;
     }
 
     // Validate engagement if provided
     if (body.engagementId) {
-      const engagement = await prisma.engagement.findFirst({
-        where: { id: body.engagementId, organizationId: ctx.organization.id },
-      });
+      const engagement = await withTenantDb(ctx, (db) => db.engagement.findFirst({
+        where: { id: body.engagementId, organizationId: organizationId },
+      }));
       if (!engagement) {
         throw new ApiError(400, "VALIDATION", "Engagement not found in this organization.");
       }
       // If client is also set, engagement must belong to that client
       if (body.clientId) {
-        const client = await prisma.client.findFirst({
+        const client = await withTenantDb(ctx, (db) => db.client.findFirst({
           where: { id: body.clientId },
-        });
+        }));
         if (engagement.clientId !== body.clientId) {
           throw new ApiError(400, "VALIDATION", "Engagement does not belong to the specified client.");
         }
       }
-      where.engagementId = body.engagementId;
     }
 
     // Validate assignee if provided
     if (body.assignedToId) {
-      const member = await prisma.organizationMember.findFirst({
+      const member = await withTenantDb(ctx, (db) => db.organizationMember.findFirst({
         where: {
-          organizationId: ctx.organization.id,
+          organizationId: organizationId,
           userId: body.assignedToId,
         },
-      });
+      }));
       if (!member) {
         throw new ApiError(400, "VALIDATION", "Assignee is not a member of this organization.");
       }
-      where.assignedToId = body.assignedToId;
     }
 
     // Set createdById to the current user
     const createdById = ctx.user.id;
 
-    const task = await prisma.task.create({
+    const task = await withTenantDb(ctx, (db) => db.task.create({
       data: {
-        organizationId: ctx.organization.id,
+        organizationId: organizationId,
         title: body.title.trim(),
         description: body.description?.trim(),
         category: body.category || "OTHER",
@@ -236,7 +237,7 @@ export async function POST(request: Request) {
         createdBy: true,
         assignedTo: true,
       },
-    });
+    }));
 
     return ok({ task }, { status: 201 });
   } catch (err) {

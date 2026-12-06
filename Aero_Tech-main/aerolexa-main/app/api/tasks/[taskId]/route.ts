@@ -1,16 +1,19 @@
 import { ApiError, requireAuth, requireOrganizationRole, assertOrganizationAccess } from "@/lib/auth/guard";
-import { ok, readJsonBody, toErrorResponse } from "@/lib/server/api";
-import { prisma } from "@/lib/db";
 import { notify, type NotificationInput } from "@/lib/server/activity";
+import { ok, readJsonBody, toErrorResponse } from "@/lib/server/api";
 import { validateStatusTransition, canTaskBeCompleted, canTaskBeCancelled, canTaskBeArchived } from "@/lib/server/task-utils";
+import { withTenantDb } from "@/lib/server/tenant-db";
 
 export const dynamic = "force-dynamic";
 
 /** GET /api/tasks/[taskId] - Get task details */
 export async function GET(
   request: Request,
-  { params }: { params: { taskId: string } }
+  { params }: { params: Promise<{ taskId: string }> }
 ) {
+  // Next.js 15 hands route params in as a promise.
+  const { taskId } = await params;
+
   try {
     const ctx = await requireAuth();
 
@@ -18,8 +21,10 @@ export async function GET(
       throw new ApiError(400, "NO_ORGANIZATION", "Create an organization first.");
     }
 
-    const task = await prisma.task.findFirst({
-      where: { id: params.taskId, organizationId: ctx.organization.id },
+    const organizationId = ctx.organization.id;
+
+    const task = await withTenantDb(ctx, (db) => db.task.findFirst({
+      where: { id: taskId, organizationId: organizationId },
       include: {
         organization: true,
         client: true,
@@ -27,7 +32,7 @@ export async function GET(
         createdBy: true,
         assignedTo: true,
       },
-    });
+    }));
 
     if (!task) {
       throw new ApiError(404, "TASK_NOT_FOUND", "Task not found.");
@@ -42,8 +47,11 @@ export async function GET(
 /** PATCH /api/tasks/[taskId] - Update task */
 export async function PATCH(
   request: Request,
-  { params }: { params: { taskId: string } }
+  { params }: { params: Promise<{ taskId: string }> }
 ) {
+  // Next.js 15 hands route params in as a promise.
+  const { taskId } = await params;
+
   try {
     const ctx = await requireAuth();
 
@@ -51,16 +59,18 @@ export async function PATCH(
       throw new ApiError(400, "NO_ORGANIZATION", "Create an organization first.");
     }
 
-    const task = await prisma.task.findFirst({
-      where: { id: params.taskId, organizationId: ctx.organization.id },
-    });
+    const organizationId = ctx.organization.id;
+
+    const task = await withTenantDb(ctx, (db) => db.task.findFirst({
+      where: { id: taskId, organizationId: organizationId },
+    }));
 
     if (!task) {
       throw new ApiError(404, "TASK_NOT_FOUND", "Task not found.");
     }
 
     // Check organization access - ADMIN or OWNER can edit
-    await requireOrganizationRole(ctx, ctx.organization.id, ["ADMIN", "OWNER"]);
+    await requireOrganizationRole(ctx, organizationId, ["ADMIN", "OWNER"]);
 
     const body = await readJsonBody<{
       title?: string;
@@ -144,8 +154,8 @@ export async function PATCH(
       updates.completionNote = body.completionNote;
     }
 
-    const updatedTask = await prisma.task.update({
-      where: { id: params.taskId },
+    const updatedTask = await withTenantDb(ctx, (db) => db.task.update({
+      where: { id: taskId },
       data: updates,
       include: {
         organization: true,
@@ -154,7 +164,7 @@ export async function PATCH(
         createdBy: true,
         assignedTo: true,
       },
-    });
+    }));
 
     // Record activity history
     try {
@@ -182,8 +192,11 @@ export async function PATCH(
 /** POST /api/tasks/[taskId] - Dispatch to task operation based on action */
 export async function POST(
   request: Request,
-  { params }: { params: { taskId: string } }
+  { params }: { params: Promise<{ taskId: string }> }
 ) {
+  // Next.js 15 hands route params in as a promise.
+  const { taskId } = await params;
+
   try {
     const ctx = await requireAuth();
 
@@ -191,9 +204,11 @@ export async function POST(
       throw new ApiError(400, "NO_ORGANIZATION", "Create an organization first.");
     }
 
-    const task = await prisma.task.findFirst({
-      where: { id: params.taskId, organizationId: ctx.organization.id },
-    });
+    const organizationId = ctx.organization.id;
+
+    const task = await withTenantDb(ctx, (db) => db.task.findFirst({
+      where: { id: taskId, organizationId: organizationId },
+    }));
 
     if (!task) {
       throw new ApiError(404, "TASK_NOT_FOUND", "Task not found.");
@@ -219,8 +234,8 @@ export async function POST(
           throw new ApiError(400, "VALIDATION", "Task is already completed. Use reopen operation to change status.");
         }
 
-        const updatedTask = await prisma.task.update({
-          where: { id: params.taskId },
+        const updatedTask = await withTenantDb(ctx, (db) => db.task.update({
+          where: { id: taskId },
           data: {
             status: "COMPLETED",
             completedAt: new Date(),
@@ -233,7 +248,7 @@ export async function POST(
             createdBy: true,
             assignedTo: true,
           },
-        });
+        }));
 
         // Send notification to assignee and organization members
         try {
@@ -247,13 +262,13 @@ export async function POST(
           }
 
           // Notify organization members (excluding the completer)
-          const members = await prisma.organizationMember.findMany({
+          const members = await withTenantDb(ctx, (db) => db.organizationMember.findMany({
             where: {
-              organizationId: ctx.organization.id,
+              organizationId: organizationId,
               userId: { not: ctx.user.id },
             },
             select: { userId: true },
-          });
+          }));
 
           for (const member of members) {
             try {
@@ -279,12 +294,12 @@ export async function POST(
         }
 
         // Check for reopen permission - only admins or owners can reopen
-        await requireOrganizationRole(ctx, ctx.organization.id, ["ADMIN", "OWNER"]);
+        await requireOrganizationRole(ctx, organizationId, ["ADMIN", "OWNER"]);
 
         const reason = body.reason || "No reason provided";
 
-        const updatedTask = await prisma.task.update({
-          where: { id: params.taskId },
+        const updatedTask = await withTenantDb(ctx, (db) => db.task.update({
+          where: { id: taskId },
           data: {
             status: "TODO", // Reopen to TODO status
             completedAt: null,
@@ -298,18 +313,18 @@ export async function POST(
             createdBy: true,
             assignedTo: true,
           },
-        });
+        }));
 
         // Send notification
         try {
           // Notify organization members
-          const members = await prisma.organizationMember.findMany({
+          const members = await withTenantDb(ctx, (db) => db.organizationMember.findMany({
             where: {
-              organizationId: ctx.organization.id,
+              organizationId: organizationId,
               userId: { not: ctx.user.id },
             },
             select: { userId: true },
-          });
+          }));
 
           for (const member of members) {
             try {
@@ -335,8 +350,8 @@ export async function POST(
           throw new ApiError(400, "VALIDATION", `Task cannot be cancelled from status "${task.status}".`);
         }
 
-        const updatedTask = await prisma.task.update({
-          where: { id: params.taskId },
+        const updatedTask = await withTenantDb(ctx, (db) => db.task.update({
+          where: { id: taskId },
           data: {
             status: "CANCELLED",
             cancelledAt: new Date(),
@@ -349,7 +364,7 @@ export async function POST(
             createdBy: true,
             assignedTo: true,
           },
-        });
+        }));
 
         // Send notification
         try {
@@ -363,13 +378,13 @@ export async function POST(
           }
 
           // Notify organization members
-          const members = await prisma.organizationMember.findMany({
+          const members = await withTenantDb(ctx, (db) => db.organizationMember.findMany({
             where: {
-              organizationId: ctx.organization.id,
+              organizationId: organizationId,
               userId: { not: ctx.user.id },
             },
             select: { userId: true },
-          });
+          }));
 
           for (const member of members) {
             try {
@@ -396,10 +411,10 @@ export async function POST(
         }
 
         // Check for archive permission - only admins or owners
-        await requireOrganizationRole(ctx, ctx.organization.id, ["ADMIN", "OWNER"]);
+        await requireOrganizationRole(ctx, organizationId, ["ADMIN", "OWNER"]);
 
-        const updatedTask = await prisma.task.update({
-          where: { id: params.taskId },
+        const updatedTask = await withTenantDb(ctx, (db) => db.task.update({
+          where: { id: taskId },
           data: {
             status: "ARCHIVED",
             archivedAt: new Date(),
@@ -412,18 +427,18 @@ export async function POST(
             createdBy: true,
             assignedTo: true,
           },
-        });
+        }));
 
         // Send notification
         try {
           // Notify organization members
-          const members = await prisma.organizationMember.findMany({
+          const members = await withTenantDb(ctx, (db) => db.organizationMember.findMany({
             where: {
-              organizationId: ctx.organization.id,
+              organizationId: organizationId,
               userId: { not: ctx.user.id },
             },
             select: { userId: true },
-          });
+          }));
 
           for (const member of members) {
             try {
@@ -445,19 +460,19 @@ export async function POST(
 
       case "assign": {
         // Check permission - only admins or owners can reassign
-        await requireOrganizationRole(ctx, ctx.organization.id, ["ADMIN", "OWNER"]);
+        await requireOrganizationRole(ctx, organizationId, ["ADMIN", "OWNER"]);
 
         if (!body.assignedToId) {
           throw new ApiError(400, "VALIDATION", "Assignee ID is required.");
         }
 
         // Validate new assignee is a member of the organization
-        const member = await prisma.organizationMember.findFirst({
+        const member = await withTenantDb(ctx, (db) => db.organizationMember.findFirst({
           where: {
-            organizationId: ctx.organization.id,
+            organizationId: organizationId,
             userId: body.assignedToId,
           },
-        });
+        }));
 
         if (!member) {
           throw new ApiError(400, "VALIDATION", "Assignee is not a member of this organization.");
@@ -466,8 +481,8 @@ export async function POST(
         // Record the reassignment with notification
         const previousAssignee = task.assignedToId;
 
-        const updatedTask = await prisma.task.update({
-          where: { id: params.taskId },
+        const updatedTask = await withTenantDb(ctx, (db) => db.task.update({
+          where: { id: taskId },
           data: {
             assignedToId: body.assignedToId,
           },
@@ -478,7 +493,7 @@ export async function POST(
             createdBy: true,
             assignedTo: true,
           },
-        });
+        }));
 
         // Send notification to new assignee
         try {
@@ -506,13 +521,13 @@ export async function POST(
 
         // Notify organization members
         try {
-          const members = await prisma.organizationMember.findMany({
+          const members = await withTenantDb(ctx, (db) => db.organizationMember.findMany({
             where: {
-              organizationId: ctx.organization.id,
+              organizationId: organizationId,
               userId: { not: ctx.user.id },
             },
             select: { userId: true },
-          });
+          }));
 
           for (const member of members) {
             try {

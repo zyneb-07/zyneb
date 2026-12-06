@@ -1079,7 +1079,7 @@ export const EXPORT_SECTIONS: Section[] = [
  * the only personal-data model outside the section list, and without this it
  * would read as a permanent gap.
  */
-export const PROFILE_MODELS = ["User"];
+export const PROFILE_MODELS = ["User", "Task"];
 
 /**
  * Models deliberately NOT exported, and why.

@@ -30,7 +30,6 @@ datasource db {
   provider = "postgresql"
 }
 
-
 // ---------------------------------------------------------------------------
 // Identity
 // ---------------------------------------------------------------------------
@@ -137,9 +136,9 @@ model ErrorReport {
   resolvedAt DateTime?
 
   // Error severity for triage and reporting.
-  severity String   @default("medium") // critical | high | medium | low
+  severity String @default("medium") // critical | high | medium | low
   // Error category for grouping (e.g., "validation", "auth", "runtime").
-  category String   @default("general")
+  category String @default("general")
   // Free-form tags for flexible filtering and grouping.
   tags     String
 
@@ -194,17 +193,17 @@ model Feedback {
 // set and access is derived from OrganizationMember + ProjectMember roles.
 
 model Organization {
-  id                      String   @id @default(cuid())
+  id                      String            @id @default(cuid())
   name                    String
   gstin                   String?
-  owner                   User?    @relation("OrganizationOwner", fields: [ownerId], references: [id], onDelete: SetNull)
+  owner                   User?             @relation("OrganizationOwner", fields: [ownerId], references: [id], onDelete: SetNull)
   ownerId                 String?
   settings                String? // JSON OrganizationSettings (lib/types.ts)
   /// Last ISO date the weekly partner digest was sent for this firm.
   partnerDigestLastSentOn String?
-  createdAt               DateTime @default(now())
-  gstRegistrations      GstRegistration[]
-  updatedAt               DateTime @updatedAt
+  createdAt               DateTime          @default(now())
+  gstRegistrations        GstRegistration[]
+  updatedAt               DateTime          @updatedAt
 
   members                     OrganizationMember[]
   engagements                 Engagement[]
@@ -216,6 +215,7 @@ model Organization {
   accounts                    Account[]
   reviewRequests              ReviewRequest[]
   reviewComments              ReviewComment[]
+  tasks                       Task[]
 
   @@index([name])
 }
@@ -225,44 +225,45 @@ model Organization {
 // engagements. Client records are never deleted when referenced by engagements
 // or financial records — they are archived instead.
 model Client {
-  id                     String       @id @default(cuid())
-  organizationId           String
-  organization             Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  id                   String       @id @default(cuid())
+  organizationId       String
+  organization         Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   /// Legal business name as registered with the tax authority.
-  name                   String
+  name                 String
   /// Trade name or brand name, if different from legal name.
-  tradeName              String?
+  tradeName            String?
   /// Business structure type.
-  businessType           String       // PVT_LTD | LLP | PROPRIETORSHIP | PARTNERSHIP | OTHER
+  businessType         String // PVT_LTD | LLP | PROPRIETORSHIP | PARTNERSHIP | OTHER
   /// Primary contact person for the client relationship.
-  primaryContactPerson   String?
+  primaryContactPerson String?
   /// Email address of the primary contact.
-  email                  String?
+  email                String?
   /// Phone number of the primary contact (E.164 format, optional).
-  phoneNumber            String?
+  phoneNumber          String?
   /// Full address of the client's registered office / principal place of business.
-  address                String?
+  address              String?
   /// State / province of the client's operations.
-  state                  String?
+  state                String?
   /// Country of the client's operations (default: "IN").
-  country                String?   @default("IN")
+  country              String?      @default("IN")
   /// Internal client reference code used by the firm.
-  clientReference        String?
+  clientReference      String?
   /// Client status tracking.
-  status                 String       @default("ACTIVE") // ACTIVE | INACTIVE | ARCHIVED
+  status               String       @default("ACTIVE") // ACTIVE | INACTIVE | ARCHIVED
   /// Financial year associated with this client (e.g. "2024-25").
-  financialYear          String?
+  financialYear        String?
   /// Created at timestamp.
-  createdAt              DateTime     @default(now())
+  createdAt            DateTime     @default(now())
   /// Last updated at timestamp.
-  updatedAt              DateTime     @updatedAt
+  updatedAt            DateTime     @updatedAt
 
   /// Engagements associated with this client.
-  engagements            Engagement[]
+  engagements      Engagement[]
   /// GST registrations associated with this client.
-  gstRegistrations       GstRegistration[]
+  gstRegistrations GstRegistration[]
   /// Review requests raised against this client's engagements.
-  reviewRequests         ReviewRequest[]
+  reviewRequests   ReviewRequest[]
+  tasks            Task[]
 
   @@index([organizationId, status])
   @@index([organizationId, financialYear])
@@ -272,35 +273,35 @@ model Client {
 // GST Registration (GSTIN) representing a single tax registration for a Client.
 // A Client may have multiple GST registrations across different states or business verticals.
 model GstRegistration {
-  id                     String       @id @default(cuid())
-  organizationId           String
-  organization             Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  id                String       @id @default(cuid())
+  organizationId    String
+  organization      Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   /// The client this GST registration belongs to.
-  clientId               String
-  client                   Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  clientId          String
+  client            Client       @relation(fields: [clientId], references: [id], onDelete: Cascade)
   /// The GST entity this registration belongs to.
-  gstEntity              GstEntity? @relation(fields: [gstEntityId], references: [id], onDelete: SetNull)
-  gstEntityId            String?
+  gstEntity         GstEntity?   @relation(fields: [gstEntityId], references: [id], onDelete: SetNull)
+  gstEntityId       String?
   /// GSTIN number (15 characters: state code + PAN + check character).
-  gstin                  String       // format: ^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][0-9A-Z]{3}$
+  gstin             String // format: ^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][0-9A-Z]{3}$
   /// State where the registration is effective.
-  state                  String
+  state             String
   /// Registration type (e.g. Regular, Composition, Casual).
-  registrationType       String       // REGULAR | COMPOSITION | CASUAL
+  registrationType  String // REGULAR | COMPOSITION | CASUAL
   /// Legal business name as on the GST certificate.
-  legalBusinessName      String
+  legalBusinessName String
   /// Trade name used in business, if different from legal name.
-  tradeName              String?
+  tradeName         String?
   /// Effective start date of the registration.
-  effectiveFrom          DateTime?
+  effectiveFrom     DateTime?
   /// Optional end date if the registration has been surrendered.
-  effectiveTo            DateTime?
+  effectiveTo       DateTime?
   /// Registration status.
-  status                 String       @default("ACTIVE") // ACTIVE | INACTIVE | SURRENDERED
+  status            String       @default("ACTIVE") // ACTIVE | INACTIVE | SURRENDERED
   /// Created at timestamp.
-  createdAt              DateTime     @default(now())
+  createdAt         DateTime     @default(now())
   /// Last updated at timestamp.
-  updatedAt              DateTime     @updatedAt
+  updatedAt         DateTime     @updatedAt
 
   @@unique([organizationId, gstin])
   @@index([organizationId, clientId])
@@ -335,7 +336,7 @@ model Engagement {
   /// Optional link to a Client entity for explicit client tracking.
   /// Existing engagements without a clientId continue to work without disruption.
   clientId           String?
-  client             Client? @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  client             Client?      @relation(fields: [clientId], references: [id], onDelete: SetNull)
   status             String       @default("ACTIVE") // ACTIVE | PAUSED | ARCHIVED
   description        String?
   // Jurisdiction-aware handling: which country's practice, retention and
@@ -382,6 +383,7 @@ model Engagement {
   eliminationEntries              EliminationEntry[]
   reviewRequests                  ReviewRequest[]
   reviewComments                  ReviewComment[]
+  tasks                           Task[]
 
   @@unique([organizationId, code])
   @@index([organizationId])
@@ -1082,54 +1084,54 @@ model ComplianceEvent {
 // corrections requested → resubmitted → approved → recorded in engagement history.
 //
 model ReviewRequest {
-  id                      String     @id @default(cuid())
-  organizationId           String
-  organization             Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  engagementId            String
-  engagement               Engagement @relation(fields: [engagementId], references: [id], onDelete: Cascade)
-  clientId                String?
-  client                   Client? @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  id                 String          @id @default(cuid())
+  organizationId     String
+  organization       Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  engagementId       String
+  engagement         Engagement      @relation(fields: [engagementId], references: [id], onDelete: Cascade)
+  clientId           String?
+  client             Client?         @relation(fields: [clientId], references: [id], onDelete: SetNull)
   /// Reference to the reviewable artifact (e.g. a deliverable version ID,
   /// working paper ID, compliance filing run ID, or similar).
-  artifactId              String
+  artifactId         String
   /// Type of the reviewable artifact (deliverable | workingPaper | complianceFiling | engagementChangeRequest | other).
-  artifactType            String // deliverable | workingPaper | complianceFiling | engagementChangeRequest | other
+  artifactType       String // deliverable | workingPaper | complianceFiling | engagementChangeRequest | other
   /// Immutable snapshot reference (version, UDIN, or similar) that this
   /// review is associated with. The review remains tied to this version.
-  versionReference        String?
+  versionReference   String?
   /// Current review status.
-  status                  String     @default("DRAFT") // DRAFT | SUBMITTED_FOR_REVIEW | REVIEW_IN_PROGRESS | CHANGES_REQUESTED | RESUBMITTED | APPROVED | REJECTED | WITHDRAWN | ARCHIVED
+  status             String          @default("DRAFT") // DRAFT | SUBMITTED_FOR_REVIEW | REVIEW_IN_PROGRESS | CHANGES_REQUESTED | RESUBMITTED | APPROVED | REJECTED | WITHDRAWN | ARCHIVED
   /// User who submitted the request.
-  submittedById           String?
+  submittedById      String?
   /// Assigned reviewer (plain reference — resolved through EngagementMember
   /// authorization, never trusted as an access grant).
-  assignedReviewerId      String?
+  assignedReviewerId String?
   /// Optional partner/approver assigned to the review.
-  assignedPartnerId       String?
+  assignedPartnerId  String?
   /// Submission timestamp.
-  submittedAt             DateTime?
+  submittedAt        DateTime?
   /// Review start timestamp (when a reviewer begins the review).
-  reviewedAt              DateTime?
+  reviewedAt         DateTime?
   /// Decision timestamp (when a final decision is made).
-  decidedAt               DateTime?
+  decidedAt          DateTime?
   /// Due date for the review.
-  dueDate                 DateTime?
+  dueDate            DateTime?
   /// Priority level where applicable.
-  priority                String?    // HIGH | MEDIUM | LOW
+  priority           String? // HIGH | MEDIUM | LOW
   /// Review instructions for the assigned reviewer.
-  reviewInstructions      String?
+  reviewInstructions String?
   /// Final decision reason (for APPROVED or REJECTED decisions).
-  decisionReason          String?
+  decisionReason     String?
   /// Created and updated timestamps.
-  createdAt               DateTime   @default(now())
-  updatedAt               DateTime   @updatedAt
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+  /// Review comments for this request.
+  reviewComments     ReviewComment[]
 
   @@index([organizationId, status])
   @@index([engagementId, status])
   @@index([artifactType, status])
   @@index([submittedById])
-  /// Review comments for this request.
-  reviewComments          ReviewComment[]
 }
 
 // ---------------------------------------------------------------------------
@@ -1141,43 +1143,44 @@ model ReviewRequest {
 // ---------------------------------------------------------------------------
 
 model ReviewComment {
-  id                       String     @id @default(cuid())
-  organizationId           String
-  organization             Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  engagementId            String
-  engagement               Engagement @relation(fields: [engagementId], references: [id], onDelete: Cascade)
-  reviewRequestId        String
-  reviewRequest            ReviewRequest @relation(fields: [reviewRequestId], references: [id], onDelete: Cascade)
+  id                  String        @id @default(cuid())
+  organizationId      String
+  organization        Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  engagementId        String
+  engagement          Engagement    @relation(fields: [engagementId], references: [id], onDelete: Cascade)
+  reviewRequestId     String
+  reviewRequest       ReviewRequest @relation(fields: [reviewRequestId], references: [id], onDelete: Cascade)
   /// Author of the comment.
-  authorId                String?
-  author                   User?   @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  authorId            String?
+  author              User?         @relation(fields: [authorId], references: [id], onDelete: SetNull)
   /// Comment text.
-  text                    String
+  text                String
   /// Comment category.
-  category                String     @default("OTHER") // DATA_ISSUE | RECONCILIATION_ISSUE | SUPPORTING_EVIDENCE | REPORTING_ISSUE | COMPLIANCE_REVIEW | OTHER
+  category            String        @default("OTHER") // DATA_ISSUE | RECONCILIATION_ISSUE | SUPPORTING_EVIDENCE | REPORTING_ISSUE | COMPLIANCE_REVIEW | OTHER
   /// Severity or priority where supported.
-  severity                String?    // HIGH | MEDIUM | LOW
+  severity            String? // HIGH | MEDIUM | LOW
   /// Reference to the affected artifact, section or record where possible.
-  artifactReference       String?
+  artifactReference   String?
   /// Section or identifier within the artifact (e.g. working paper ref, schedule number).
-  sectionReference        String?
+  sectionReference    String?
   /// Created timestamp.
-  createdAt               DateTime   @default(now())
+  createdAt           DateTime      @default(now())
   /// Resolved timestamp (when a comment is addressed, if applicable).
-  resolvedAt              DateTime?
+  resolvedAt          DateTime?
   /// Resolution metadata (e.g. whether the issue was addressed).
-  resolutionMetadata      String? // JSON
+  resolutionMetadata  String? // JSON
   /// Whether the comment has been resolved.
-  isResolved              Boolean    @default(false)
+  isResolved          Boolean       @default(false)
   /// Edits to comments must preserve the required audit history.
   /// The original text and timestamp are preserved; edits append a new
   /// version rather than replacing the original.
-  originalText            String?
-  originalCreatedAt       DateTime?
+  originalText        String?
+  originalCreatedAt   DateTime?
   /// Engagement member role of the author at the time of commenting.
-  authorRoleAtComment     String?    // PARTNER | MANAGER | REVIEWER | SENIOR | ASSISTANT | AUDITOR
+  authorRoleAtComment String? // PARTNER | MANAGER | REVIEWER | SENIOR | ASSISTANT | AUDITOR
   /// Created at timestamp on the organization.
-  createdAtOrg            DateTime   @default(now())
+  createdAtOrg        DateTime      @default(now())
+
   @@index([engagementId, createdAt])
   @@index([reviewRequestId, createdAt])
   @@index([authorId])
@@ -1262,6 +1265,55 @@ model User {
   searchQueryLogs     SearchQueryLog[]
   statuteSources      StatuteSource[]
   statuteRuleVersions StatutoryRuleVersion[]
+  assignedTasks       Task[]                 @relation("TaskAssignee")
+  createdTasks        Task[]                 @relation("TaskCreator")
+  completedTasks      Task[]                 @relation("TaskCompleter")
+  archivedTasks       Task[]                 @relation("TaskArchiver")
+  cancelledTasks      Task[]                 @relation("TaskCanceller")
+}
+
+/// A firm task (follow-up, compliance action, review step). Organization-scoped
+/// and optionally linked to a client/engagement; assignee and lifecycle actors
+/// are firm users so the audit trail can name who did what.
+model Task {
+  id                  String       @id @default(cuid())
+  organizationId      String
+  organization        Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  title               String
+  description         String?
+  category            String       @default("OTHER")
+  priority            String       @default("NORMAL")
+  status              String       @default("TODO")
+  clientId            String?
+  client              Client?      @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  engagementId        String?
+  engagement          Engagement?  @relation(fields: [engagementId], references: [id], onDelete: SetNull)
+  assignedToId        String?
+  assignedTo          User?        @relation("TaskAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+  createdById         String
+  createdBy           User         @relation("TaskCreator", fields: [createdById], references: [id], onDelete: Cascade)
+  completedById       String?
+  completedBy         User?        @relation("TaskCompleter", fields: [completedById], references: [id], onDelete: SetNull)
+  archivedById        String?
+  archivedBy          User?        @relation("TaskArchiver", fields: [archivedById], references: [id], onDelete: SetNull)
+  cancelledById       String?
+  cancelledBy         User?        @relation("TaskCanceller", fields: [cancelledById], references: [id], onDelete: SetNull)
+  additionalAssignees String?
+  startDate           DateTime?
+  dueDate             DateTime?
+  completedAt         DateTime?
+  archivedAt          DateTime?
+  cancelledAt         DateTime?
+  blockReason         String?
+  completionNote      String?
+  createdAt           DateTime     @default(now())
+  updatedAt           DateTime     @updatedAt
+
+  @@index([organizationId, status])
+  @@index([assignedToId, status])
+  @@index([dueDate])
+  @@index([clientId])
+  @@index([engagementId])
 }
 
 model VerificationToken {

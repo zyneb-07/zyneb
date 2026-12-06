@@ -41,6 +41,15 @@ const nextConfig = {
     // webpack + type-check worker pool so `next build` stays under the box's
     // commit/phys-memory ceiling instead of being OOM-killed mid-compile.
     cpus: 1,
+    // Disable the default webpack build worker so compilation stays in the
+    // main process. On this 8 GB CI box the forked worker gets OOM-killed
+    // mid-build; keeping it in one process avoids the worker‑termination
+    // cycle that triggers SIGTERM after ~2 minutes.
+    // (next 15 enables the worker by default when no custom webpack config
+    // is present; turning it off keeps the entire compile in a single node
+    // process, which fits in the 8 GB ceiling alongside type-check and
+    // post-processing.)
+    webpackBuildWorker: false,
     // instrumentation.js boots by default in Next 15 — no hook flag needed.
   },
 

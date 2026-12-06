@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { PageHeader } from "@/components/layout/page-header";
 import { ReviewDetail } from "@/components/practice/review-detail";
 import { requirePageAuth } from "@/lib/auth/guard";
@@ -34,9 +36,9 @@ export default async function ReviewDetailPage({
         ) : (
           <p className="text-sm text-muted-foreground">
             This review needs its engagement context. Open it from the{" "}
-            <a className="underline" href="/reviews">
+            <Link className="underline" href="/reviews">
               reviews workspace
-            </a>
+            </Link>
             .
           </p>
         )}

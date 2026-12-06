@@ -73,7 +73,10 @@ describe("migration contract", () => {
     // 60 = +the ledger/COA, multi-entity consolidation and marketplace tables.
     // 61 = +compliance evidence.
     // 62 = +the standalone worker heartbeat (OPS-07).
-    expect(countDirs(path.join(prismaDir, "migrations-sqlite"))).toBe(62);
+    // 63 = +review requests/comments.
+    // 64 = +client and billing usage tables.
+    // 65 = +the Task model the tasks API already used.
+    expect(countDirs(path.join(prismaDir, "migrations-sqlite"))).toBe(65);
   });
 
   it("the postgres set keeps its idempotent whole-schema baseline", () => {
