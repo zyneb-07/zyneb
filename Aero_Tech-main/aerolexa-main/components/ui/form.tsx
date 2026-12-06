@@ -96,7 +96,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         id={id}
         aria-invalid={!!error}
         aria-describedby={error ? undefined : helper ? undefined : undefined}
-        className={cn(fieldClasses(!!error), "h-9", className)}
+        className={cn(fieldClasses(!!error), "h-10", className)}
         {...rest}
       />
     </Field>
@@ -144,7 +144,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
         ref={ref}
         id={id}
         aria-invalid={!!error}
-        className={cn(fieldClasses(!!error), "h-9 appearance-none bg-no-repeat pr-8", className)}
+        className={cn(fieldClasses(!!error), "h-10 appearance-none bg-no-repeat pr-8", className)}
         style={{
           backgroundImage:
             "url(\"data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")",
@@ -181,7 +181,7 @@ export function Checkbox({
         type="checkbox"
         checked={checked}
         onChange={(e) => onChange?.(e.target.checked)}
-        className="mt-0.5 size-4 shrink-0 rounded accent-[#5AA8AA]"
+        className={cn("mt-0.5 size-4 shrink-0 rounded accent-accent", className)}
         {...rest}
       />
       <span>

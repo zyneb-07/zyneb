@@ -146,8 +146,7 @@ export function WhatIfPanel({
                 value={pct}
                 onChange={(e) => setPct(Number(e.target.value))}
                 aria-label="Percentage change to apply"
-                className="h-2 flex-1 cursor-pointer accent-[#5AA8AA]"
-              />
+                className="h-2 flex-1 cursor-pointer accent-accent"              />
               <Plus aria-hidden className="size-4 shrink-0 text-muted" />
             </span>
           </label>

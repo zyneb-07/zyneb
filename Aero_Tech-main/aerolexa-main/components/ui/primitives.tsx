@@ -38,14 +38,22 @@ export function CardFooter({ className, ...rest }: HTMLAttributes<HTMLDivElement
 
 export type BadgeVariant = "default" | "accent" | "info" | "warning" | "critical" | "success" | "outline" | "amber";
 
+/* Every tint is a theme utility (`bg-info/12`), never an arbitrary bracket
+   value wrapping a raw channel token: `--info` holds a bare `r g b` triplet, so
+   such a value compiles to `background-color: var(--info)/12`, which is not a
+   colour and is silently dropped — the badge rendered with no tint at all. The
+   theme utilities resolve `rgb(var(--info))` first and then mix the opacity, and
+   every label colour is a token whose contrast is pinned in
+   __tests__/unit/ui-materials.test.ts. Do not quote the old bracket class in
+   comments: Tailwind scans this file as text and would re-emit it. */
 const badgeVariants: Record<BadgeVariant, string> = {
-  default: "bg-surface-2 text-muted border border-line",
-  accent: "bg-accent/12 text-accent-strong dark:text-[#7FC6C8] border border-accent/30",
-  info: "bg-[#3D9BE9]/12 text-[#1E6FB5] dark:text-[#6FB8F0] border border-[#3D9BE9]/30",
-  warning: "bg-[#F08A5D]/12 text-[#B85C22] dark:text-[#F5A878] border border-[#F08A5D]/30",
-  critical: "bg-[#E8637A]/12 text-[#B93A52] dark:text-[#F08A9B] border border-[#E8637A]/30",
-  success: "bg-[#58B368]/12 text-[#2E7D46] dark:text-[#7ED096] border border-[#58B368]/30",
-  amber: "bg-amber/15 text-amber border border-amber/40",
+  default: "bg-surface-2 text-neutral-foreground border border-line",
+  accent: "bg-accent/12 text-accent-strong border border-accent/30",
+  info: "bg-info/12 text-info-foreground border border-info/30",
+  warning: "bg-warning/12 text-warning-foreground border border-warning/30",
+  critical: "bg-danger/12 text-danger-foreground border border-danger/30",
+  success: "bg-success/12 text-success-foreground border border-success/30",
+  amber: "bg-amber/15 text-amber-foreground dark:text-amber border border-amber/40",
   outline: "border border-line text-muted",
 };
 
@@ -95,10 +103,10 @@ export function Avatar({ name, size = 32, className }: { name: string; size?: nu
     .slice(0, 2)
     .join("")
     .toUpperCase();
-  const palette = ["#5AA8AA", "#7C5CFF", "#3D9BE9", "#E8637A", "#58B368", "#F08A5D"];
+  const palette = ["#218C83", "#7C5CFF", "#3D9BE9", "#E8637A", "#58B368", "#F08A5D"];
   let h = 0;
   for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
-  const bg = palette[h % palette.length] ?? "#5AA8AA";
+  const bg = palette[h % palette.length] ?? "#218C83";
   return (
     <span
       aria-hidden
@@ -144,9 +152,9 @@ export function Logo({ className, compact = false }: { className?: string; compa
         className="flex size-7 items-center justify-center rounded-md bg-accent/15 ring-1 ring-accent/40"
       >
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden>
-          <path d="M2 13V8.5" stroke="#5AA8AA" strokeWidth="2" strokeLinecap="round" />
-          <path d="M6 13V3.5" stroke="#7FC6C8" strokeWidth="2" strokeLinecap="round" />
-          <path d="M10 13V6" stroke="#5AA8AA" strokeWidth="2" strokeLinecap="round" />
+          <path d="M2 13V8.5" stroke="#218C83" strokeWidth="2" strokeLinecap="round" />
+          <path d="M6 13V3.5" stroke="#4DB8AE" strokeWidth="2" strokeLinecap="round" />
+          <path d="M10 13V6" stroke="#218C83" strokeWidth="2" strokeLinecap="round" />
           <path d="M14 13V2" stroke="#FFB400" strokeWidth="2" strokeLinecap="round" />
         </svg>
       </span>
