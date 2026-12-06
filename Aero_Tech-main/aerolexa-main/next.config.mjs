@@ -18,7 +18,7 @@ const nextConfig = {
   // esbuild is loaded at runtime by lib/engine/training-worker.ts to bundle the
   // worker entry: keep it external so webpack does not try to inline its native
   // binary, and so the import stays a plain runtime import.
-  //
+  //.
   // `playwright` is here for the same reason: lib/export/pdf.ts and
   // lib/server/visual-render.ts import it at runtime to drive the export
   // browser, and every API route that renders a PDF or a still reaches those
@@ -36,11 +36,23 @@ const nextConfig = {
     // stylesheet <link> into a media="print" lazy-load and cannot handle
     // App Router streaming — the result is unstyled HTML in production.
     // Verified upstream: vercel/next.js discussion #59989.
-    //
+    //.
     // Constrained build machines (2 vCPU / tight RAM, no swap): serialise the
     // webpack + type-check worker pool so `next build` stays under the box's
     // commit/phys-memory ceiling instead of being OOM-killed mid-compile.
+    // (next 15 enables the default webpack build worker; turning it off keeps the
+    // entire compile in a single node process, which fits in the 8 GB ceiling
+    // alongside type-check and post-processing.)
     cpus: 1,
+    // Disable the default webpack build worker so compilation stays in the
+    // main process. On this 8 GB CI box the forked worker gets OOM-killed
+    // mid-build; keeping it in one process avoids the worker‑termination
+    // cycle that triggers SIGTERM after ~2 minutes.
+    // (next 15 enables the worker by default when no custom webpack config
+    // is present; turning it off keeps the entire compile in a single node
+    // process, which fits in the 8 GB ceiling alongside type-check and
+    // post-processing.)
+    webpackBuildWorker: false,
     // instrumentation.js boots by default in Next 15 — no hook flag needed.
   },
 
@@ -62,7 +74,7 @@ const nextConfig = {
     deviceSizes: [640, 768, 1024, 1280, 1536, 2048],
     imageSizes: [16, 32, 48, 64, 96, 128, 256],
     dangerouslyAllowSVG: true,
-    contentSecurityPolicy: "default-src 'self'; img-src 'self' data: https:; style-src 'unsafe-inline';",
+    contentSecurityPolicy: "default-src 'self'; img-src 'self' data: https:; style-src 'unsafe-inline'",
   },
 
   // === Bundle analysis ===
@@ -110,19 +122,6 @@ const nextConfig = {
     ];
   },
 };
-
-// PWA note: public/sw.js is the ONE service worker for this app, registered from
-// the root layout. Its caching contract (never cache /api, /me, /auth; precache
-// only the offline shell + icons) is asserted by __tests__/unit/pwa-offline.test.ts,
-// because serving a cached analytics number as if it were live is the one thing
-// this product must never do.
-//
-// A next-pwa (workbox GenerateSW) integration was tried here and rolled back: its
-// `register: true` registered a SECOND worker at scope "/" (the generated
-// `sw-custom.js`) whose `/api/` runtime rule was NetworkFirst + 24h cache — i.e.
-// exactly the stale-number failure the contract forbids. If workbox precaching is
-// ever wanted, make the generated worker the only worker and move the contract
-// test onto it in the same change.
 
 export default withBundleAnalyzer({
   enabled: process.env.ANALYZE === "true",

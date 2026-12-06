@@ -1,9 +1,10 @@
 "use client";
 
+import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { useParams, useSearchParams, useRouter } from "react-router-dom";
+
+import { useToast } from "@/components/ui/overlays";
 import { useAuth } from "@/lib/auth/context";
-import { useToast } from "@/components/ui/use-toast";
 
 interface Task {
   id: string;
@@ -113,7 +114,7 @@ export default function MyTasksPage() {
         if (filters.search) query.append("search", filters.search);
         query.append("page", String(pagination.currentPage));
 
-        const response = await fetch(`/api/tasks/my-tasks?${query.toString()}`, {
+        const response = await fetch(`/api/tasks?${query.toString()}`, {
           credentials: "include",
         });
 
@@ -169,8 +170,9 @@ export default function MyTasksPage() {
           setActivity(payload.activities);
         }
       } catch (err) {
+        // The activity trail has no endpoint yet; a missing one must not take
+        // the whole page down, so it renders the empty state instead.
         if (!cancelled) {
-          setError(err instanceof Error ? err.message : "Failed to load activity");
           setActivity([]);
         }
       } finally {
@@ -192,6 +194,8 @@ export default function MyTasksPage() {
   }, [taskId, ctx, pagination.currentPage]);
 
   const loadMyTasks = async () => {
+    // Runs outside the effect's cancellation scope, so it owns its flag.
+    const cancelled = false;
     if (!ctx?.organization?.id) return;
 
     setLoading(true);
@@ -206,7 +210,7 @@ export default function MyTasksPage() {
       if (filters.engagementId) query.append("engagementId", filters.engagementId);
       query.append("page", String(pagination.currentPage));
 
-      const response = await fetch(`/api/tasks/my-tasks?${query.toString()}`, {
+      const response = await fetch(`/api/tasks?${query.toString()}`, {
         credentials: "include",
       });
 
@@ -240,6 +244,8 @@ export default function MyTasksPage() {
   };
 
   const loadTaskDetailAndActivity = async () => {
+    // Runs outside the effect's cancellation scope, so it owns its flag.
+    const cancelled = false;
     if (!ctx?.organization?.id) return;
 
     setLoading(true);
@@ -369,22 +375,22 @@ export default function MyTasksPage() {
             className="border rounded px-2 py-1 text-sm"
           >
             <option value="">All Statuses</option>
-            <option value="TODO" {...filters.status === "TODO" && "selected"}>
+            <option value="TODO" selected={filters.status === "TODO"}>
               TODO
             </option>
-            <option value="IN_PROGRESS" {...filters.status === "IN_PROGRESS" && "selected"}>
+            <option value="IN_PROGRESS" selected={filters.status === "IN_PROGRESS"}>
               IN_PROGRESS
             </option>
-            <option value="BLOCKED" {...filters.status === "BLOCKED" && "selected"}>
+            <option value="BLOCKED" selected={filters.status === "BLOCKED"}>
               BLOCKED
             </option>
-            <option value="COMPLETED" {...filters.status === "COMPLETED" && "selected"}>
+            <option value="COMPLETED" selected={filters.status === "COMPLETED"}>
               COMPLETED
             </option>
-            <option value="CANCELLED" {...filters.status === "CANCELLED" && "selected"}>
+            <option value="CANCELLED" selected={filters.status === "CANCELLED"}>
               CANCELLED
             </option>
-            <option value="ARCHIVED" {...filters.status === "ARCHIVED" && "selected"}>
+            <option value="ARCHIVED" selected={filters.status === "ARCHIVED"}>
               ARCHIVED
             </option>
           </select>
@@ -397,16 +403,16 @@ export default function MyTasksPage() {
             className="border rounded px-2 py-1 text-sm"
           >
             <option value="">All Priorities</option>
-            <option value="LOW" {...filters.priority === "LOW" && "selected"}>
+            <option value="LOW" selected={filters.priority === "LOW"}>
               LOW
             </option>
-            <option value="NORMAL" {...filters.priority === "NORMAL" && "selected"}>
+            <option value="NORMAL" selected={filters.priority === "NORMAL"}>
               NORMAL
             </option>
-            <option value="HIGH" {...filters.priority === "HIGH" && "selected"}>
+            <option value="HIGH" selected={filters.priority === "HIGH"}>
               HIGH
             </option>
-            <option value="URGENT" {...filters.priority === "URGENT" && "selected"}>
+            <option value="URGENT" selected={filters.priority === "URGENT"}>
               URGENT
             </option>
           </select>
@@ -560,14 +566,14 @@ export default function MyTasksPage() {
               )}
             </div>
 
-            {ctx.organizationRole === "OWNER" || ctx.organizationRole === "ADMIN"} && (
+            {ctx?.organizationRole === "OWNER" || ctx?.organizationRole === "ADMIN"} && (
               <div className="mt-2 flex gap-1">
                 <button
                   onClick={() => {
                     toast({
                       title: "Task actions",
-                      description: `Open task ${task.id} for editing`,
-                      variant: "default",
+                      message: `Open task ${task.id} for editing`,
+                      type: "info",
                     });
                   }}
                   className="border rounded px-2 py-1 text-xs text-blue-600 hover:text-blue-800"

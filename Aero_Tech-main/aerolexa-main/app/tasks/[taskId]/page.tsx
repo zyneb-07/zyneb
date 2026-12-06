@@ -1,13 +1,14 @@
 "use client";
 
+import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { useParams, useSearchParams, useRouter } from "react-router-dom";
+
+import { useToast } from "@/components/ui/overlays";
 import { useAuth } from "@/lib/auth/context";
-import { api } from "@/lib/api";
-import { useToast } from "@/components/ui/use-toast";
 
 interface Task {
   id: string;
+  assignedToId?: string | null;
   title: string;
   description?: string;
   category?: string;
@@ -139,8 +140,9 @@ export default function TaskDetailPage() {
           setActivity(payload.activities);
         }
       } catch (err) {
+        // The activity trail has no endpoint yet; a missing one must not take
+        // the whole task page down, so it renders the empty state instead.
         if (!cancelled) {
-          setError(err instanceof Error ? err.message : "Failed to load activity");
           setActivity([]);
         }
       } finally {
@@ -413,15 +415,15 @@ export default function TaskDetailPage() {
                 // TODO: Call API to update status
                 toast({
                   title: "Status update",
-                  description: `Task status would be updated to ${newStatus}`,
-                  variant: "default",
+                  message: `Task status would be updated to ${newStatus}`,
+                  type: "info",
                 });
                 // router.push(`/tasks/${taskId}?status=${newStatus}`);
               } else {
                 toast({
                   title: "Invalid transition",
-                  description: `Cannot transition from ${task.status} to ${newStatus}`,
-                  variant: "destructive",
+                  message: `Cannot transition from ${task.status} to ${newStatus}`,
+                  type: "error",
                 });
               }
             }}
