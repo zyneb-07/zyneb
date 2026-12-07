@@ -198,7 +198,7 @@ export function AppShell({
         className={cn(
           "fixed inset-y-0 left-0 z-30 hidden flex-col border-r border-line bg-surface",
           "transition-[width] duration-200 ease-out motion-reduce:transition-none md:flex motion-reduce:duration-100",
-          "w-64 md:w-68",
+          collapsed ? "w-[72px]" : "w-64",
         )}
       >
         <div

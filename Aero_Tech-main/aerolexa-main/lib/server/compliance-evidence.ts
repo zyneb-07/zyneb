@@ -34,7 +34,7 @@ export const complianceEvidenceInputSchema = z
     payload: z.unknown(),
     response: z.unknown().optional(),
     artifacts: z.array(z.unknown()).optional(),
-    verification: z.record(z.unknown()).optional(),
+    verification: z.record(z.string(), z.unknown()).optional(),
   })
   .strict();
 

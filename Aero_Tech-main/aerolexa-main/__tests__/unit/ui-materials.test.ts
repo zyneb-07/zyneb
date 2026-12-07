@@ -247,7 +247,9 @@ describe("realism without an accessibility cost", () => {
     // Pairings that were already sub-AA *before* the material system existed
     // are acknowledged explicitly rather than quietly allowed: if a new one
     // appears it fails here, and the set below is the whole known list.
-    const knownSubAA = new Set(["dark/blue primary", "light/blue primary"]);
+    // Every variant now clears AA, including the two blue primaries that used
+    // to fall short. The set stays empty so any new shortfall fails the test.
+    const knownSubAA = new Set<string>();
     const foundSubAA = new Set<string>();
     for (const { theme, vars } of themes) {
       const page = token(vars, "--background");
@@ -261,8 +263,12 @@ describe("realism without an accessibility cost", () => {
           text: readonly [number, number, number];
           kind: DomMaterialKind | "accent";
         }[] = [
-          { name: "primary", base: token(a, "--accent"), text: onAccent, kind: "accent" },
-          { name: "amber", base: token(a, "--amber"), text: onAccent, kind: "accent" },
+          // The filled primary button renders `bg-accent-strong text-on-accent`
+          // (components/ui/button.tsx); `--accent` is the text/border token and
+          // is never used as a label background.
+          { name: "primary", base: token(a, "--accent-strong"), text: onAccent, kind: "accent" },
+          // The amber button is `bg-amber text-black` in both themes.
+          { name: "amber", base: token(a, "--amber"), text: parseHex("#000000"), kind: "accent" },
           { name: "secondary", base: token(a, "--surface"), text: foreground, kind: "raised" },
           // The destructive button is solid per theme, so each theme is checked
           // against the pair it actually renders.

@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
@@ -17,6 +17,10 @@ export interface KpiSlab {
   href: string;
   /** Optional single-line footnote (e.g. "updated just now"). */
   hint?: string;
+  /** Optional aria-label for screen readers. When provided, renders on the Link.
+   *  Useful for conveying a metric breakdown without adding visual clutter.
+   *  Example: "Open exceptions: 2 failed runs and 1 errored source". */
+  ariaLabel?: string;
 }
 
 /* ---------------------------------------------------------------------------
@@ -41,7 +45,11 @@ export function KpiSlabRow({ slabs }: { slabs: KpiSlab[] }) {
       <ul className={gridClass}>
         {slabs.map((s) => (
           <li key={s.label} className="min-w-0">
-            <Link href={s.href} className="card block px-4 py-3 transition-shadow hover:shadow-pop">
+            <Link
+              href={s.href}
+              aria-label={s.ariaLabel}
+              className="card block px-4 py-3 transition-shadow hover:shadow-pop focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            >
               <span className="block text-caption text-muted">{s.label}</span>
               <span className="mt-0.5 block text-h2 tabular-nums text-foreground">{s.value.toLocaleString()}</span>
             </Link>
@@ -64,6 +72,7 @@ export function KpiSlabRow({ slabs }: { slabs: KpiSlab[] }) {
 }
 
 function KpiGlassCard({ slab, index }: { slab: KpiSlab; index: number }) {
+  const reduced = useReducedMotion();
   const accentGlow = CHART_PALETTE[index % CHART_PALETTE.length] ?? "#5AA8AA";
 
   const inner = (
@@ -80,9 +89,6 @@ function KpiGlassCard({ slab, index }: { slab: KpiSlab; index: number }) {
         style={{ backgroundColor: accentGlow }}
       />
       <span className="block text-caption font-medium text-muted">{slab.label}</span>
-{slab.hint && (
-  <span className="mt-0.5 block text-caption text-muted/60">{slab.hint}</span>
-)}
       <span className="mt-1 block text-h2 tabular-nums text-foreground">{slab.value.toLocaleString()}</span>
       {slab.hint && <span className="mt-0.5 block text-caption text-muted">{slab.hint}</span>}
       {/* the number is always real text — 3D only mirrors it */}
@@ -95,13 +101,17 @@ function KpiGlassCard({ slab, index }: { slab: KpiSlab; index: number }) {
   return (
     <li className="min-w-0">
       <motion.div
-        initial={{ opacity: 0, y: 14 }}
+        initial={reduced ? false : { opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: staggerDelay(index), type: "spring", ...SPRING.soft }}
+        transition={reduced ? { duration: 0 } : { delay: staggerDelay(index), type: "spring", ...SPRING.soft }}
         style={{ height: "100%" }}
       >
         <Tilt max={6} scale={1.02} glare className={cn(cardCls, "h-full")}>
-          <Link href={slab.href} className="flex h-full flex-col">
+          <Link
+            href={slab.href}
+            aria-label={slab.ariaLabel}
+            className="flex h-full flex-col rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          >
             {inner}
           </Link>
         </Tilt>

@@ -356,31 +356,31 @@ export async function GET(request: Request, props: { params: Promise<{ id: strin
   const params = await props.params;
   try {
     const ctx = await requireAuth();
-    await requireEngagementRole(ctx, params.engagementId, "ASSISTANT");
+    await requireEngagementRole(ctx, params.id, "ASSISTANT");
 
     const searchParams = new URL(request.url).searchParams;
     const kind = searchParams.get("kind");
     const formatCode = searchParams.get("formatCode");
 
     if (kind === "formats") {
-      return ok({ formats: await listFormats(ctx, params.engagementId) });
+      return ok({ formats: await listFormats(ctx, params.id) });
     }
 
     if (kind === "templates") {
-      return ok({ templates: await listTemplates(ctx, params.engagementId) });
+      return ok({ templates: await listTemplates(ctx, params.id) });
     }
 
     if (kind === "versions" && formatCode) {
       if (!VALID_FORMAT_CODES.includes(formatCode as FormatCode)) {
         throw new ApiError(400, "VALIDATION", `Invalid formatCode "${formatCode}".`);
       }
-      return ok({ versions: await listVersions(ctx, params.engagementId, formatCode) });
+      return ok({ versions: await listVersions(ctx, params.id, formatCode) });
     }
 
     if (kind === "version") {
       const versionId = searchParams.get("id");
       if (!versionId) throw new ApiError(400, "VALIDATION", "Missing version id.");
-      const version = await loadVersionWith(params.engagementId, versionId);
+      const version = await loadVersionWith(params.id, versionId);
       return ok({
         version: {
           ...serializeVersion(version),
@@ -404,8 +404,8 @@ export async function GET(request: Request, props: { params: Promise<{ id: strin
       const toId = searchParams.get("toId");
       if (!fromId || !toId) throw new ApiError(400, "VALIDATION", "Both fromId and toId are required for a diff.");
       const [from, to] = await Promise.all([
-        loadVersionWithParts(params.engagementId, fromId),
-        loadVersionWithParts(params.engagementId, toId),
+        loadVersionWithParts(params.id, fromId),
+        loadVersionWithParts(params.id, toId),
       ]);
       if (from.formatCode !== to.formatCode) {
         throw new ApiError(400, "VALIDATION", "Diff requires two versions of the same format.");
@@ -413,7 +413,7 @@ export async function GET(request: Request, props: { params: Promise<{ id: strin
       return ok({ diff: diffVersions(from, to) });
     }
 
-    const [formats, templates] = await Promise.all([listFormats(ctx, params.engagementId), listTemplates(ctx, params.engagementId)]);
+    const [formats, templates] = await Promise.all([listFormats(ctx, params.id), listTemplates(ctx, params.id)]);
     return ok({ formats, templates });
   } catch (err) {
     return toErrorResponse(err);
@@ -425,7 +425,7 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
   try {
     const ctx = await requireAuth();
     if (!ctx.organization) throw new ApiError(404, "NOT_FOUND", "Engagement not found.");
-    const { role, engagement } = await requireEngagementRole(ctx, params.engagementId, "ASSISTANT");
+    const { role, engagement } = await requireEngagementRole(ctx, params.id, "ASSISTANT");
     const body = await readJsonBody<Record<string, unknown>>(request);
     const action = body.action as string | undefined;
 
@@ -433,28 +433,28 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
       if (!canSignOff(role)) {
         throw new ApiError(403, "FORBIDDEN", "Only a partner or manager can create a deliverable format.");
       }
-      return await handleCreateFormat(ctx, params.engagementId, role, engagement, body);
+      return await handleCreateFormat(ctx, params.id, role, engagement, body);
     }
 
     if (action === "create-template") {
       if (!canReview(role)) {
         throw new ApiError(403, "FORBIDDEN", "Only a partner, manager, or reviewer can create a deliverable template.");
       }
-      return await handleCreateTemplate(ctx, params.engagementId, role, engagement, body);
+      return await handleCreateTemplate(ctx, params.id, role, engagement, body);
     }
 
     if (action === "assemble") {
       if (!canReview(role)) {
         throw new ApiError(403, "FORBIDDEN", "Only a partner, manager, or reviewer can assemble a deliverable.");
       }
-      return await handleAssemble(ctx, params.engagementId, role, engagement, body);
+      return await handleAssemble(ctx, params.id, role, engagement, body);
     }
 
     if (action === "add-redaction") {
       if (!canReview(role)) {
         throw new ApiError(403, "FORBIDDEN", "Only a partner, manager, or reviewer can add redaction rules.");
       }
-      return await handleAddRedaction(ctx, params.engagementId, role, engagement, body);
+      return await handleAddRedaction(ctx, params.id, role, engagement, body);
     }
 
     if (action === "submit-for-review") {
@@ -465,53 +465,53 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
           "Only a partner, manager, or reviewer can submit a deliverable for review.",
         );
       }
-      return await handleSubmitForReview(ctx, params.engagementId, role, engagement, body);
+      return await handleSubmitForReview(ctx, params.id, role, engagement, body);
     }
 
     if (action === "approve") {
       if (!canReview(role)) {
         throw new ApiError(403, "FORBIDDEN", "Only a partner, manager, or reviewer can approve a deliverable.");
       }
-      return await handleApprove(ctx, params.engagementId, role, engagement, body);
+      return await handleApprove(ctx, params.id, role, engagement, body);
     }
 
     if (action === "reject") {
       if (!canReview(role)) {
         throw new ApiError(403, "FORBIDDEN", "Only a partner, manager, or reviewer can reject a deliverable.");
       }
-      return await handleReject(ctx, params.engagementId, role, engagement, body);
+      return await handleReject(ctx, params.id, role, engagement, body);
     }
 
     if (action === "sign-off") {
       if (!canSignOff(role)) {
         throw new ApiError(403, "FORBIDDEN", "Only a partner or manager can sign off a deliverable.");
       }
-      return await handleSignOff(ctx, params.engagementId, role, engagement, body);
+      return await handleSignOff(ctx, params.id, role, engagement, body);
     }
 
     if (action === "issue") {
       if (!canSignOff(role)) {
         throw new ApiError(403, "FORBIDDEN", "Only a partner or manager can issue a deliverable.");
       }
-      return await handleIssue(ctx, params.engagementId, role, engagement, body);
+      return await handleIssue(ctx, params.id, role, engagement, body);
     }
 
     if (action === "verify-udin") {
-      return await handleVerifyUdin(ctx, params.engagementId, role, engagement, body);
+      return await handleVerifyUdin(ctx, params.id, role, engagement, body);
     }
 
     if (action === "withdraw") {
       if (!canSignOff(role)) {
         throw new ApiError(403, "FORBIDDEN", "Only a partner or manager can withdraw a deliverable.");
       }
-      return await handleWithdraw(ctx, params.engagementId, role, engagement, body);
+      return await handleWithdraw(ctx, params.id, role, engagement, body);
     }
 
     if (action === "archive") {
       if (!canSignOff(role)) {
         throw new ApiError(403, "FORBIDDEN", "Only a partner or manager can archive a deliverable.");
       }
-      return await handleArchive(ctx, params.engagementId, role, engagement, body);
+      return await handleArchive(ctx, params.id, role, engagement, body);
     }
 
     throw new ApiError(400, "VALIDATION", `Unknown action "${action}".`);
@@ -575,7 +575,7 @@ async function handleCreateFormat(
     .default("CLIENT")
     .parse(body.defaultVariant as string | undefined);
   const clauses = z
-    .record(z.string())
+    .record(z.string(), z.string())
     .nullish()
     .parse(body.clauses as Record<string, string> | undefined | null);
 
@@ -827,7 +827,7 @@ async function handleAssemble(
     .default("CLIENT")
     .parse(body.variant as string | undefined);
   const placeholdersRaw = z
-    .record(z.string())
+    .record(z.string(), z.string())
     .optional()
     .parse(body.placeholders as Record<string, string> | undefined);
   const computedBody = z

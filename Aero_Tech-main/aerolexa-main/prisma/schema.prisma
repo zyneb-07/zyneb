@@ -216,6 +216,7 @@ model Organization {
   accounts                    Account[]
   reviewRequests              ReviewRequest[]
   reviewComments              ReviewComment[]
+  tasks                       Task[]
 
   @@index([name])
 }
@@ -263,6 +264,7 @@ model Client {
   gstRegistrations       GstRegistration[]
   /// Review requests raised against this client's engagements.
   reviewRequests         ReviewRequest[]
+  tasks                  Task[]
 
   @@index([organizationId, status])
   @@index([organizationId, financialYear])
@@ -371,6 +373,7 @@ model Engagement {
   engagementDeliverableRedactions EngagementDeliverableRedaction[]
   portalTokens                    ClientPortalToken[]
   portalUploads                   ClientPortalUpload[]
+  tasks                           Task[]
   portalAccounts                  ClientPortalAccount[]
   documentRequests                ClientDocumentRequest[]
   complianceProfile               ClientComplianceProfile?
@@ -1243,6 +1246,11 @@ model User {
   reports             Report[]
   presentations       Presentation[]
   notifications       Notification[]
+  tasksCreated        Task[]                 @relation("TaskCreatedBy")
+  tasksAssigned       Task[]                 @relation("TaskAssignedTo")
+  tasksCompleted      Task[]                 @relation("TaskCompletedBy")
+  tasksCancelled      Task[]                 @relation("TaskCancelledBy")
+  tasksArchived       Task[]                 @relation("TaskArchivedBy")
   notebooks           Notebook[]
   modelVersions       ModelVersion[]
   scheduledReports    ScheduledReport[]
@@ -4652,4 +4660,49 @@ model MarketplacePlugin {
 
   @@index([category])
   @@index([rating])
+}
+
+/// A practice-management task (Phase 6 Sprint 4). Work items belong to an
+/// organization and optionally to a client/engagement; assignees are firm
+/// members. Status changes are governed by lib/server/task-utils.ts.
+model Task {
+  id                  String      @id @default(cuid())
+  organizationId      String
+  organization        Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  clientId            String?
+  client              Client?     @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  engagementId        String?
+  engagement          Engagement? @relation(fields: [engagementId], references: [id], onDelete: SetNull)
+  title               String
+  description         String?
+  category            String      @default("OTHER")
+  priority            String      @default("NORMAL")
+  status              String      @default("TODO")
+  assignedToId        String?
+  assignedTo          User?       @relation("TaskAssignedTo", fields: [assignedToId], references: [id], onDelete: SetNull)
+  /// Comma-separated additional assignee user ids (text so both providers agree).
+  additionalAssignees String?
+  startDate           DateTime?
+  dueDate             DateTime?
+  completedAt         DateTime?
+  completedById       String?
+  completedBy         User?       @relation("TaskCompletedBy", fields: [completedById], references: [id], onDelete: SetNull)
+  cancelledAt         DateTime?
+  cancelledById       String?
+  cancelledBy         User?       @relation("TaskCancelledBy", fields: [cancelledById], references: [id], onDelete: SetNull)
+  archivedAt          DateTime?
+  archivedById        String?
+  archivedBy          User?       @relation("TaskArchivedBy", fields: [archivedById], references: [id], onDelete: SetNull)
+  blockReason         String?
+  completionNote      String?
+  createdById         String
+  createdBy           User        @relation("TaskCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt           DateTime    @default(now())
+  updatedAt           DateTime    @updatedAt
+
+  @@index([organizationId, status])
+  @@index([assignedToId, status])
+  @@index([clientId])
+  @@index([engagementId])
+  @@index([dueDate])
 }

@@ -129,7 +129,13 @@ export default async function DashboardHome() {
     { label: "Clients", value: bookCount, href: "/books", hint: "client books" },
     { label: "Filings due", value: filingCount, href: "/books", hint: "not yet filed" },
     { label: "Client sources", value: sourceCount, href: "/ca-sources", hint: "imports recorded" },
-    { label: "Open exceptions", value: errorRunCount + sourceErrorCount, href: "/ca-sources", hint: "failed imports" },
+    {
+      label: "Open exceptions",
+      value: errorRunCount + sourceErrorCount,
+      href: "/ca-sources",
+      hint: "failed runs + errored sources",
+      ariaLabel: `Open exceptions: ${errorRunCount} failed import run${errorRunCount === 1 ? "" : "s"} and ${sourceErrorCount} source${sourceErrorCount === 1 ? "" : "s"} with errors. Unmatched GST invoices are tracked separately in the exceptions panel and filing board.`,
+    },
   ];
 
   const overdue = filings.filter((filing) => filing.dueDate < today).length;
@@ -162,7 +168,7 @@ export default async function DashboardHome() {
                 Needs attention
               </h2>
               <p className="mt-0.5 text-caption text-muted">
-                {cockpit.counts.critical} overdue · {cockpit.counts.warning} due soon · {cockpit.counts.info} to review
+                {cockpit.counts.critical} critical (overdue or due today) · {cockpit.counts.warning} warning (due soon or waiting on action) · {cockpit.counts.info} info (scheduled later or undated)
               </p>
             </div>
             <ButtonLink

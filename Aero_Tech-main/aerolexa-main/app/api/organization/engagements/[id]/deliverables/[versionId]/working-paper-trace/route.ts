@@ -116,7 +116,7 @@ export async function GET(_request: Request, props: { params: Promise<{ id: stri
   const params = await props.params;
   try {
     const ctx = await requireAuth();
-    const { engagement } = await requireEngagementRole(ctx, params.engagementId, "ASSISTANT");
+    const { engagement } = await requireEngagementRole(ctx, params.id, "ASSISTANT");
     await loadVersion(engagement.id, params.versionId);
 
     const alreadyTraced = await loadTraced(engagement.id, params.versionId);
@@ -134,7 +134,7 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
   const params = await props.params;
   try {
     const ctx = await requireAuth();
-    const { role, engagement } = await requireEngagementRole(ctx, params.engagementId, "ASSISTANT");
+    const { role, engagement } = await requireEngagementRole(ctx, params.id, "ASSISTANT");
     if (!canPrepareWork(role)) {
       throw new ApiError(403, "FORBIDDEN", "Auditors have read-only access to deliverables.");
     }

@@ -31,7 +31,7 @@ export function validateStatusTransition(
     return;
   }
 
-  const validFrom = {
+  const validFrom: Record<string, string[]> = {
     TODO: ["IN_PROGRESS", "BLOCKED", "CANCELLED", "ARCHIVED"],
     IN_PROGRESS: ["BLOCKED", "COMPLETED", "CANCELLED", "ARCHIVED"],
     BLOCKED: ["IN_PROGRESS", "CANCELLED", "ARCHIVED"],

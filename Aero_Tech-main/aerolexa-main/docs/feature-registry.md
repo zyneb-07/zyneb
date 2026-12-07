@@ -5,8 +5,8 @@ Generated from `app/**/page.tsx + app/api/**/route.ts + lib/features/registry.ts
 ## Summary
 
 - Features: 47
-- Mapped pages: 89
-- Mapped API routes: 404
+- Mapped pages: 92
+- Mapped API routes: 405
 - Excluded surfaces: 0
 - Unmapped surfaces: 0
 
@@ -346,7 +346,6 @@ Generated from `app/**/page.tsx + app/api/**/route.ts + lib/features/registry.ts
 | /api/organization/deliverables | api | firm-collaboration | beta |
 | /api/organization/document-requests/remind | api | firm-collaboration | beta |
 | /api/organization/engagements | api | firm-collaboration | beta |
-| /api/organization/engagements/[engagementId]/members | api | firm-collaboration | beta |
 | /api/organization/engagements/[id] | api | firm-collaboration | beta |
 | /api/organization/engagements/[id]/access | api | firm-collaboration | beta |
 | /api/organization/engagements/[id]/changes | api | firm-collaboration | beta |
@@ -468,6 +467,8 @@ Generated from `app/**/page.tsx + app/api/**/route.ts + lib/features/registry.ts
 | /api/streaming/real-time-integrations | api | platform | internal |
 | /api/studio | api | apps | internal |
 | /api/studio/meta | api | apps | internal |
+| /api/tasks | api | firm-collaboration | beta |
+| /api/tasks/[taskId] | api | firm-collaboration | beta |
 | /api/tax/form-16 | api | form-16 | beta |
 | /api/training | api | models | stub |
 | /api/training/progress | api | models | stub |
@@ -504,6 +505,7 @@ Generated from `app/**/page.tsx + app/api/**/route.ts + lib/features/registry.ts
 | /copilot | page | copilot | internal |
 | /dashboard | page | analytics | internal |
 | /dashboard/gst-reconciliation | page | gst-reconciliation | beta |
+| /dashboard/workload | page | analytics | internal |
 | /dashboards | page | analytics | internal |
 | /dashboards/[id] | page | analytics | internal |
 | /dashboards/new | page | analytics | internal |
@@ -557,6 +559,8 @@ Generated from `app/**/page.tsx + app/api/**/route.ts + lib/features/registry.ts
 | /status | page | platform | internal |
 | /statutes | page | statutes | beta |
 | /studio | page | notebooks | internal |
+| /tasks/[taskId] | page | platform | internal |
+| /tasks/my-tasks | page | platform | internal |
 | /tds-recon | page | tds-recon | beta |
 | /templates | page | apps | internal |
 | /templates/[id] | page | apps | internal |

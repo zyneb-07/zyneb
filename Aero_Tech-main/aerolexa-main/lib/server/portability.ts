@@ -190,6 +190,17 @@ export const EXPORT_SECTIONS: Section[] = [
     load: ({ userId }, db) => db.projectMember.findMany({ where: { userId } }),
   },
   {
+    key: "tasks",
+    models: ["Task"],
+    description: "Practice-management tasks the subject created or is assigned to",
+    load: ({ userId }, db) =>
+      db.task.findMany({
+        where: { OR: [{ createdById: userId }, { assignedToId: userId }] },
+        orderBy: { createdAt: "desc" },
+        take: 500,
+      }),
+  },
+  {
     key: "ownedOrganizations",
     models: ["Organization"],
     description: "Firms the subject owns",
