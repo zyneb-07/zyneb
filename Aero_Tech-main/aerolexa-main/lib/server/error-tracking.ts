@@ -59,8 +59,11 @@ export function redact(value: string): string {
       .replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, "[email]")
       .replace(/(bearer\s+)[A-Za-z0-9._-]{8,}/gi, "$1[redacted]")
       .replace(/([?&](?:token|access_token|api_key|key|secret|password)=)[^&\s]+/gi, "$1[redacted]")
-      // cuid/uuid — the app's own ids. A stack frame that embedded one would
-      // otherwise tie an error to a specific user record.
+      // cuid/cuid2/uuid — the app's own ids. A stack frame that embedded one
+      // would otherwise tie an error to a specific user record. Prisma cuid v1
+      // is a lowercase `c` followed by 24 base-36 chars; cuid2 is the `cuid`
+      // prefix. Both are covered.
+      .replace(/\bc[0-9a-z]{24}\b/g, "[id]")
       .replace(/\bcuid[0-9a-z]{20,}\b/gi, "[id]")
       .replace(/\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi, "[id]")
       // Any other long opaque token.
@@ -83,6 +86,28 @@ export function fingerprint(name: string, stack: string): string {
     .map((f) => f.replace(/:\d+:\d+/g, "").trim())
     .join("|");
   return createHash("sha256").update(`${name}::${frames}`).digest("hex").slice(0, 32);
+}
+
+/**
+ * Visibility scope for error-report READS.
+ *
+ * ErrorReport has no relation to Workspace and no row-level security: it is
+ * instance-wide operational data that must survive workspace deletion, so the
+ * table cannot answer "whose report is this?" on its own. This function is that
+ * answer at the application layer:
+ *
+ *   - an instance operator (`user.isAdmin`) sees every row, which is the
+ *     documented "operator sees real frequency" design;
+ *   - every other authenticated caller is restricted to rows filed by their own
+ *     workspace.
+ *
+ * It is intentionally a pure function so the rule can be unit-tested without a
+ * database, and so GET /api/errors cannot drift from it by accident.
+ */
+export function errorReportScope(ctx: { isAdmin: boolean; workspace: { id: string } }): {
+  workspaceId?: string;
+} {
+  return ctx.isAdmin ? {} : { workspaceId: ctx.workspace.id };
 }
 
 /** Normalise any thrown value into a redacted, storable report. */

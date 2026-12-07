@@ -20,6 +20,17 @@ import { sqliteFilePath } from "@/lib/db-url";
  */
 function createAdapter(): PrismaBetterSqlite3 | PrismaPg {
   const url = process.env.DATABASE_URL ?? "";
+  // Fail fast and legibly when no database is configured. Previously this fell
+  // through to better-sqlite3 with an empty path, so a misconfigured deployment
+  // booted cleanly and then failed on the first query with a driver-level error
+  // that named neither DATABASE_URL nor the process. `next build` is exempt: it
+  // imports every server module to collect page data without a database.
+  if (!url && !isNextBuild()) {
+    throw new Error(
+      "DATABASE_URL is not set. Point it at your database (postgresql://… in production, " +
+        "file:./data/ledgerly.db or a sqlite path for local development) and restart.",
+    );
+  }
   if (url.startsWith("postgres://") || url.startsWith("postgresql://")) {
     // Prisma 7 talks to node-pg rather than the Rust engine, so pool and SSL
     // defaults come from pg itself and differ from v6: no connection timeout

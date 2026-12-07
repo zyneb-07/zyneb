@@ -28,17 +28,24 @@ export interface KpiSlab {
 --------------------------------------------------------------------------- */
 
 export function KpiSlabRow({ slabs }: { slabs: KpiSlab[] }) {
+  const reduced = useReducedMotion();
   const [cap, setCap] = useState<SceneCapability | null>(null);
 
   useEffect(() => {
     setCap(sceneTier());
   }, []);
 
-  const active = !!cap && cap.tier !== "flat";
+  // Reduced-motion preference takes absolute precedence: if the OS has
+  // reduced motion enabled, we treat the tier as "flat" regardless of any
+  // stored override (forceTier, URL ?scene-tier, localStorage). This mirrors
+  // the guarantee in computeSceneTier() and prevents decorative WebGL effects
+  // when the user has requested reduced motion.
+  const effectiveTier = reduced ? "flat" : (cap?.tier ?? "flat");
+  const active = !!cap && effectiveTier !== "flat";
   const showCanvas = active && (!cap || cap.webgl) && slabs.some((s) => s.value > 0);
 
   const containerClass = cn("relative", showCanvas && "min-h-[140px]");
-  const gridClass = "grid grid-cols-2 gap-3 lg:grid-cols-4";
+  const gridClass = "grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4";
 
   if (!active) {
     return (
@@ -48,10 +55,11 @@ export function KpiSlabRow({ slabs }: { slabs: KpiSlab[] }) {
             <Link
               href={s.href}
               aria-label={s.ariaLabel}
-              className="card block px-4 py-3 transition-shadow hover:shadow-pop focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              className="card block px-4 py-4 transition-shadow hover:shadow-pop focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
-              <span className="block text-caption text-muted">{s.label}</span>
-              <span className="mt-0.5 block text-h2 tabular-nums text-foreground">{s.value.toLocaleString()}</span>
+              <span className="block text-sm font-medium text-foreground">{s.label}</span>
+              <span className="mt-1.5 block text-h2 tabular-nums text-foreground">{s.value.toLocaleString()}</span>
+              {s.hint && <span className="mt-1 block text-xs text-muted">{s.hint}</span>}
             </Link>
           </li>
         ))}
@@ -80,23 +88,23 @@ function KpiGlassCard({ slab, index }: { slab: KpiSlab; index: number }) {
       {/* top light edge */}
       <span
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/60 to-transparent"
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/40 to-transparent"
       />
       {/* accent bloom */}
       <span
         aria-hidden
-        className="pointer-events-none absolute -right-6 -top-8 size-24 rounded-full opacity-25 blur-2xl"
+        className="pointer-events-none absolute -right-6 -top-8 size-24 rounded-full opacity-15 blur-lg"
         style={{ backgroundColor: accentGlow }}
       />
-      <span className="block text-caption font-medium text-muted">{slab.label}</span>
-      <span className="mt-1 block text-h2 tabular-nums text-foreground">{slab.value.toLocaleString()}</span>
-      {slab.hint && <span className="mt-0.5 block text-caption text-muted">{slab.hint}</span>}
+      <span className="block text-sm font-medium text-foreground">{slab.label}</span>
+      <span className="mt-1.5 block text-h2 tabular-nums text-foreground">{slab.value.toLocaleString()}</span>
+      {slab.hint && <span className="mt-1 block text-xs text-muted">{slab.hint}</span>}
       {/* the number is always real text — 3D only mirrors it */}
     </>
   );
 
   const cardCls =
-    "relative block min-w-0 overflow-hidden rounded-md border border-line bg-surface/70 px-4 py-3 shadow-card transition-[border-color,box-shadow] duration-300 hover:border-accent/50 hover:shadow-elevated";
+    "relative block min-w-0 overflow-hidden rounded-md border border-line bg-surface/70 px-4 py-4 shadow-card transition-[border-color,box-shadow] duration-300 hover:border-accent/50 hover:shadow-elevated";
 
   return (
     <li className="min-w-0">

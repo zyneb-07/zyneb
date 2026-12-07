@@ -25,6 +25,7 @@ import { fmtDate, timeAgo } from "@/lib/format";
 import { insightCard } from "@/lib/serialize";
 import { getFirmCockpit } from "@/lib/server/firm-cockpit";
 import { withTenantDb } from "@/lib/server/tenant-db";
+import { WorkQueueTabs } from "@/components/dashboard/work-queue-tabs";
 
 /**
  * tenancy-audit: global-operator — dashboard page aggregates
@@ -211,6 +212,35 @@ export default async function DashboardHome() {
               +{cockpit.total - 6} more in the filing board, deliverables and operations pages.
             </p>
           )}
+        </section>
+      )}
+
+      {/* Work Queue Redesign 3.2.4 — desktop tabs, mobile accordion */}
+      {cockpit.total > 0 ? (
+        <section aria-labelledby="work-queue" className="mb-8">
+          <div className="mb-4">
+            <h2 id="work-queue" className="text-h3 text-foreground">
+              Firm work queue
+            </h2>
+            <p className="mt-1 text-caption text-muted">
+              {cockpit.counts.critical} critical (overdue or due today) · {cockpit.counts.warning} warning (due soon or waiting on action) · {cockpit.counts.info} info (scheduled later or undated)
+            </p>
+          </div>
+          <WorkQueueTabs items={cockpit.items} />
+        </section>
+      ) : (
+        <section aria-labelledby="work-queue" className="mb-8">
+          <div className="mb-4">
+            <h2 id="work-queue" className="text-h3 text-foreground">
+              Firm work queue
+            </h2>
+            <p className="mt-1 text-caption text-muted">
+              You're all caught up.
+            </p>
+            <p className="mt-2 text-caption text-muted">
+              There are no outstanding work items right now.
+            </p>
+          </div>
         </section>
       )}
 
@@ -458,7 +488,7 @@ export default async function DashboardHome() {
               />
             </Card>
           ) : (
-            <ul className="flex flex-col gap-3">
+            <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3">
               {projects.map((p) => (
                 <li key={p.id}>
                   <Link
@@ -486,8 +516,11 @@ export default async function DashboardHome() {
 
           {datasets.length > 0 && (
             <>
-              <h2 className="mb-3 mt-7 text-h3 text-foreground">Latest insight cards</h2>
-              {insights.length === 0 ? (
+              <h2 className="mb-3 text-h3 text-foreground">Insights</h2>
+              <p className="text-caption text-muted">
+                Showing {insights.length} latest insights
+              </p>
+{insights.length === 0 ? (
                 <Card>
                   <EmptyState
                     icon={Sparkles}
@@ -497,7 +530,7 @@ export default async function DashboardHome() {
                   />
                 </Card>
               ) : (
-                <div className="flex flex-col gap-3">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   {insights.map((i) => (
                     <InsightCardView key={i.id} insight={insightCard(i)} />
                   ))}

@@ -97,13 +97,16 @@ function Bar({ bar }: { bar: { x: number; height: number; color: string } }) {
  */
 export function KpiSkylineScene({ slabs, cap }: { slabs: KpiSlab[]; cap: SceneCapability }) {
   return (
-    <SceneCanvas
-      capability={{ ...cap, tier: cap.tier }}
-      camera={{ position: [0, 3.4, 9.5], fov: 40 }}
-      effects={false}
-      className="absolute inset-0"
-    >
-      <KpiSkyline slabs={slabs} cap={cap} />
-    </SceneCanvas>
+    <div data-testid="scene-root" className="relative overflow-hidden"
+      >
+      <SceneCanvas
+        capability={{ ...cap, tier: cap.tier }}
+        camera={{ position: [0, 3.4, 9.5], fov: 40 }}
+        effects={false}
+        className="absolute inset-0"
+      >
+        <KpiSkyline slabs={slabs} cap={cap} />
+      </SceneCanvas>
+    </div>
   );
 }
