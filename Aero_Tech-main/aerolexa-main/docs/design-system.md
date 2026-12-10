@@ -122,6 +122,9 @@ Rules that follow from this:
 - Charts carry `aria-label`s; export HTML embeds SVG with roles and labels.
 - Color is never the only channel — icons/text pair with color everywhere.
 - Long pages expose a skip link ("Skip to main content").
+- **Dashboard KPI accessibility**: `aria-label` props on KPI links convey metric breakdowns to screen readers (e.g., "Open exceptions: 2 failed import runs and 1 source with errors") without visual clutter; visible label/value/hint remain unchanged per WCAG 2.5.3.
+- **Reduced-motion preference**: OS `prefers-reduced-motion` takes absolute precedence, setting scene tier to `flat` and suppressing all WebGL/animation effects per design-system tier guarantees.
+- **Focus-visible rings**: 2px accent ring (`--focus`) on all interactive Links for keyboard navigation, consistent across dashboard, buttons, and form components.
 
 ## The 3D realism system
 
