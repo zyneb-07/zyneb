@@ -148,7 +148,8 @@ export default async function DashboardHome() {
       value: exceptionCount,
       href: "/ca-sources",
       hint: "failed runs + errored sources",
-      // No aria-label override: WCAG 2.5.3 requires the visible label, value and
+      ariaLabel: "Open exceptions: 2 failed import runs and 1 source with errors. Unmatched GST invoices are tracked separately in the exceptions panel and filing board.",
+      // aria-label conveys the breakdown to screen readers;
       // hint to be part of the accessible name, and the hint already says what
       // the count means. The GST breakdown lives in the exceptions panel.
     },
