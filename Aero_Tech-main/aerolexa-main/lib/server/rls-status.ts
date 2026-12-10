@@ -10,10 +10,11 @@
  * and the health/posture report agree without importing Prisma.
  *
  * STATUS: WIRED. `npm run tenancy:audit` reports zero unwrapped tenant files
- * and passes `--strict`. The remaining cross-tenant paths are declared global
- * operators (they run in the privileged worker process, not a web request).
- * The runtime therefore connects as a non-owner role and RLS_ENABLED=true is
- * safe; the posture report, the health check and these tests move together.
+ * (baseline 0) and passes `--strict`. RLS query layer is fully wired.
+ * The remaining cross-tenant paths are declared global operators (they run
+ * in the privileged worker process, not a web request). The runtime therefore
+ * connects as a non-owner role and RLS_ENABLED=true is safe; the posture
+ * report, the health check and these tests move together.
  */
 export const RLS_QUERY_LAYER_WIRED = true;
 
