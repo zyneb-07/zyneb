@@ -134,7 +134,7 @@ export function LoginForm({ ssoEnabled }: { ssoEnabled: boolean }) {
     >
       {/* Sign-in method switch — password stays the default; OTP is one tab away. */}
       <div
-        className="mb-4 grid grid-cols-2 gap-1 rounded-md border border-line bg-surface p-1"
+        className="mb-5 grid grid-cols-2 gap-1 rounded-lg border border-line/80 bg-surface-2/70 p-1"
         role="tablist"
         aria-label="Sign-in method"
       >
@@ -147,8 +147,10 @@ export function LoginForm({ ssoEnabled }: { ssoEnabled: boolean }) {
             setOtpError(null);
           }}
           className={cn(
-            "flex items-center justify-center gap-1.5 rounded px-2 py-1.5 text-sm font-medium transition-colors",
-            mode === "password" ? "bg-accent/10 text-foreground" : "text-muted hover:text-foreground",
+            "flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-[0.8125rem] font-medium transition-[background-color,color,box-shadow] duration-150",
+            mode === "password"
+              ? "bg-surface text-foreground shadow-sm ring-1 ring-line/80"
+              : "text-muted hover:text-foreground",
           )}
         >
           <KeyRound aria-hidden className="size-4" />
@@ -163,8 +165,10 @@ export function LoginForm({ ssoEnabled }: { ssoEnabled: boolean }) {
             setError(null);
           }}
           className={cn(
-            "flex items-center justify-center gap-1.5 rounded px-2 py-1.5 text-sm font-medium transition-colors",
-            mode === "phone" ? "bg-accent/10 text-foreground" : "text-muted hover:text-foreground",
+            "flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-[0.8125rem] font-medium transition-[background-color,color,box-shadow] duration-150",
+            mode === "phone"
+              ? "bg-surface text-foreground shadow-sm ring-1 ring-line/80"
+              : "text-muted hover:text-foreground",
           )}
         >
           <Smartphone aria-hidden className="size-4" />
@@ -246,7 +250,7 @@ export function LoginForm({ ssoEnabled }: { ssoEnabled: boolean }) {
                 Forgot password?
               </Link>
             </div>
-            <Button type="submit" loading={loading} className="w-full">
+            <Button type="submit" loading={loading} size="lg" className="mt-1 w-full">
               Sign in
             </Button>
           </form>

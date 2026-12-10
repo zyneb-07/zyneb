@@ -25,13 +25,17 @@ export function EmptyState({
   className?: string;
 }) {
   return (
-    <div className={cn("flex flex-col items-center justify-center gap-3 px-6 py-12 text-center", className)}>
-      <span className="flex size-14 items-center justify-center rounded-full bg-surface-2 text-muted ring-1 ring-line">
-        <Icon aria-hidden className="size-7" />
+    <div className={cn("flex flex-col items-center justify-center gap-4 px-6 py-14 text-center", className)}>
+      <span className="relative flex size-14 items-center justify-center rounded-2xl border border-line bg-gradient-to-b from-surface-2 to-surface text-muted shadow-[inset_0_1px_0_rgb(255_255_255/0.06)]">
+        <span
+          aria-hidden
+          className="absolute inset-0 rounded-2xl bg-[radial-gradient(60%_60%_at_50%_0%,rgb(var(--accent)/0.14),transparent_70%)]"
+        />
+        <Icon aria-hidden className="relative size-6" />
       </span>
-      <div>
-        <p className="text-h3 text-foreground">{title}</p>
-        {description && <p className="mx-auto mt-1 max-w-sm text-sm text-muted">{description}</p>}
+      <div className="max-w-sm">
+        <p className="text-[0.9375rem] font-semibold tracking-[-0.01em] text-foreground">{title}</p>
+        {description && <p className="mx-auto mt-1.5 text-[0.8125rem] leading-relaxed text-muted">{description}</p>}
       </div>
       {action && <div className="mt-1">{action}</div>}
     </div>

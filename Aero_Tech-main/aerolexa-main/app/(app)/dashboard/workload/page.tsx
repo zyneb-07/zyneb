@@ -3,6 +3,7 @@
 import { useSearchParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
+import { PageHeader } from "@/components/layout/page-header";
 import { useAuth } from "@/lib/auth/context";
 
 interface WorkloadWorkloadItem {
@@ -140,7 +141,7 @@ export default function TeamWorkloadDashboard() {
     return (
       <div className="p-8">
         <h2 className="text-2xl font-bold mb-4">Team Workload Dashboard</h2>
-        <p className="text-gray-600">No organization found.</p>
+        <p className="text-muted">No organization found.</p>
       </div>
     );
   }
@@ -149,7 +150,7 @@ export default function TeamWorkloadDashboard() {
     return (
       <div className="p-8">
         <h2 className="text-2xl font-bold mb-4">Team Workload Dashboard</h2>
-        <p className="text-gray-500">Loading workload data...</p>
+        <p className="text-muted">Loading workload data...</p>
       </div>
     );
   }
@@ -171,37 +172,40 @@ export default function TeamWorkloadDashboard() {
   // Status badge color
   const statusBadgeColor = (status: string) => {
     const colors: Record<string, string> = {
-      TODO: "bg-gray-100 text-gray-800",
-      IN_PROGRESS: "bg-blue-100 text-blue-800",
-      BLOCKED: "bg-red-100 text-red-800",
-      COMPLETED: "bg-green-100 text-green-800",
+      TODO: "bg-surface-2 text-foreground",
+      IN_PROGRESS: "bg-info/10 text-info-foreground",
+      BLOCKED: "bg-danger/12 text-danger-foreground",
+      COMPLETED: "bg-success/12 text-success-foreground",
       CANCELLED: "bg-gray-500 text-white",
       ARCHIVED: "bg-gray-500 text-white",
     };
-    return colors[status] || "bg-gray-100 text-gray-800";
+    return colors[status] || "bg-surface-2 text-foreground";
   };
 
   // Priority badge color
   const priorityBadgeColor = (priority: string) => {
     const colors: Record<string, string> = {
-      LOW: "bg-green-100 text-green-800",
-      NORMAL: "bg-blue-100 text-blue-800",
-      HIGH: "bg-orange-100 text-orange-800",
-      URGENT: "bg-red-100 text-red-800",
+      LOW: "bg-success/12 text-success-foreground",
+      NORMAL: "bg-info/10 text-info-foreground",
+      HIGH: "bg-warning/12 text-warning-foreground",
+      URGENT: "bg-danger/12 text-danger-foreground",
     };
-    return colors[priority] || "bg-blue-100 text-blue-800";
+    return colors[priority] || "bg-info/10 text-info-foreground";
   };
 
   return (
-    <div className="p-4 bg-white rounded-lg shadow-sm">
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 mb-6">
-        <h2 className="text-xl font-bold text-gray-900">
-          Team Workload Dashboard
-        </h2>
+    <div>
+      <PageHeader
+        eyebrow="Firm operations"
+        title="Team workload"
+        description="Open, overdue, blocked and completed work by person, with the age of everything still open."
+      />
 
+      <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-end">
         <div className="flex items-center gap-2">
           {/* Date range filter */}
           <select
+            aria-label="Date range"
             onChange={(e) => {
               setFilters((prev) => ({ ...prev, dateRange: e.target.value as FilterOptions["dateRange"] }));
               const params = new URLSearchParams();
@@ -233,6 +237,7 @@ export default function TeamWorkloadDashboard() {
 
           {/* Status filter */}
           <select
+            aria-label="Task status"
             onChange={(e) => {
               setFilters((prev) => ({ ...prev, status: e.target.value }));
               const params = new URLSearchParams();
@@ -272,34 +277,34 @@ export default function TeamWorkloadDashboard() {
 
       {/* Summary metrics */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
-        <div className="bg-gray-50 rounded-lg p-3">
-          <p className="text-sm text-gray-500">Total Open Tasks</p>
-          <p className="text-2xl font-bold text-gray-900">{totals.openTasks}</p>
+        <div className="bg-surface-2 rounded-lg p-3">
+          <p className="text-sm text-muted">Total Open Tasks</p>
+          <p className="text-2xl font-bold text-foreground">{totals.openTasks}</p>
         </div>
 
-        <div className="bg-gray-50 rounded-lg p-3">
-          <p className="text-sm text-gray-500">Overdue Tasks</p>
-          <p className="text-2xl font-bold text-red-600">{totals.overdueTasks}</p>
+        <div className="bg-surface-2 rounded-lg p-3">
+          <p className="text-sm text-muted">Overdue Tasks</p>
+          <p className="text-2xl font-bold text-danger-foreground">{totals.overdueTasks}</p>
         </div>
 
-        <div className="bg-gray-50 rounded-lg p-3">
-          <p className="text-sm text-gray-500">Due Soon</p>
-          <p className="text-2xl font-bold text-orange-600">{totals.dueSoonTasks}</p>
+        <div className="bg-surface-2 rounded-lg p-3">
+          <p className="text-sm text-muted">Due Soon</p>
+          <p className="text-2xl font-bold text-warning-foreground">{totals.dueSoonTasks}</p>
         </div>
 
-        <div className="bg-gray-50 rounded-lg p-3">
-          <p className="text-sm text-gray-500">Blocked Tasks</p>
-          <p className="text-2xl font-bold text-red-600">{totals.blockedTasks}</p>
+        <div className="bg-surface-2 rounded-lg p-3">
+          <p className="text-sm text-muted">Blocked Tasks</p>
+          <p className="text-2xl font-bold text-danger-foreground">{totals.blockedTasks}</p>
         </div>
 
-        <div className="bg-gray-50 rounded-lg p-3">
-          <p className="text-sm text-gray-500">Completed Tasks</p>
-          <p className="text-2xl font-bold text-green-600">{totals.completedTasks}</p>
+        <div className="bg-surface-2 rounded-lg p-3">
+          <p className="text-sm text-muted">Completed Tasks</p>
+          <p className="text-2xl font-bold text-success-foreground">{totals.completedTasks}</p>
         </div>
 
-        <div className="bg-gray-50 rounded-lg p-3">
-          <p className="text-sm text-gray-500">Total Tasks</p>
-          <p className="text-2xl font-bold text-blue-600">{totals.totalTasks}</p>
+        <div className="bg-surface-2 rounded-lg p-3">
+          <p className="text-sm text-muted">Total Tasks</p>
+          <p className="text-2xl font-bold text-info-foreground">{totals.totalTasks}</p>
         </div>
       </div>
 
@@ -307,29 +312,29 @@ export default function TeamWorkloadDashboard() {
       {workload.aging && (
         <div className="grid grid-cols-2 gap-2 mb-4">
           <div
-            className={`bg-gray-100 rounded px-2 py-1 text-xs ${
-              workload.aging["0-7"] > 0 ? "text-red-600" : "text-gray-500"
+            className={`bg-surface-2 rounded px-2 py-1 text-xs ${
+              workload.aging["0-7"] > 0 ? "text-danger-foreground" : "text-muted"
             }`}
           >
             0-7 days: {workload.aging["0-7"]}
           </div>
           <div
-            className={`bg-gray-100 rounded px-2 py-1 text-xs ${
-              workload.aging["8-14"] > 0 ? "text-red-600" : "text-gray-500"
+            className={`bg-surface-2 rounded px-2 py-1 text-xs ${
+              workload.aging["8-14"] > 0 ? "text-danger-foreground" : "text-muted"
             }`}
           >
             8-14 days: {workload.aging["8-14"]}
           </div>
           <div
-            className={`bg-gray-100 rounded px-2 py-1 text-xs ${
-              workload.aging["15-30"] > 0 ? "text-red-600" : "text-gray-500"
+            className={`bg-surface-2 rounded px-2 py-1 text-xs ${
+              workload.aging["15-30"] > 0 ? "text-danger-foreground" : "text-muted"
             }`}
           >
             15-30 days: {workload.aging["15-30"]}
           </div>
           <div
-            className={`bg-gray-100 rounded px-2 py-1 text-xs ${
-              workload.aging["31+"] > 0 ? "text-red-600" : "text-gray-500"
+            className={`bg-surface-2 rounded px-2 py-1 text-xs ${
+              workload.aging["31+"] > 0 ? "text-danger-foreground" : "text-muted"
             }`}
           >
             31+ days: {workload.aging["31+"]}
@@ -341,7 +346,7 @@ export default function TeamWorkloadDashboard() {
       <div className="mt-4 overflow-x-auto">
         <table className="w-full table-auto text-sm">
           <thead>
-            <tr className="bg-gray-50 text-left text-xs text-gray-500 uppercase">
+            <tr className="bg-surface-2 text-left text-xs text-muted uppercase">
               <th className="py-3">Employee</th>
               <th className="py-3">Open Tasks</th>
               <th className="py-3">Overdue</th>
@@ -352,10 +357,10 @@ export default function TeamWorkloadDashboard() {
           </thead>
           <tbody>
             {workloadItems.map((item) => (
-              <tr key={item.userId} className="border-b hover:bg-gray-50">
+              <tr key={item.userId} className="border-b hover:bg-surface-2">
                 <td className="py-3 font-medium">
                   {item.name}
-                  <span className="ml-2 text-xs text-gray-400">
+                  <span className="ml-2 text-xs text-muted">
                     ({item.role})
                   </span>
                 </td>
@@ -369,23 +374,23 @@ export default function TeamWorkloadDashboard() {
                     className={`px-2 py-0.5 text-xs rounded ${getOverdueStatus(
                       "", // We don't have due date here, but would need it
                       ""
-                    )} bg-red-100 text-red-800`}
+                    )} bg-danger/12 text-danger-foreground`}
                   >
                     {item.overdueTasks}
                   </span>
                 </td>
                 <td className="py-3">
-                  <span className="px-2 py-0.5 text-xs rounded bg-orange-100 text-orange-800">
+                  <span className="px-2 py-0.5 text-xs rounded bg-warning/12 text-warning-foreground">
                     {item.dueSoonTasks}
                   </span>
                 </td>
                 <td className="py-3">
-                  <span className="px-2 py-0.5 text-xs rounded bg-red-100 text-red-800">
+                  <span className="px-2 py-0.5 text-xs rounded bg-danger/12 text-danger-foreground">
                     {item.blockedTasks}
                   </span>
                 </td>
                 <td className="py-3">
-                  <span className="px-2 py-0.5 text-xs rounded bg-green-100 text-green-800">
+                  <span className="px-2 py-0.5 text-xs rounded bg-success/12 text-success-foreground">
                     {item.completedTasks}
                   </span>
                 </td>
@@ -397,7 +402,7 @@ export default function TeamWorkloadDashboard() {
 
       {/* Empty state */}
       {workloadItems.length === 0 && (
-        <p className="mt-4 text-gray-500 text-center">
+        <p className="mt-4 text-muted text-center">
           No workload data available. Apply filters to see employee task distribution.
         </p>
       )}

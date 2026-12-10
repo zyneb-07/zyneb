@@ -138,18 +138,18 @@ export default function EngagementDetailsPage() {
     return (
       <div className="p-8">
         <div className="animate-spin rounded-bolt h-12 w-12 mx-auto mb-4"></div>
-        <p className="text-gray-600">Loading engagement details…</p>
+        <p className="text-muted">Loading engagement details…</p>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="p-8 text-red-600">
+      <div className="p-8 text-danger-foreground">
         <p>{error}</p>
         <button
           onClick={() => void loadEngagement()}
-          className="mt-4 text-blue-600 underline"
+          className="mt-4 text-info-foreground underline"
         >
           Retry
         </button>
@@ -159,11 +159,11 @@ export default function EngagementDetailsPage() {
 
   if (!engagement) {
     return (
-      <div className="p-8 text-gray-600">
+      <div className="p-8 text-muted">
         <p>Engagement not found or access denied.</p>
         <button
           onClick={() => router.back()}
-          className="mt-4 text-blue-600 underline"
+          className="mt-4 text-info-foreground underline"
         >
           Back to Engagements
         </button>
@@ -182,14 +182,14 @@ export default function EngagementDetailsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <nav className="bg-white border-b border-gray-200">
+    <div className="min-h-screen bg-surface-2">
+      <nav className="bg-surface border-b border-line">
         <div className="max-w-7xl mx-auto px-4 py-3">
           <div className="flex items-center justify-between">
-            <h1 className="text-2xl font-bold text-gray-900">
+            <h1 className="text-2xl font-bold text-foreground">
               {engagement.engagement.name}
             </h1>
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-muted">
               {engagement.engagement.code || "—"}
             </p>
           </div>
@@ -200,88 +200,88 @@ export default function EngagementDetailsPage() {
         <div className="grid lg:grid-cols-12 gap-6">
 
           {/* 1. Overview Section */}
-          <div className="lg:col-span-8 bg-white rounded-lg p-6 shadow-sm">
-            <h2 className="text-lg font-medium text-gray-500 uppercase tracking-wider mb-4">Overview</h2>
+          <div className="lg:col-span-8 bg-surface rounded-lg p-6 shadow-sm">
+            <h2 className="text-lg font-medium text-muted uppercase tracking-wider mb-4">Overview</h2>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <p className="text-sm text-gray-500">Engagement Name</p>
-                <p className="font-medium text-gray-900">{engagement.engagement.name}</p>
+                <p className="text-sm text-muted">Engagement Name</p>
+                <p className="font-medium text-foreground">{engagement.engagement.name}</p>
               </div>
               <div>
-                <p className="text-sm text-gray-500">Reference Code</p>
-                <p className="font-medium text-gray-900">{engagement.engagement.code || "—"}</p>
+                <p className="text-sm text-muted">Reference Code</p>
+                <p className="font-medium text-foreground">{engagement.engagement.code || "—"}</p>
               </div>
               <div>
-                <p className="text-sm text-gray-500">Status</p>
+                <p className="text-sm text-muted">Status</p>
                 <span className={`inline-block px-2 py-1 rounded text-xs font-medium ${
                   engagement.engagement.status === "ACTIVE"
-                    ? "bg-green-100 text-green-800"
+                    ? "bg-success/12 text-success-foreground"
                   : engagement.engagement.status === "ARCHIVED"
-                    ? "bg-gray-100 text-gray-800"
-                  : "bg-blue-100 text-blue-800"
+                    ? "bg-surface-2 text-foreground"
+                  : "bg-info/10 text-info-foreground"
                 }`}>
                   {engagement.engagement.status}
                 </span>
               </div>
               <div>
-                <p className="text-sm text-gray-500">GSTIN</p>
-                <p className="font-medium text-gray-900">{engagement.engagement.gstin || "—"}</p>
+                <p className="text-sm text-muted">GSTIN</p>
+                <p className="font-medium text-foreground">{engagement.engagement.gstin || "—"}</p>
               </div>
               <div>
-                <p className="text-sm text-gray-500">Client</p>
-                <p className="font-medium text-gray-900">{engagement.engagement.clientName}</p>
+                <p className="text-sm text-muted">Client</p>
+                <p className="font-medium text-foreground">{engagement.engagement.clientName}</p>
               </div>
               <div>
-                <p className="text-sm text-gray-500">Created</p>
-                <p className="font-medium text-gray-900">{formatDate(engagement.engagement.createdAt)}</p>
+                <p className="text-sm text-muted">Created</p>
+                <p className="font-medium text-foreground">{formatDate(engagement.engagement.createdAt)}</p>
               </div>
             </div>
             {engagement.engagement.description && (
-              <div className="mt-4 p-4 bg-gray-50 rounded-lg">
-                <p className="text-sm text-gray-500">Description</p>
-                <p className="mt-1 break-all text-gray-800">{engagement.engagement.description}</p>
+              <div className="mt-4 p-4 bg-surface-2 rounded-lg">
+                <p className="text-sm text-muted">Description</p>
+                <p className="mt-1 break-all text-foreground">{engagement.engagement.description}</p>
               </div>
             )}
           </div>
 
           {/* 2. GST Registration Section */}
-          <div className="lg:col-span-4 bg-white rounded-lg p-6 shadow-sm">
-            <h2 className="text-lg font-medium text-gray-500 uppercase tracking-wider mb-4">GST Registration</h2>
+          <div className="lg:col-span-4 bg-surface rounded-lg p-6 shadow-sm">
+            <h2 className="text-lg font-medium text-muted uppercase tracking-wider mb-4">GST Registration</h2>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <p className="text-sm text-gray-500">GSTIN</p>
-                <p className="font-medium text-gray-900">{engagement.engagement.gstin || "Not specified"}</p>
+                <p className="text-sm text-muted">GSTIN</p>
+                <p className="font-medium text-foreground">{engagement.engagement.gstin || "Not specified"}</p>
               </div>
               <div>
-                <p className="text-sm text-gray-500">Status</p>
+                <p className="text-sm text-muted">Status</p>
                 <span className={`inline-block px-2 py-1 rounded text-xs font-medium ${
                   engagement.engagement.status === "ACTIVE"
-                    ? "bg-green-100 text-green-800"
-                  : "bg-gray-100 text-gray-800"
+                    ? "bg-success/12 text-success-foreground"
+                  : "bg-surface-2 text-foreground"
                 }`}>
                   {engagement.engagement.status}
                 </span>
               </div>
             </div>
             {engagement.engagement.gstin && (
-              <p className="mt-3 text-sm text-gray-500">
+              <p className="mt-3 text-sm text-muted">
                 Format: 15 characters (state code + PAN + check character)
               </p>
             )}
           </div>
 
           {/* 3. Team Section */}
-          <div className="bg-white rounded-lg p-6 shadow-sm">
-            <h2 className="text-lg font-medium text-gray-500 uppercase tracking-wider mb-4">
+          <div className="bg-surface rounded-lg p-6 shadow-sm">
+            <h2 className="text-lg font-medium text-muted uppercase tracking-wider mb-4">
               Team ({engagement.team.length})
             </h2>
             {engagement.team.length === 0 && (
-              <p className="text-sm text-gray-500">No team members assigned.</p>
+              <p className="text-sm text-muted">No team members assigned.</p>
             )}
             <div className="overflow-x-auto">
               <table className="table-fixed w-full text-sm">
                 <thead>
-                  <tr className="bg-gray-50 text-left text-xs text-gray-500 uppercase">
+                  <tr className="bg-surface-2 text-left text-xs text-muted uppercase">
                     <th className="py-3">Name</th>
                     <th className="py-3">Role</th>
                     <th className="py-3">Assigned At</th>
@@ -290,29 +290,29 @@ export default function EngagementDetailsPage() {
                 </thead>
                 <tbody>
                   {engagement.team.map((member) => (
-                    <tr key={member.id} className="border-b hover:bg-gray-50">
+                    <tr key={member.id} className="border-b hover:bg-surface-2">
                       <td className="py-3 font-medium">
                         {member.userName || "—"}
                       </td>
                       <td className="py-3">
                         <span className={`inline-block px-2 py-1 rounded text-xs font-medium ${{
                           PARTNER: "bg-purple-100 text-purple-800",
-                          MANAGER: "bg-blue-100 text-blue-800",
+                          MANAGER: "bg-info/10 text-info-foreground",
                           REVIEWER: "bg-indigo-100 text-indigo-800",
                           SENIOR: "bg-teal-100 text-teal-800",
-                          ASSISTANT: "bg-gray-100 text-gray-800",
-                          AUDITOR: "bg-gray-100 text-gray-800",
+                          ASSISTANT: "bg-surface-2 text-foreground",
+                          AUDITOR: "bg-surface-2 text-foreground",
                         }[member.practiceRole]}`}>
                           {member.practiceRole}
                         </span>
                       </td>
-                      <td className="py-3 text-sm text-gray-500">
+                      <td className="py-3 text-sm text-muted">
                         {new Date(member.assignedAt).toLocaleDateString()}
                       </td>
                       <td className="py-3 text-right">
                         <button
                           onClick={() => removeMember(member.id)}
-                          className="text-xs text-red-600 hover:underline"
+                          className="text-xs text-danger-foreground hover:underline"
                         >
                           Remove
                         </button>
@@ -321,7 +321,7 @@ export default function EngagementDetailsPage() {
                             setNewMember({ userId: member.userId, practiceRole: member.practiceRole });
                             setOpenModal(true);
                           }}
-                          className="text-xs text-blue-600 hover:underline ml-2"
+                          className="text-xs text-info-foreground hover:underline ml-2"
                         >
                           Update
                         </button>
@@ -335,11 +335,11 @@ export default function EngagementDetailsPage() {
             {/* Add Member Modal */}
             {openModal && (
               <div className="fixed inset-0 bg-black/50 backdrop-blur z-50 flex items-center justify-center p-4">
-                <div className="bg-white rounded-lg p-6 max-w-md w-full shadow-xl">
-                  <h3 className="text-lg font-medium text-gray-900 mb-4">Add/Update Team Member</h3>
+                <div className="bg-surface rounded-lg p-6 max-w-md w-full shadow-xl">
+                  <h3 className="text-lg font-medium text-foreground mb-4">Add/Update Team Member</h3>
                   <div className="grid grid-cols-2 gap-4 mb-4">
                     <div>
-                      <label className="block text-sm text-gray-500 mb-1">
+                      <label className="block text-sm text-muted mb-1">
                         User ID
                       </label>
                       <input
@@ -354,7 +354,7 @@ export default function EngagementDetailsPage() {
                       />
                     </div>
                     <div>
-                      <label className="block text-sm text-gray-500 mb-1">
+                      <label className="block text-sm text-muted mb-1">
                         Practice Role
                       </label>
                       <select
@@ -379,7 +379,7 @@ export default function EngagementDetailsPage() {
                         setOpenModal(false);
                         setNewMember({ userId: "", practiceRole: "ASSISTANT" });
                       }}
-                      className="px-4 py-2 text-gray-500 hover:text-gray-700"
+                      className="px-4 py-2 text-muted hover:text-foreground"
                     >
                       Cancel
                     </button>
@@ -396,14 +396,14 @@ export default function EngagementDetailsPage() {
           </div>
 
           {/* 4. Assignments Section */}
-          <div className="lg:col-span-4 bg-white rounded-lg p-6 shadow-sm">
-            <h2 className="text-lg font-medium text-gray-500 uppercase tracking-wider mb-4">
+          <div className="lg:col-span-4 bg-surface rounded-lg p-6 shadow-sm">
+            <h2 className="text-lg font-medium text-muted uppercase tracking-wider mb-4">
               Assignments
             </h2>
             {engagement.engagement.assignedManagerId && (
-              <div className="mb-4 p-3 bg-blue-50 rounded-lg">
-                <p className="text-sm text-gray-500">Manager</p>
-                <p className="font-medium text-gray-900">
+              <div className="mb-4 p-3 bg-info/10 rounded-lg">
+                <p className="text-sm text-muted">Manager</p>
+                <p className="font-medium text-foreground">
                   {engagement.team.find((m) => m.practiceRole === "MANAGER")?.userName ||
                     "—"}
                 </p>
@@ -411,39 +411,39 @@ export default function EngagementDetailsPage() {
             )}
             {engagement.engagement.assignedReviewerId && (
               <div className="mb-4 p-3 bg-indigo-50 rounded-lg">
-                <p className="text-sm text-gray-500">Reviewer</p>
-                <p className="font-medium text-gray-900">
+                <p className="text-sm text-muted">Reviewer</p>
+                <p className="font-medium text-foreground">
                   {engagement.team.find((m) => m.practiceRole === "REVIEWER")?.userName ||
                     "—"}
                 </p>
               </div>
             )}
             {!(engagement.engagement.assignedManagerId || engagement.engagement.assignedReviewerId) && (
-              <p className="text-sm text-gray-500">
+              <p className="text-sm text-muted">
                 No manager or reviewer assigned. Use the team section above to assign.
               </p>
             )}
           </div>
 
           {/* 5. Statistics Section */}
-          <div className="lg:col-span-12 mt-4 bg-white rounded-lg p-6 shadow-sm">
-            <h2 className="text-lg font-medium text-gray-500 uppercase tracking-wider mb-4">
+          <div className="lg:col-span-12 mt-4 bg-surface rounded-lg p-6 shadow-sm">
+            <h2 className="text-lg font-medium text-muted uppercase tracking-wider mb-4">
               Activity Summary
             </h2>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <p className="text-sm text-gray-500">Datasets</p>
-                <p className="font-medium text-gray-900">{engagement.datasetsCount}</p>
+                <p className="text-sm text-muted">Datasets</p>
+                <p className="font-medium text-foreground">{engagement.datasetsCount}</p>
               </div>
               <div>
-                <p className="text-sm text-gray-500">Reconciliations</p>
-                <p className="font-medium text-gray-900">
+                <p className="text-sm text-muted">Reconciliations</p>
+                <p className="font-medium text-foreground">
                   {engagement.reconciliationsCount}
                 </p>
               </div>
               <div>
-                <p className="text-sm text-gray-500">Reports</p>
-                <p className="font-medium text-gray-900">
+                <p className="text-sm text-muted">Reports</p>
+                <p className="font-medium text-foreground">
                   {engagement.reportsCount}
                 </p>
               </div>

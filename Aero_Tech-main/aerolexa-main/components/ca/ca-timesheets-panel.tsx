@@ -278,7 +278,7 @@ function TimesheetsPanel() {
                       <td className="py-1.5 text-right tabular-nums">{s.totalHours}</td>
                       <td className="py-1.5 text-right tabular-nums">{s.billableHours}</td>
                       <td
-                        className={`py-1.5 text-right tabular-nums ${s.belowTarget ? "text-amber-600" : "text-emerald-600"}`}
+                        className={`py-1.5 text-right tabular-nums ${s.belowTarget ? "text-warning-foreground" : "text-success-foreground"}`}
                       >
                         {s.utilisationPct}%
                       </td>
@@ -303,7 +303,7 @@ function TimesheetsPanel() {
                         {e.engagementId} <span className="text-caption text-muted">{e.clientName}</span>
                       </td>
                       <td className="py-1.5 text-right tabular-nums">{e.totalHours}</td>
-                      <td className={`py-1.5 text-right tabular-nums ${e.overBudget ? "text-amber-600" : ""}`}>
+                      <td className={`py-1.5 text-right tabular-nums ${e.overBudget ? "text-warning-foreground" : ""}`}>
                         {e.budgetUsedPct === null ? "—" : `${e.budgetUsedPct}%`}
                       </td>
                       <td className="py-1.5 text-right tabular-nums">{formatInr(e.wipValueMinor)}</td>

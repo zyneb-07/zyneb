@@ -121,13 +121,13 @@ export default function DscCertificateStatus() {
     if (daysUntilExpiry < 0) {
       expiryInfo = (
         <div className="mt-2">
-          <span className="text-sm font-medium text-red-600">⚠️ Certificate EXPIRED</span>
+          <span className="text-sm font-medium text-danger-foreground">⚠️ Certificate EXPIRED</span>
         </div>
       );
     } else if (daysUntilExpiry < 30) {
       expiryInfo = (
         <div className="mt-2">
-          <span className="text-sm font-medium text-orange-600">
+          <span className="text-sm font-medium text-warning-foreground">
             ⚠️ Expires in {daysUntilExpiry} days
           </span>
         </div>
@@ -135,7 +135,7 @@ export default function DscCertificateStatus() {
     } else {
       expiryInfo = (
         <div className="mt-2">
-          <span className="text-sm font-medium text-green-600">
+          <span className="text-sm font-medium text-success-foreground">
             ✅ Valid for {daysUntilExpiry} more days
           </span>
         </div>
@@ -146,27 +146,27 @@ export default function DscCertificateStatus() {
   const issuedTo = status.certSubject ?? status.vendor;
 
   return (
-    <div className="p-4 bg-white rounded-lg shadow-sm border border-gray-200">
+    <div className="p-4 bg-surface rounded-lg shadow-sm border border-line">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <span className="text-sm font-medium text-gray-600">DSC Signing Provider</span>
+          <span className="text-sm font-medium text-muted">DSC Signing Provider</span>
           <span
             className={`text-xs font-bold px-2 py-0.5 rounded ${
-              status.isConfigured ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-600"
+              status.isConfigured ? "bg-success/12 text-success-foreground" : "bg-surface-2 text-muted"
             }`}
           >
             {status.isConfigured ? "Active" : "Fallback (Mock)"}
           </span>
           {!status.isValid && (
-            <span className="text-xs font-bold px-2 py-0.5 rounded bg-red-100 text-red-800">
+            <span className="text-xs font-bold px-2 py-0.5 rounded bg-danger/12 text-danger-foreground">
               Invalid
             </span>
           )}
         </div>
-        <span className="text-xs text-gray-500">{status.lastChecked}</span>
+        <span className="text-xs text-muted">{status.lastChecked}</span>
       </div>
 
-      <div className="mt-2 text-xs text-gray-600">
+      <div className="mt-2 text-xs text-muted">
         <div>Provider: {status.vendor}</div>
         <div>Issued to: {issuedTo}</div>
         {status.issuer && <div>Issuing authority: {status.issuer}</div>}
@@ -177,22 +177,22 @@ export default function DscCertificateStatus() {
         {status.fingerprint && <div>Fingerprint: {status.fingerprint}</div>}
       </div>
 
-      {status.error && <div className="mt-2 text-sm text-red-600">{status.error}</div>}
+      {status.error && <div className="mt-2 text-sm text-danger-foreground">{status.error}</div>}
 
       {expiryInfo}
 
       {status.isRevoked && (
-        <div className="mt-2 text-sm text-red-600">⚠️ Certificate has been revoked</div>
+        <div className="mt-2 text-sm text-danger-foreground">⚠️ Certificate has been revoked</div>
       )}
 
       {!status.revocationChecked && status.isConfigured && (
-        <div className="mt-2 text-xs text-gray-500">
+        <div className="mt-2 text-xs text-muted">
           Revocation status not checked; verify CRL/OCSP with the CA before filing.
         </div>
       )}
 
       {status.warnings && status.warnings.length > 0 && (
-        <ul className="mt-2 space-y-1 text-xs text-orange-700">
+        <ul className="mt-2 space-y-1 text-xs text-warning-foreground">
           {status.warnings.map((warning) => (
             <li key={warning}>• {warning}</li>
           ))}

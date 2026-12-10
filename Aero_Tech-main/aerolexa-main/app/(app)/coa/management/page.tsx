@@ -165,7 +165,7 @@ export default function AccountManagementPage() {
         ) : (
           <table className="border w-full rounded-md">
             <thead>
-              <tr className="bg-gray-200">
+              <tr className="bg-surface-3">
                 <th className="border p-2">Code</th>
                 <th className="border p-2">Name</th>
                 <th className="border p-2">Classification</th>
@@ -186,7 +186,7 @@ export default function AccountManagementPage() {
                   </td>
                   <td className="border p-2">
                     <button
-                      className="text-red-600 hover:text-red-900"
+                      className="text-danger-foreground hover:text-danger-foreground"
                       onClick={() => handleDelete(account.id, account.code, account.name)}
                     >
                       Delete

@@ -353,6 +353,75 @@ describe("realism without an accessibility cost", () => {
     expect(measured.blue).toBeLessThanOrEqual(4.15);
   });
 
+  it("keeps dashboard badges, KPI labels and muted text at WCAG AA (4.5:1)", () => {
+    // The redesign verification report listed these pairings as "claimed, not
+    // re-computed". They are computed here from the shipped tokens exactly as
+    // the components paint them:
+    //   Badge:   bg-<tone>/12 label on a card (--surface)
+    //   KPI row: text-foreground on bg-surface/70 over --background
+    //   Hints:   text-[--info-foreground] on the same 70% surface
+    // Both themes are checked, so a token change cannot quietly drop one below
+    // AA without failing this gate.
+    const mix = (
+      fg: readonly [number, number, number],
+      alpha: number,
+      bg: readonly [number, number, number],
+    ): readonly [number, number, number] => [
+      Math.round(bg[0] * (1 - alpha) + fg[0] * alpha),
+      Math.round(bg[1] * (1 - alpha) + fg[1] * alpha),
+      Math.round(bg[2] * (1 - alpha) + fg[2] * alpha),
+    ];
+    const failures: string[] = [];
+    const measured: Record<string, number> = {};
+
+    for (const { theme, vars } of themes) {
+      const page = token(vars, "--background");
+      const surface = token(vars, "--surface");
+      const surface70 = mix(surface, 0.7, page);
+      const surface2 = token(vars, "--surface-2");
+      const cases: { name: string; text: readonly [number, number, number]; base: readonly [number, number, number] }[] = [
+        {
+          name: "critical badge",
+          text: token(vars, "--danger-foreground"),
+          base: mix(token(vars, "--danger"), 0.12, surface),
+        },
+        {
+          name: "warning badge",
+          text: token(vars, "--warning-foreground"),
+          base: mix(token(vars, "--warning"), 0.12, surface),
+        },
+        {
+          name: "info badge",
+          text: token(vars, "--info-foreground"),
+          base: mix(token(vars, "--info"), 0.12, surface),
+        },
+        {
+          name: "accent badge",
+          text: token(vars, "--accent-strong"),
+          base: mix(token(vars, "--accent"), 0.12, surface),
+        },
+        { name: "default badge", text: token(vars, "--neutral-foreground"), base: surface2 },
+        { name: "KPI label", text: token(vars, "--foreground"), base: surface70 },
+        { name: "KPI hint / info text", text: token(vars, "--info-foreground"), base: surface70 },
+        { name: "muted text on surface-2", text: token(vars, "--muted"), base: surface2 },
+      ];
+      for (const c of cases) {
+        const ratio = Number(contrastRatio(c.text, c.base).toFixed(2));
+        measured[`${theme} ${c.name}`] = ratio;
+        if (ratio < 4.5) failures.push(`${theme} ${c.name}: ${ratio}:1`);
+      }
+
+      // Non-text UI: the focus ring must clear the 3:1 graphical-object bar.
+      const focus = Number(contrastRatio(token(vars, "--focus"), page).toFixed(2));
+      measured[`${theme} focus ring`] = focus;
+      if (focus < 3) failures.push(`${theme} focus ring: ${focus}:1`);
+    }
+
+    expect(measured["dark critical badge"]).toBeGreaterThanOrEqual(4.5);
+    expect(measured["light critical badge"]).toBeGreaterThanOrEqual(4.5);
+    expect(failures).toEqual([]);
+  });
+
   it("shading moves the surface in the physically correct direction", () => {
     // In a dark room the key highlight can only lift a surface toward the
     // light text — a dark-theme surface being *darkened* by its own key light

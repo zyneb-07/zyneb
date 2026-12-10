@@ -1,11 +1,11 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
+import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { LazyKpiSkylineScene } from "@/components/scene/lazy-scenes";
-import { CHART_PALETTE } from "@/components/ui/theme";
 import { Tilt } from "@/components/ui/tilt";
 import { SPRING, staggerDelay } from "@/lib/scene/motion";
 import { sceneTier, type SceneCapability } from "@/lib/scene/tier";
@@ -25,6 +25,10 @@ export interface KpiSlab {
 
 /* ---------------------------------------------------------------------------
    Slab row
+
+   One card, one number, one unit. The label is a quiet uppercase eyebrow, the
+   figure is the loudest thing on the page, and the whole card is a single link
+   so the target is the full surface rather than the text.
 --------------------------------------------------------------------------- */
 
 export function KpiSlabRow({ slabs }: { slabs: KpiSlab[] }) {
@@ -44,23 +48,14 @@ export function KpiSlabRow({ slabs }: { slabs: KpiSlab[] }) {
   const active = !!cap && effectiveTier !== "flat";
   const showCanvas = active && (!cap || cap.webgl) && slabs.some((s) => s.value > 0);
 
-  const containerClass = cn("relative", showCanvas && "min-h-[140px]");
-  const gridClass = "grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4";
+  const gridClass = "grid grid-cols-2 gap-3 lg:grid-cols-4";
 
   if (!active) {
     return (
       <ul className={gridClass}>
         {slabs.map((s) => (
           <li key={s.label} className="min-w-0">
-            <Link
-              href={s.href}
-              aria-label={s.ariaLabel}
-              className="card block px-4 py-4 transition-shadow hover:shadow-pop focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-            >
-              <span className="block text-sm font-medium text-foreground">{s.label}</span>
-              <span className="mt-1.5 block text-h2 tabular-nums text-foreground">{s.value.toLocaleString()}</span>
-              {s.hint && <span className="mt-1 block text-xs text-muted">{s.hint}</span>}
-            </Link>
+            <KpiCard slab={s} />
           </li>
         ))}
       </ul>
@@ -68,62 +63,57 @@ export function KpiSlabRow({ slabs }: { slabs: KpiSlab[] }) {
   }
 
   return (
-    <div className={containerClass}>
+    <div className={cn("relative", showCanvas && "min-h-[150px]")}>
       {showCanvas && cap && <LazyKpiSkylineScene slabs={slabs} cap={cap} />}
       <ul className={cn(gridClass, "relative")}>
         {slabs.map((s, i) => (
-          <KpiGlassCard key={s.label} slab={s} index={i} />
+          <li key={s.label} className="min-w-0">
+            <KpiCard slab={s} index={i} />
+          </li>
         ))}
       </ul>
     </div>
   );
 }
 
-function KpiGlassCard({ slab, index }: { slab: KpiSlab; index: number }) {
+function KpiCard({ slab, index = 0 }: { slab: KpiSlab; index?: number }) {
   const reduced = useReducedMotion();
-  const accentGlow = CHART_PALETTE[index % CHART_PALETTE.length] ?? "#5AA8AA";
 
-  const inner = (
-    <>
-      {/* top light edge */}
+  const body = (
+    <Link
+      href={slab.href}
+      aria-label={slab.ariaLabel}
+      className="group relative flex h-full flex-col justify-between overflow-hidden rounded-lg border border-line/80 bg-surface/90 p-4 shadow-card backdrop-blur-sm transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 sm:p-5"
+    >
+      {/* A hairline of accent along the top edge — the only decoration. */}
       <span
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/40 to-transparent"
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent/50 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"
       />
-      {/* accent bloom */}
-      <span
-        aria-hidden
-        className="pointer-events-none absolute -right-6 -top-8 size-24 rounded-full opacity-15 blur-lg"
-        style={{ backgroundColor: accentGlow }}
-      />
-      <span className="block text-sm font-medium text-foreground">{slab.label}</span>
-      <span className="mt-1.5 block text-h2 tabular-nums text-foreground">{slab.value.toLocaleString()}</span>
-      {slab.hint && <span className="mt-1 block text-xs text-muted">{slab.hint}</span>}
-      {/* the number is always real text — 3D only mirrors it */}
-    </>
+      <span className="flex items-start justify-between gap-2">
+        <span className="eyebrow">{slab.label}</span>
+        <ArrowUpRight
+          aria-hidden
+          className="size-3.5 shrink-0 text-muted/40 transition-colors group-hover:text-accent-strong"
+        />
+      </span>
+      <span className="mt-3 block text-[1.75rem] font-semibold leading-none tracking-[-0.035em] tabular-nums text-foreground sm:text-[2rem]">
+        {slab.value.toLocaleString()}
+      </span>
+      {slab.hint && <span className="mt-1.5 block text-caption text-muted">{slab.hint}</span>}
+    </Link>
   );
 
-  const cardCls =
-    "relative block min-w-0 overflow-hidden rounded-md border border-line bg-surface/70 px-4 py-4 shadow-card transition-[border-color,box-shadow] duration-300 hover:border-accent/50 hover:shadow-elevated";
+  if (reduced) return body;
 
   return (
-    <li className="min-w-0">
-      <motion.div
-        initial={reduced ? false : { opacity: 0, y: 14 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={reduced ? { duration: 0 } : { delay: staggerDelay(index), type: "spring", ...SPRING.soft }}
-        style={{ height: "100%" }}
-      >
-        <Tilt max={6} scale={1.02} glare className={cn(cardCls, "h-full")}>
-          <Link
-            href={slab.href}
-            aria-label={slab.ariaLabel}
-            className="flex h-full flex-col rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-          >
-            {inner}
-          </Link>
-        </Tilt>
-      </motion.div>
-    </li>
+    <motion.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: staggerDelay(index), type: "spring", ...SPRING.soft }}
+      className="h-full"
+    >
+      {index % 2 === 0 ? <Tilt max={4} scale={1.01} glare={false}>{body}</Tilt> : body}
+    </motion.div>
   );
 }

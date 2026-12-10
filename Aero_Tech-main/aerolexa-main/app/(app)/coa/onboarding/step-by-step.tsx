@@ -45,20 +45,20 @@ const OnboardingStep = ({
   enabled?: boolean;
 }) => (
   <div className={`p-6 rounded-lg ${
-    step === 1 ? 'border-blue-500 bg-blue-50/50' : 'border-gray-200 bg-gray-50'
+    step === 1 ? 'border-info/30 bg-info/10/50' : 'border-line bg-surface-2'
   } ${!enabled ? 'opacity-50' : ''}`}>
     <div className="flex items-start justify-between">
       <div>
-        <h3 className="text-xl font-bold text-gray-900">{title}</h3>
-        <p className="text-gray-600 line-clamp-3">{description}</p>
+        <h3 className="text-xl font-bold text-foreground">{title}</h3>
+        <p className="text-muted line-clamp-3">{description}</p>
       </div>
       <div className="flex items-center gap-2">
-        <span className="text-sm text-gray-500">
+        <span className="text-sm text-muted">
           Step {step} of {totalSteps}
         </span>
         <button
           onClick={() => window.location.href = ctaUrl}
-          className="text-blue-600 text-sm hover underline"
+          className="text-info-foreground text-sm hover underline"
         >
           {cta}
         </button>
@@ -100,13 +100,13 @@ export default function OnboardingPage() {
   };
   
   return (
-    <div className="min-h-screen bg-gray-50">
-      <nav className="bg-white shadow border-b">
+    <div className="min-h-screen bg-surface-2">
+      <nav className="bg-surface shadow border-b">
         <div className="max-w-7xl mx-auto px-4 py-6">
-          <h1 className="text-2xl font-bold text-gray-900">
+          <h1 className="text-2xl font-bold text-foreground">
             Ledgerly — Interactive Onboarding
           </h1>
-          <p className="text-gray-600">
+          <p className="text-muted">
             Double-entry accounting made easy for CA firms transitioning from Tally
           </p>
         </div>
@@ -117,16 +117,16 @@ export default function OnboardingPage() {
           
           {/* Welcome Section */}
           <section>
-            <h2 className="text-3xl font-bold text-gray-900 mb-6">
+            <h2 className="text-3xl font-bold text-foreground mb-6">
               Welcome to Ledgerly!
             </h2>
-            <p className="text-lg text-gray-600 mb-8 max-w-2xl">
+            <p className="text-lg text-muted mb-8 max-w-2xl">
               Ledgerly is India&apos;s first GST Reconciliation Engine with DSC Integration 
               for CA Firms. This interactive walkthrough will help you get started 
               with double-entry accounting, GST reconciliation, and DSC sign-off.
             </p>
             
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-muted">
               ⚠️ All sample data below is TEST DATA marked for evaluation purposes only.
             </p>
           </section>
@@ -204,35 +204,35 @@ export default function OnboardingPage() {
       </main>
 
       {/* Contextual Tool Tips Section */}
-      <section className="mt-16 bg-white p-6 rounded-lg shadow">
-        <h3 className="text-xl font-bold text-gray-900 mb-6">Contextual Tooltips</h3>
-        <p className="text-gray-600 mb-6">
+      <section className="mt-16 bg-surface p-6 rounded-lg shadow">
+        <h3 className="text-xl font-bold text-foreground mb-6">Contextual Tooltips</h3>
+        <p className="text-muted mb-6">
           Tool tips are enabled across major workflows to reduce the double-entry 
           learning curve. Hover over any labeled field for contextual help.
         </p>
         
         <div className="grid grid-cols-2 gap-4">
-          <div className="p-4 bg-blue-50 rounded-lg">
-            <h4 className="font-medium text-gray-900 mb-2">Account Management</h4>
-            <p className="text-sm text-gray-600">
+          <div className="p-4 bg-info/10 rounded-lg">
+            <h4 className="font-medium text-foreground mb-2">Account Management</h4>
+            <p className="text-sm text-muted">
               Tooltips on classification, kind, and postable filters
             </p>
           </div>
-          <div className="p-4 bg-blue-50 rounded-lg">
-            <h4 className="font-medium text-gray-900 mb-2">Dashboard</h4>
-            <p className="text-sm text-gray-600">
+          <div className="p-4 bg-info/10 rounded-lg">
+            <h4 className="font-medium text-foreground mb-2">Dashboard</h4>
+            <p className="text-sm text-muted">
               KPI slab tooltips with precision metrics
             </p>
           </div>
-          <div className="p-4 bg-blue-50 rounded-lg">
-            <h4 className="font-medium text-gray-900 mb-2">GST Reconciliation</h4>
-            <p className="text-sm text-gray-600">
+          <div className="p-4 bg-info/10 rounded-lg">
+            <h4 className="font-medium text-foreground mb-2">GST Reconciliation</h4>
+            <p className="text-sm text-muted">
               Match status and unmatched invoice tooltips
             </p>
           </div>
-          <div className="p-4 bg-blue-50 rounded-lg">
-            <h4 className="font-medium text-gray-900 mb-2">DSC Sign-off</h4>
-            <p className="text-sm text-gray-600">
+          <div className="p-4 bg-info/10 rounded-lg">
+            <h4 className="font-medium text-foreground mb-2">DSC Sign-off</h4>
+            <p className="text-sm text-muted">
               Provider status and certificate validity tooltips
             </p>
           </div>
@@ -240,47 +240,47 @@ export default function OnboardingPage() {
       </section>
 
       {/* Sample Company Data Display */}
-      <section className="mt-16 bg-white p-6 rounded-lg shadow">
-        <h3 className="text-xl font-bold text-gray-900 mb-6">Sample Company Dataset</h3>
-        <p className="text-gray-500 text-sm mb-4">
+      <section className="mt-16 bg-surface p-6 rounded-lg shadow">
+        <h3 className="text-xl font-bold text-foreground mb-6">Sample Company Dataset</h3>
+        <p className="text-muted text-sm mb-4">
           Use this sample data to test Ledgerly&apos;s workflows without real firm data.
         </p>
         
-        <div className="p-4 bg-gray-100 rounded-lg">
-          <h4 className="font-medium text-gray-900 mb-4">SampleTestFirm LLP</h4>
+        <div className="p-4 bg-surface-2 rounded-lg">
+          <h4 className="font-medium text-foreground mb-4">SampleTestFirm LLP</h4>
           <div className="grid grid-cols-2 gap-4 text-sm">
             <div>
-              <p className="font-bold text-gray-600">GSTIN</p>
-              <p className="text-blue-600 font-mono">{sampleCompany.gstin}</p>
+              <p className="font-bold text-muted">GSTIN</p>
+              <p className="text-info-foreground font-mono">{sampleCompany.gstin}</p>
             </div>
             <div>
-              <p className="font-bold text-gray-600">Founded</p>
-              <p className="text-gray-500">{sampleCompany.founded}</p>
+              <p className="font-bold text-muted">Founded</p>
+              <p className="text-muted">{sampleCompany.founded}</p>
             </div>
             <div>
-              <p className="font-bold text-gray-600">Partners</p>
-              <p className="text-gray-500">{sampleCompany.partners.join(', ')}</p>
+              <p className="font-bold text-muted">Partners</p>
+              <p className="text-muted">{sampleCompany.partners.join(', ')}</p>
             </div>
             <div>
-              <p className="font-bold text-gray-600">Employees</p>
-              <p className="text-gray-500">{sampleCompany.employees}</p>
+              <p className="font-bold text-muted">Employees</p>
+              <p className="text-muted">{sampleCompany.employees}</p>
             </div>
           </div>
-          <p className="text-xs text-gray-500 mt-3">
+          <p className="text-xs text-muted mt-3">
             ⚠️ This is TEST DATA. Do not use for actual GST filings or real firm operations.
           </p>
         </div>
       </section>
 
-      <footer className="bg-white border-t pt-6">
+      <footer className="bg-surface border-t pt-6">
         <div className="max-w-7xl mx-auto px-4 py-8">
-          <p className="text-center text-gray-500 text-sm">
+          <p className="text-center text-muted text-sm">
             Ledgerly Onboarding &copy; {new Date().getFullYear()}
           </p>
           <div className="text-center mt-4">
-            <a href="/features" className="text-gray-600 hover:text-blue-600 transition-colors mr-4">Features</a>
-            <a href="/pricing" className="text-gray-600 hover:text-blue-600 transition-colors">Pricing</a>
-            <a href="/signup" className="text-gray-600 hover:text-blue-600 transition-colors">Sign Up</a>
+            <a href="/features" className="text-muted hover:text-info-foreground transition-colors mr-4">Features</a>
+            <a href="/pricing" className="text-muted hover:text-info-foreground transition-colors">Pricing</a>
+            <a href="/signup" className="text-muted hover:text-info-foreground transition-colors">Sign Up</a>
           </div>
         </div>
       </footer>

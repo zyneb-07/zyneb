@@ -143,7 +143,7 @@ export function WebhookManager({ dashboardId }: { dashboardId: string }) {
     <div className="space-y-4">
       {/* Error state */}
       {error && (
-        <div className="rounded border-red-500 p-3 text-sm text-red-600">
+        <div className="rounded border-danger/30 p-3 text-sm text-danger-foreground">
           {error}
         </div>
       )}
@@ -315,7 +315,7 @@ export function WebhookManager({ dashboardId }: { dashboardId: string }) {
             </button>
             <button
               onClick={() => setEditingId(null)}
-              className="rounded border px-3 py-1.5 text-caption hover:text-red-600 transition-colors"
+              className="rounded border px-3 py-1.5 text-caption hover:text-danger-foreground transition-colors"
             >
               Cancel
             </button>

@@ -376,7 +376,7 @@ function InternalAuditPanel() {
                 {result.openIssues.length} open · {result.overdueIssues.length} overdue ·{" "}
                 {result.highRiskFindings.length} high risk
               </span>
-              <span className={`text-caption ${result.reportReady ? "text-emerald-600" : "text-amber-600"}`}>
+              <span className={`text-caption ${result.reportReady ? "text-success-foreground" : "text-warning-foreground"}`}>
                 {result.reportReady ? "Report ready" : "Report not ready"}
               </span>
             </div>
@@ -395,7 +395,7 @@ function InternalAuditPanel() {
                     <td className="py-1.5">{c.component}</td>
                     <td className="py-1.5">{c.design}</td>
                     <td className="py-1.5">{c.operating}</td>
-                    <td className={`py-1.5 ${c.overall === "effective" ? "text-emerald-600" : "text-amber-600"}`}>
+                    <td className={`py-1.5 ${c.overall === "effective" ? "text-success-foreground" : "text-warning-foreground"}`}>
                       {c.overall}
                     </td>
                   </tr>
@@ -714,7 +714,7 @@ function ConcurrentAuditPanel() {
               <span className="rounded-full border border-line px-3 py-1">
                 {result.totalObservations} observations · {result.bySeverity.critical} critical
               </span>
-              <span className={result.quarterlyReportReady ? "text-emerald-600" : "text-amber-600"}>
+              <span className={result.quarterlyReportReady ? "text-success-foreground" : "text-warning-foreground"}>
                 {result.quarterlyReportReady
                   ? "Ready to sign off"
                   : `${result.openCritical.length} open critical item(s) block sign-off`}
@@ -736,7 +736,7 @@ function ConcurrentAuditPanel() {
                     <td className="py-1.5 text-right tabular-nums">{formatInr(l.regulatoryLimit)}</td>
                     <td className="py-1.5 text-right tabular-nums">{formatInr(l.actualExposure)}</td>
                     <td
-                      className={`py-1.5 text-right tabular-nums ${l.breached ? "text-amber-600" : "text-emerald-600"}`}
+                      className={`py-1.5 text-right tabular-nums ${l.breached ? "text-warning-foreground" : "text-success-foreground"}`}
                     >
                       {formatInr(l.headroom)}
                     </td>
@@ -986,7 +986,7 @@ function StockAuditPanel() {
                     </td>
                     <td className="py-1.5 text-right tabular-nums">{a.expectedQuantity}</td>
                     <td className="py-1.5 text-right tabular-nums">{a.countedQuantity ?? "—"}</td>
-                    <td className="py-1.5 text-right tabular-nums text-amber-600">
+                    <td className="py-1.5 text-right tabular-nums text-warning-foreground">
                       {a.varianceQuantity ?? 0} / {formatInr(a.varianceValueMinor ?? 0)}
                     </td>
                   </tr>
@@ -1540,7 +1540,7 @@ function LitigationPanel() {
                 <span className="text-caption text-muted">
                   Limitation {plan.limitation.limitationDays} days → expiry {plan.limitation.expiryDate}
                 </span>
-                <span className={plan.limitation.withinLimitation ? "text-emerald-600" : "text-amber-600"}>
+                <span className={plan.limitation.withinLimitation ? "text-success-foreground" : "text-warning-foreground"}>
                   {plan.limitation.withinLimitation
                     ? `${plan.limitation.daysRemaining} day(s) left`
                     : `${plan.limitation.delayDays} day(s) late — condonation needed`}
@@ -1699,7 +1699,7 @@ function LitigationPanel() {
                   </ul>
                 </div>
               ) : (
-                <p className="text-caption text-emerald-600">No unfiled matter is barred.</p>
+                <p className="text-caption text-success-foreground">No unfiled matter is barred.</p>
               )}
               {portfolio.dueSoon.length ? (
                 <div>

@@ -72,7 +72,7 @@ function SQLLabPage() {
         </div>
 
         {error && (
-          <div className="mt-3 p-3 rounded bg-red-100 text-red-800 text-sm">
+          <div className="mt-3 p-3 rounded bg-danger/12 text-danger-foreground text-sm">
             {error}
           </div>
         )}

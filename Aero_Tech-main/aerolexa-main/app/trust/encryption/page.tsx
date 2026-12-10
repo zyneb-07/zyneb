@@ -1,39 +1,79 @@
+import { KeyRound, Network } from "lucide-react";
+
+import { PublicShell } from "@/components/layout/public-shell";
+import { Card, CardContent, CardHeader, CardTitle, IconTile } from "@/components/ui/primitives";
+
+export const metadata = { title: "Encryption" };
+
+const SECTIONS = [
+  {
+    title: "At rest",
+    icon: KeyRound,
+    items: [
+      "AES-256 encryption for all stored data",
+      "Customer-managed keys (CMK) via KMS",
+      "Automatic key rotation every 90 days",
+      "Separate keys per tenant for isolation",
+    ],
+  },
+  {
+    title: "In transit",
+    icon: Network,
+    items: [
+      "TLS 1.3+ for all connections",
+      "HSTS preload enabled",
+      "Perfect forward secrecy",
+      "Certificate pinning for API endpoints",
+    ],
+  },
+];
+
 export default function EncryptionPage() {
   return (
-    <div className="max-w-2xl mx-auto p-6">
-      <h1 className="text-2xl font-bold text-gray-900 mb-6">
-        Encryption
-      </h1>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-        <div>
-          <h2 className="font-medium text-gray-900 mb-2">At Rest</h2>
-          <ul className="list-disc list-inside space-y-2 text-sm text-gray-600">
-            <li>AES-256 encryption for all stored data</li>
-            <li>Customer-managed keys (CMK) via KMS</li>
-            <li>Automatic key rotation every 90 days</li>
-            <li>Separate keys per tenant for isolation</li>
-          </ul>
-        </div>
-
-        <div>
-          <h2 className="font-medium text-gray-900 mb-2">In Transit</h2>
-          <ul className="list-disc list-inside space-y-2 text-sm text-gray-600">
-            <li>TLS 1.3+ for all connections</li>
-            <li>HSTS preload enabled</li>
-            <li>Perfect forward secrecy</li>
-            <li>Certificate pinning for API endpoints</li>
-          </ul>
-        </div>
-      </div>
-
-      <div className="border-t border-gray-200 pt-6">
-        <h3 className="font-medium text-gray-900 mb-3">Evidence</h3>
-        <p className="text-xs text-gray-500">
-          Encryption configurations and key management policies available 
-          in the full procurement pack.
+    <PublicShell>
+      <header className="mb-8 max-w-2xl">
+        <p className="eyebrow mb-2">Trust centre</p>
+        <h1 className="text-h1 text-foreground">Encryption</h1>
+        <p className="mt-2 text-[0.9375rem] leading-relaxed text-muted">
+          How data is protected on disk, on the wire and inside the key hierarchy.
         </p>
+      </header>
+
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+        {SECTIONS.map(({ title, icon: Icon, items }) => (
+          <Card key={title}>
+            <CardHeader>
+              <div className="flex items-center gap-2.5">
+                <IconTile tone="accent">
+                  <Icon aria-hidden />
+                </IconTile>
+                <CardTitle>{title}</CardTitle>
+              </div>
+            </CardHeader>
+            <CardContent className="pt-1">
+              <ul className="space-y-2 text-[0.8125rem] leading-relaxed text-muted">
+                {items.map((item) => (
+                  <li key={item} className="flex gap-2.5">
+                    <span aria-hidden className="mt-[7px] size-1.5 shrink-0 rounded-full bg-accent" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </CardContent>
+          </Card>
+        ))}
       </div>
-    </div>
-  )
+
+      <Card className="mt-5">
+        <CardHeader>
+          <CardTitle>Evidence</CardTitle>
+        </CardHeader>
+        <CardContent className="pt-1">
+          <p className="text-[0.8125rem] leading-relaxed text-muted">
+            Encryption configurations and key-management policies are available in the full procurement pack.
+          </p>
+        </CardContent>
+      </Card>
+    </PublicShell>
+  );
 }

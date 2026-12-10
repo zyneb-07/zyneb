@@ -197,7 +197,7 @@ function ItrUPanel() {
               <span className="text-caption text-muted">
                 AY ended {result.endOfAssessmentYear} · filed {result.monthsElapsed} whole month(s) later
               </span>
-              <span className={result.eligible ? "text-emerald-600" : "text-amber-600"}>
+              <span className={result.eligible ? "text-success-foreground" : "text-warning-foreground"}>
                 {result.eligible ? "No blocker raised by the supplied facts" : `${result.blockers.length} blocker(s)`}
               </span>
             </div>

@@ -455,7 +455,7 @@ function ChoroplethMapPanel({
       return (
         <div
           role="dialog"
-          className="fixed inset-0 z-50 bg-white p-6 overflow-y-auto"
+          className="fixed inset-0 z-50 bg-surface p-6 overflow-y-auto"
           onClick={(e) => e.stopPropagation()}
         >
           <div className="max-w-2xl mx-auto">
@@ -468,7 +468,7 @@ function ChoroplethMapPanel({
     return (
       <div
         role="dialog"
-        className="fixed inset-0 z-50 bg-white p-6 overflow-y-auto"
+        className="fixed inset-0 z-50 bg-surface p-6 overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="max-w-2xl mx-auto">

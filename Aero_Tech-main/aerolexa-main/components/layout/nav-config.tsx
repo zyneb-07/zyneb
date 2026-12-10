@@ -17,6 +17,7 @@ import {
   FolderKanban,
   Home,
   Library,
+  ListChecks,
   MessageSquareText,
   Notebook,
   Presentation,
@@ -107,11 +108,16 @@ export const NAV_GROUPS: ShellNavGroup[] = [
     id: "ca-practice",
     label: "CA Practice",
     items: [
-      {
-        href: "/engagements",
+        { href: "/engagements",
         label: "Engagements",
         icon: Building2,
         keywords: "clients partner dashboard review team retention",
+      },
+      {
+        href: "/tasks/my-tasks",
+        label: "My Tasks",
+        icon: ListChecks,
+        keywords: "todo assigned work items deadlines overdue",
       },
       { href: "/books", label: "Client Books", icon: BookOpen, keywords: "trial balance p&l balance sheet cash flow" },
       {

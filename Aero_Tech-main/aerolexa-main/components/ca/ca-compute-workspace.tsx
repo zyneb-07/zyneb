@@ -1308,7 +1308,7 @@ function ChallanRecon() {
                   <td className="py-1.5 text-right tabular-nums">
                     {r.bankAmount === null ? "—" : formatInr(r.bankAmount)}
                   </td>
-                  <td className={`py-1.5 ${r.status === "matched" ? "text-emerald-600" : "text-amber-600"}`}>
+                  <td className={`py-1.5 ${r.status === "matched" ? "text-success-foreground" : "text-warning-foreground"}`}>
                     {r.status}
                   </td>
                 </tr>
@@ -1719,7 +1719,7 @@ function ThresholdPanel() {
                     </td>
                     <td className="py-1.5 text-right tabular-nums">{formatInr(o.cumulativeAfter)}</td>
                     <td
-                      className={`py-1.5 text-right tabular-nums ${o.tdsApplicable ? "text-amber-600" : "text-muted"}`}
+                      className={`py-1.5 text-right tabular-nums ${o.tdsApplicable ? "text-warning-foreground" : "text-muted"}`}
                     >
                       {o.tdsApplicable ? "Yes" : "No"}
                     </td>
@@ -2016,7 +2016,7 @@ function LdcPanel() {
         {issues ? (
           <div>
             <Money label="Amount limit applied" value={n(amountLimit) * 100} />
-            <p className={`mt-2 text-sm font-medium ${issues.valid ? "text-emerald-600" : "text-amber-600"}`}>
+            <p className={`mt-2 text-sm font-medium ${issues.valid ? "text-success-foreground" : "text-warning-foreground"}`}>
               {issues.valid ? "Valid on its face." : `${issues.issues.length} issue(s) found:`}
             </p>
             <Warnings items={issues.issues} />
@@ -2424,7 +2424,7 @@ function TaxAuditPanel() {
                       <span className="text-foreground">{t.name}</span>
                       <p className="text-caption text-muted">{t.note}</p>
                     </td>
-                    <td className={`py-1.5 ${t.applies ? "text-amber-600" : "text-muted"}`}>
+                    <td className={`py-1.5 ${t.applies ? "text-warning-foreground" : "text-muted"}`}>
                       {t.applies ? "Yes" : "No"}
                     </td>
                   </tr>
@@ -2567,7 +2567,7 @@ function ItrSchedulesPanel() {
         <ErrorLine message={error} />
         {validation ? (
           <div>
-            <p className={`text-sm font-medium ${validation.valid ? "text-emerald-600" : "text-amber-600"}`}>
+            <p className={`text-sm font-medium ${validation.valid ? "text-success-foreground" : "text-warning-foreground"}`}>
               {validation.valid ? "All required schedules present." : `${validation.errors.length} missing/invalid:`}
             </p>
             <Warnings items={[...validation.errors, ...validation.warnings]} />

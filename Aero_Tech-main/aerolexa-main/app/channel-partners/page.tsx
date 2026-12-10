@@ -81,10 +81,10 @@ export default function ChannelPartnersPage() {
     <div className="max-w-7xl mx-auto p-4">
       {/* Header */}
       <header className="mb-8">
-        <h1 className="text-3xl font-bold text-neutral-900 mb-2">
+        <h1 className="text-3xl font-bold text-foreground mb-2">
           {messaging.headline}
         </h1>
-        <p className="text-lg text-neutral-600">
+        <p className="text-lg text-muted">
           {messaging.subheadline}
         </p>
       </header>
@@ -94,7 +94,7 @@ export default function ChannelPartnersPage() {
         {valuePropositions.map((prop, index) => (
           <div 
             key={index} 
-            className="bg-neutral-50 rounded-lg p-4 border-l-4 border-primary hover:bg-neutral-100 transition-colors"
+            className="bg-surface-2 rounded-lg p-4 border-l-4 border-primary hover:bg-surface-2 transition-colors"
           >
             <div className="flex items-start">
               <span 
@@ -103,8 +103,8 @@ export default function ChannelPartnersPage() {
                 {index + 1}
               </span>
               <div className="ml-3 flex-1">
-                <h3 className="font-medium text-neutral-900">{prop.title}</h3>
-                <p className="text-sm text-neutral-500">{prop.description}</p>
+                <h3 className="font-medium text-foreground">{prop.title}</h3>
+                <p className="text-sm text-muted">{prop.description}</p>
               </div>
             </div>
           </div>
@@ -112,12 +112,12 @@ export default function ChannelPartnersPage() {
       </section>
 
       {/* Commission Calculator */}
-      <section className="mb-8 rounded-lg p-6 border border-neutral-200">
-        <h2 className="font-bold text-neutral-900 mb-4">Earn Commissions</h2>
+      <section className="mb-8 rounded-lg p-6 border border-line">
+        <h2 className="font-bold text-foreground mb-4">Earn Commissions</h2>
         
         <div className="grid grid-cols-2 gap-4 mb-4">
           <div>
-            <p className="text-sm text-neutral-500">Subscription Tier</p>
+            <p className="text-sm text-muted">Subscription Tier</p>
             <select 
               onChange={(e) => {
                 const tier = e.target.value as PartnerTier;
@@ -137,7 +137,7 @@ export default function ChannelPartnersPage() {
             </select>
           </div>
           <div>
-            <p className="text-sm text-neutral-500">Monthly Subscription</p>
+            <p className="text-sm text-muted">Monthly Subscription</p>
             <input 
               type="number" 
               value="5000"
@@ -157,12 +157,12 @@ export default function ChannelPartnersPage() {
           </div>
         </div>
 
-        <div className="pt-4 border-t border-neutral-200">
-          <p className="text-sm text-neutral-500">Annual Commission Earned</p>
+        <div className="pt-4 border-t border-line">
+          <p className="text-sm text-muted">Annual Commission Earned</p>
           <p className="text-2xl font-bold text-primary">
             ₹{commission.toString()} per referred firm per year
           </p>
-          <p className="text-xs text-neutral-500">
+          <p className="text-xs text-muted">
             Based on {structure.tier} tier, {structure.commissionRate}% commission rate
           </p>
         </div>
@@ -170,20 +170,20 @@ export default function ChannelPartnersPage() {
 
       {/* Partner Tiers */}
       <section className="mb-8">
-        <h2 className="font-bold text-neutral-900 mb-6">Partner Tiers</h2>
+        <h2 className="font-bold text-foreground mb-6">Partner Tiers</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           {(Object.keys(tierLabels) as PartnerTier[]).map((tier) => (
             <div 
               key={tier} 
-              className="bg-neutral-50 rounded-lg p-4 border-l-4 border-${tier === 'gold' ? 'primary' : tier === 'silver' ? 'amber' : 'neutral'}"
+              className="bg-surface-2 rounded-lg p-4 border-l-4 border-${tier === 'gold' ? 'primary' : tier === 'silver' ? 'amber' : 'neutral'}"
             >
               <div className="flex items-center justify-between mb-3">
-                <span className="font-medium text-neutral-900">{tierLabels[tier].label}</span>
+                <span className="font-medium text-foreground">{tierLabels[tier].label}</span>
                 <span className="text-xs font-bold bg-${tier === 'gold' ? 'primary' : tier === 'silver' ? 'amber' : 'neutral'}-100 text-${tier === 'gold' ? 'primary' : tier === 'silver' ? 'amber' : 'neutral'}-800 px-2 py-1 rounded">{tierLabels[tier].badge}</span>
               </div>
-              <p className="text-sm text-neutral-500">{tierLabels[tier].minReferrals}+ referrals minimum</p>
-              <p className="text-xs text-neutral-500">Commission: {commissionStructures['ca-reseller']?.find(s => s.tier === tier)?.commissionRate}%</p>
-              <p className="text-xs text-neutral-500">Payout: {tierLabels[tier].minReferrals >= 15 ? 'Monthly' : 'Quarterly'}</p>
+              <p className="text-sm text-muted">{tierLabels[tier].minReferrals}+ referrals minimum</p>
+              <p className="text-xs text-muted">Commission: {commissionStructures['ca-reseller']?.find(s => s.tier === tier)?.commissionRate}%</p>
+              <p className="text-xs text-muted">Payout: {tierLabels[tier].minReferrals >= 15 ? 'Monthly' : 'Quarterly'}</p>
             </div>
           ))}
         </div>
@@ -191,23 +191,23 @@ export default function ChannelPartnersPage() {
 
       {/* Partner Type Benefits */}
       <section className="mb-8">
-        <h2 className="font-bold text-neutral-900 mb-6">Become a Partner</h2>
+        <h2 className="font-bold text-foreground mb-6">Become a Partner</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {Object.keys(partnerTypeLabels).map((type) => (
             <div 
               key={type} 
-              className="bg-neutral-50 rounded-lg p-4 border-h border-neutral-200 hover:border-primary transition-colors"
+              className="bg-surface-2 rounded-lg p-4 border-h border-line hover:border-primary transition-colors"
             >
-              <h3 className="font-medium text-neutral-900 mb-2">{partnerTypeLabels[type as PartnerType].label}</h3>
-              <p className="text-sm text-neutral-500">{partnerTypeLabels[type as PartnerType].description}</p>
-              <ul className="list-disc pl-5 text-sm text-neutral-400 space-y-1">
+              <h3 className="font-medium text-foreground mb-2">{partnerTypeLabels[type as PartnerType].label}</h3>
+              <p className="text-sm text-muted">{partnerTypeLabels[type as PartnerType].description}</p>
+              <ul className="list-disc pl-5 text-sm text-muted space-y-1">
                 <li>Commission on referrals</li>
                 <li>Marketing support</li>
                 <li>Dedicated partner manager (Gold+)</li>
                 <li>Early access to features</li>
                 <li>Co-branded resources</li>
               </ul>
-              <div className="mt-3 pt-3 border-t border-neutral-200">
+              <div className="mt-3 pt-3 border-t border-line">
                 <a 
                   href="/apply-partner"
                   className="text-primary hover underline text-sm font-medium"
@@ -223,11 +223,11 @@ export default function ChannelPartnersPage() {
       {/* Top Performers */}
       {topPerformers.length > 0 && (
         <section className="mb-8">
-          <h2 className="font-bold text-neutral-900 mb-6">Top Performers</h2>
+          <h2 className="font-bold text-foreground mb-6">Top Performers</h2>
           <div className="overflow-x-auto">
             <table className="w-full table-auto text-sm rounded-lg">
               <thead>
-                <tr className="bg-neutral-50 text-left text-xs text-neutral-500 uppercase">
+                <tr className="bg-surface-2 text-left text-xs text-muted uppercase">
                   <th className="py-3">Rank</th>
                   <th className="py-3">Partner</th>
                   <th className="py-3">Type</th>
@@ -238,7 +238,7 @@ export default function ChannelPartnersPage() {
               </thead>
               <tbody>
                 {topPerformers.map((p, i) => (
-                  <tr key={p.partnerId} className="border-b transition-colors hover:bg-neutral-50">
+                  <tr key={p.partnerId} className="border-b transition-colors hover:bg-surface-2">
                     <td className="py-3 font-medium">{p.rank}</td>
                     <td className="py-3 font-medium">{p.partnerName}</td>
                     <td className="py-3">
@@ -246,7 +246,7 @@ export default function ChannelPartnersPage() {
                     </td>
                     <td className="py-3">{p.totalReferrals}</td>
                     <td className="py-3">
-                      <div className="w-24 bg-neutral-200 rounded-full h-2">
+                      <div className="w-24 bg-surface-3 rounded-full h-2">
                         <div 
                           className="bg-primary h-2 rounded-full"
                           style={{ width: p.conversionRate + '%' }}
@@ -264,9 +264,9 @@ export default function ChannelPartnersPage() {
       )}
 
       {/* Application Form */}
-      <section className="pt-8 border-t border-neutral-200">
-        <h2 className="font-bold text-neutral-900 mb-6">Apply to Become a Partner</h2>
-        <p className="text-neutral-500 mb-6">
+      <section className="pt-8 border-t border-line">
+        <h2 className="font-bold text-foreground mb-6">Apply to Become a Partner</h2>
+        <p className="text-muted mb-6">
           Join our partner program and start earning commissions on referrals. 
           Approved partners gain access to our partner portal, marketing materials, 
           and dedicated support.
@@ -275,7 +275,7 @@ export default function ChannelPartnersPage() {
         <form className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-neutral-600 mb-2">
+              <label className="block text-sm font-medium text-muted mb-2">
                 Full Name
               </label>
               <input 
@@ -286,7 +286,7 @@ export default function ChannelPartnersPage() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-neutral-600 mb-2">
+              <label className="block text-sm font-medium text-muted mb-2">
                 Email
               </label>
               <input 
@@ -299,7 +299,7 @@ export default function ChannelPartnersPage() {
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-neutral-600 mb-2">
+              <label className="block text-sm font-medium text-muted mb-2">
                 Phone Number
               </label>
               <input 
@@ -309,7 +309,7 @@ export default function ChannelPartnersPage() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-neutral-600 mb-2">
+              <label className="block text-sm font-medium text-muted mb-2">
               Company
               </label>
               <input 
@@ -321,7 +321,7 @@ export default function ChannelPartnersPage() {
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-neutral-600 mb-2">
+              <label className="block text-sm font-medium text-muted mb-2">
                 Partner Type
               </label>
               <select className="w-full border rounded p-2 focus:outline-none focus:ring-2 focus:ring-primary">
@@ -332,7 +332,7 @@ export default function ChannelPartnersPage() {
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-neutral-600 mb-2">
+              <label className="block text-sm font-medium text-muted mb-2">
                 Experience (years)
               </label>
               <input 
@@ -345,9 +345,9 @@ export default function ChannelPartnersPage() {
             </div>
           </div>
           <div>
-            <label className="block text-sm font-medium text-neutral-600 mb-2">
+            <label className="block text-sm font-medium text-muted mb-2">
               Monthly Referral Capacity
-              <span className="text-xs text-neutral-500">(# of firms per month)</span>
+              <span className="text-xs text-muted">(# of firms per month)</span>
             </label>
             <input 
               type="number" 

@@ -44,9 +44,9 @@ function Metric({
             (tone === "critical"
               ? "text-destructive"
               : tone === "warning"
-                ? "text-amber-600 dark:text-amber-400"
+                ? "text-warning-foreground dark:text-amber-400"
                 : tone === "success"
-                  ? "text-emerald-600 dark:text-emerald-400"
+                  ? "text-success-foreground dark:text-emerald-400"
                   : "")
           }
         >
@@ -142,7 +142,7 @@ export function PartnerDashboardPanel() {
       </div>
 
       {notice ? (
-        <div className="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-700 dark:text-emerald-300">
+        <div className="rounded-md border border-success/30/30 bg-emerald-500/10 px-3 py-2 text-sm text-success-foreground dark:text-emerald-300">
           {notice}
         </div>
       ) : null}

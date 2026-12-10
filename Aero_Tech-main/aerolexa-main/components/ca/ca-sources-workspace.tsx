@@ -121,7 +121,7 @@ function parseProfile(raw: string): CaMappingProfile | null {
 }
 
 function Banner({ tone, children }: { tone: "warn" | "info"; children: React.ReactNode }) {
-  const cls = tone === "warn" ? "border-amber-300 bg-amber-50 text-amber-800" : "border-sky-300 bg-sky-50 text-sky-800";
+  const cls = tone === "warn" ? "border-warning/40 bg-warning/12 text-warning-foreground" : "border-sky-300 bg-sky-50 text-sky-800";
   return <div className={`rounded-md border px-3 py-2 text-[13px] ${cls}`}>{children}</div>;
 }
 
@@ -438,7 +438,7 @@ export function CaSourcesWorkspace({
         </div>
 
         {createOpen && (
-          <div className="space-y-2 rounded-lg border border-neutral-200 bg-neutral-50 p-3">
+          <div className="space-y-2 rounded-lg border border-line bg-surface-2 p-3">
             <Select
               label="Source kind"
               value={createForm.sourceKind}
@@ -476,7 +476,7 @@ export function CaSourcesWorkspace({
         )}
 
         {sources.length === 0 ? (
-          <p className="text-sm text-neutral-500">No CA sources yet.</p>
+          <p className="text-sm text-muted">No CA sources yet.</p>
         ) : (
           <ul className="space-y-1">
             {sources.map((s) => (
@@ -490,11 +490,11 @@ export function CaSourcesWorkspace({
                   className={`w-full rounded-md px-3 py-2 text-left text-sm transition ${
                     s.id === selectedId
                       ? "bg-neutral-900 text-white"
-                      : "bg-neutral-100 text-neutral-700 hover:bg-neutral-200"
+                      : "bg-surface-2 text-foreground hover:bg-surface-3"
                   }`}
                 >
                   <div className="font-medium">{s.displayName ?? s.sourceLabel}</div>
-                  <div className={`text-xs ${s.id === selectedId ? "text-neutral-300" : "text-neutral-500"}`}>
+                  <div className={`text-xs ${s.id === selectedId ? "text-muted/70" : "text-muted"}`}>
                     {s.sourceKind} · {s.syncCount} sync(s)
                   </div>
                 </button>
@@ -508,17 +508,17 @@ export function CaSourcesWorkspace({
         {error && <Banner tone="warn">{error}</Banner>}
 
         {!selected ? (
-          <p className="text-sm text-neutral-500">Create or select a source to ingest its data.</p>
+          <p className="text-sm text-muted">Create or select a source to ingest its data.</p>
         ) : (
           <>
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
                 <div className="text-sm font-semibold">{selected.displayName ?? selected.sourceLabel}</div>
-                <div className="text-xs text-neutral-500">
+                <div className="text-xs text-muted">
                   {selected.sourceKind} · {selected.sourceLabel} · last ingest {formatTs(selected.lastIngestedAt)}
                 </div>
                 {selected.lastError && (
-                  <div className="mt-1 text-xs text-amber-700">Last error: {selected.lastError}</div>
+                  <div className="mt-1 text-xs text-warning-foreground">Last error: {selected.lastError}</div>
                 )}
               </div>
               <div className="flex gap-1">
@@ -528,7 +528,7 @@ export function CaSourcesWorkspace({
                     type="button"
                     onClick={() => setTab(t)}
                     className={`rounded-md px-3 py-1.5 text-xs font-medium transition ${
-                      tab === t ? "bg-neutral-900 text-white" : "bg-neutral-100 text-neutral-700 hover:bg-neutral-200"
+                      tab === t ? "bg-neutral-900 text-white" : "bg-surface-2 text-foreground hover:bg-surface-3"
                     }`}
                   >
                     {t === "ingest" ? "Ingest" : t === "mapping" ? "Mapping" : "Runs & documents"}
@@ -539,7 +539,7 @@ export function CaSourcesWorkspace({
 
             {tab === "ingest" && (
               <div className="space-y-3">
-                <p className="text-xs text-neutral-500">
+                <p className="text-xs text-muted">
                   Paste the source rows as CSV (header row first) or choose a file. Values stay as text; the engine
                   parses amounts and dates through the saved mapping profile.
                 </p>
@@ -554,13 +554,13 @@ export function CaSourcesWorkspace({
                   onChange={(e) => setCsvText(e.target.value)}
                   rows={7}
                   placeholder={"voucher_number,date,amount\nV-101,2026-03-01,1000.00"}
-                  className="w-full rounded-md border border-neutral-300 p-2 font-mono text-xs"
+                  className="w-full rounded-md border border-line p-2 font-mono text-xs"
                 />
                 {csvText.trim() !== "" && !parsed && (
                   <Banner tone="warn">That CSV needs a header row and at least one data row.</Banner>
                 )}
                 {parsed && (
-                  <div className="rounded border border-neutral-200 bg-neutral-50 p-2 text-xs text-neutral-600">
+                  <div className="rounded border border-line bg-surface-2 p-2 text-xs text-muted">
                     Detected {parsed.columns.length} column(s) and {parsed.rows.length} row(s):{" "}
                     {parsed.columns.map((c) => `${c.name} (${c.type})`).join(", ")}
                   </div>
@@ -576,16 +576,16 @@ export function CaSourcesWorkspace({
                 </Button>
 
                 {result && (
-                  <div className="space-y-2 rounded-lg border border-neutral-200 bg-white p-3">
+                  <div className="space-y-2 rounded-lg border border-line bg-surface p-3">
                     <div className="text-sm font-medium">
                       Run {result.run.syncVersion} · {result.run.status}
                     </div>
-                    <div className="text-xs text-neutral-600">
+                    <div className="text-xs text-muted">
                       {result.run.rowCount ?? 0} row(s) → {result.run.documentCount ?? 0} document(s)
                       {result.run.error ? ` · ${result.run.error}` : ""}
                     </div>
                     {lastReconcile && (
-                      <div className="rounded border border-neutral-200 bg-neutral-50 p-2 text-xs text-neutral-700">
+                      <div className="rounded border border-line bg-surface-2 p-2 text-xs text-foreground">
                         <div className="font-medium">
                           Reconciliation: {lastReconcile.totalMatched} matched ({lastReconcile.matchRate}%)
                         </div>
@@ -594,7 +594,7 @@ export function CaSourcesWorkspace({
                     )}
                     {result.documents.length > 0 && (
                       <details className="text-xs">
-                        <summary className="cursor-pointer font-medium text-neutral-700">
+                        <summary className="cursor-pointer font-medium text-foreground">
                           Documents produced ({result.documents.length})
                         </summary>
                         <ul className="mt-1 space-y-0.5 font-mono">
@@ -613,7 +613,7 @@ export function CaSourcesWorkspace({
 
             {tab === "mapping" && (
               <div className="space-y-3">
-                <p className="text-xs text-neutral-500">
+                <p className="text-xs text-muted">
                   Map each canonical field to a source column. The profile is saved on the source and reused on every
                   repeat sync — this is what makes ingestion a pipeline rather than a one-off import.
                 </p>
@@ -642,8 +642,8 @@ export function CaSourcesWorkspace({
                     />
                   ))}
                 </div>
-                <details className="rounded border border-neutral-200 bg-neutral-50 p-3">
-                  <summary className="cursor-pointer text-xs font-medium text-neutral-700">
+                <details className="rounded border border-line bg-surface-2 p-3">
+                  <summary className="cursor-pointer text-xs font-medium text-foreground">
                     Metadata columns (optional)
                   </summary>
                   <div className="mt-2 grid grid-cols-1 gap-2 md:grid-cols-3">
@@ -671,19 +671,19 @@ export function CaSourcesWorkspace({
                   </Button>
                 </div>
 
-                <div className="rounded-lg border border-neutral-200 bg-white p-3">
-                  <div className="text-xs font-semibold uppercase tracking-wide text-neutral-500">
+                <div className="rounded-lg border border-line bg-surface p-3">
+                  <div className="text-xs font-semibold uppercase tracking-wide text-muted">
                     Saved profiles for {selected.sourceKind}
                   </div>
                   {library.length === 0 ? (
-                    <p className="mt-2 text-xs text-neutral-500">No saved profiles for this source kind yet.</p>
+                    <p className="mt-2 text-xs text-muted">No saved profiles for this source kind yet.</p>
                   ) : (
                     <ul className="mt-2 space-y-1">
                       {library.map((p) => (
                         <li key={p.id} className="flex items-center justify-between gap-2 text-sm">
                           <span>
                             {p.name}
-                            <span className="ml-2 text-xs text-neutral-400">{p.sourceColumns.length} column(s)</span>
+                            <span className="ml-2 text-xs text-muted">{p.sourceColumns.length} column(s)</span>
                           </span>
                           <span className="flex gap-1">
                             <Button size="sm" variant="secondary" onClick={() => applyLibraryProfile(p)}>
@@ -707,26 +707,26 @@ export function CaSourcesWorkspace({
                   {loadingRuns ? "Loading…" : "Refresh runs"}
                 </Button>
                 {runs.length === 0 ? (
-                  <p className="text-sm text-neutral-500">No ingest runs yet for this source.</p>
+                  <p className="text-sm text-muted">No ingest runs yet for this source.</p>
                 ) : (
                   <ul className="space-y-2">
                     {runs.map((run) => (
-                      <li key={run.id} className="rounded-lg border border-neutral-200 bg-white p-3">
+                      <li key={run.id} className="rounded-lg border border-line bg-surface p-3">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="text-sm">
                             <span className="font-medium">Sync {run.syncVersion}</span>{" "}
                             <span
                               className={
                                 run.status === "SUCCESS"
-                                  ? "text-emerald-700"
+                                  ? "text-success-foreground"
                                   : run.status === "ERROR"
-                                    ? "text-amber-700"
-                                    : "text-neutral-500"
+                                    ? "text-warning-foreground"
+                                    : "text-muted"
                               }
                             >
                               {run.status}
                             </span>
-                            <span className="ml-2 text-xs text-neutral-500">
+                            <span className="ml-2 text-xs text-muted">
                               {run.documentCount ?? 0} document(s) · {formatTs(run.startedAt)}
                             </span>
                           </div>
@@ -734,19 +734,19 @@ export function CaSourcesWorkspace({
                             Documents
                           </Button>
                         </div>
-                        {run.error && <div className="mt-1 text-xs text-amber-700">{run.error}</div>}
+                        {run.error && <div className="mt-1 text-xs text-warning-foreground">{run.error}</div>}
                         {run.reconciliation && (
                           <details className="mt-1 text-xs">
-                            <summary className="cursor-pointer font-medium text-neutral-700">Reconciliation</summary>
-                            <pre className="mt-1 overflow-x-auto rounded bg-neutral-50 p-2 text-[11px]">
+                            <summary className="cursor-pointer font-medium text-foreground">Reconciliation</summary>
+                            <pre className="mt-1 overflow-x-auto rounded bg-surface-2 p-2 text-[11px]">
                               {JSON.stringify(JSON.parse(run.reconciliation), null, 2)}
                             </pre>
                           </details>
                         )}
                         {openRunId === run.id && (
-                          <div className="mt-2 border-t border-neutral-100 pt-2">
+                          <div className="mt-2 border-t border-line pt-2">
                             {documents.length === 0 ? (
-                              <p className="text-xs text-neutral-500">No documents recorded for this run.</p>
+                              <p className="text-xs text-muted">No documents recorded for this run.</p>
                             ) : (
                               <ul className="space-y-1 font-mono text-[11px]">
                                 {documents.map((doc) => {

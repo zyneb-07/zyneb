@@ -1,108 +1,151 @@
-import Link from "next/link"
+import { ArrowRight, FileText, Lock, Server, ShieldCheck } from "lucide-react";
+import Link from "next/link";
+
+import { PublicShell } from "@/components/layout/public-shell";
+import { Badge, Card, CardContent, CardHeader, CardTitle, IconTile } from "@/components/ui/primitives";
+import { ButtonLink } from "@/components/ui/button";
+
+export const metadata = { title: "Trust centre" };
+
+const PAGES = [
+  {
+    href: "/trust/security-architecture",
+    title: "Security architecture",
+    description: "Network, application and data protection controls, with the evidence behind each claim.",
+    icon: ShieldCheck,
+  },
+  {
+    href: "/trust/data-residency",
+    title: "Data residency",
+    description: "Where customer data is stored and the controls that keep it there.",
+    icon: Server,
+  },
+  {
+    href: "/trust/encryption",
+    title: "Encryption",
+    description: "Encryption at rest and in transit, key management and rotation.",
+    icon: Lock,
+  },
+];
+
+const CLAIMS = [
+  { label: "SOC 2 Type II", value: "Certified", ok: true },
+  { label: "Data encryption", value: "Certified", ok: true },
+  { label: "Access controls", value: "Certified", ok: true },
+  { label: "Subprocessors", value: "See list", ok: false },
+];
 
 export default function TrustPage() {
+  const requestHref =
+    "mailto:security@ledgerly.io?subject=Trust%20centre%20procurement%20pack%20request&body=Company%3A%0ARole%3A%0AWhat%20you%20need%3A";
+
   return (
-    <div className="max-w-7xl mx-auto p-6">
-      <h1 className="text-3xl font-bold tracking-tighter text-gray-900">
-        Trust Centre
-      </h1>
-      <p className="text-lg text-gray-600">
-        Evidence-based security and compliance information for enterprise buyers
-      </p>
-      <nav className="grid grid-cols-2 gap-6 mb-8">
-        <Link
-          href="/trust/security-architecture"
-          className="group flex items-center gap-2 rounded-md px-4 py-2 text-sm font-medium transition-colors hover:bg-gray-50"
-        >
-          Security Architecture
-        </Link>
-        <Link
-          href="/trust/data-residency"
-          className="group flex items-center gap-2 rounded-md px-4 py-2 text-sm font-medium transition-colors hover:bg-gray-50"
-        >
-          Data Residency
-        </Link>
-        <Link
-          href="/trust/encryption"
-          className="group flex items-center gap-2 rounded-md px-4 py-2 text-sm font-medium transition-colors hover:bg-gray-50"
-        >
-          Encryption
-        </Link>
+    <PublicShell>
+      <header className="mb-10 max-w-2xl">
+        <p className="eyebrow mb-2">Trust centre</p>
+        <h1 className="text-h1 text-foreground">Security you can verify</h1>
+        <p className="mt-2 text-[0.9375rem] leading-relaxed text-muted">
+          Evidence-based security and compliance information for enterprise buyers, with an owner and review date
+          behind every claim.
+        </p>
+      </header>
+
+      <nav aria-label="Trust topics" className="mb-10 grid grid-cols-1 gap-4 md:grid-cols-3">
+        {PAGES.map(({ href, title, description, icon: Icon }) => (
+          <Link
+            key={href}
+            href={href}
+            className="group rounded-lg border border-line bg-surface p-5 transition-[border-color,box-shadow] hover:border-accent/40 hover:shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+          >
+            <span className="mb-3 flex items-center justify-between">
+              <IconTile tone="accent">
+                <Icon aria-hidden />
+              </IconTile>
+              <ArrowRight
+                aria-hidden
+                className="size-4 text-muted/60 transition-transform group-hover:translate-x-0.5 group-hover:text-foreground"
+              />
+            </span>
+            <span className="block text-[0.9375rem] font-semibold text-foreground">{title}</span>
+            <span className="mt-1 block text-[0.8125rem] leading-relaxed text-muted">{description}</span>
+          </Link>
+        ))}
       </nav>
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="group border rounded-lg p-6 border-gray-200 hover:bg-gray-50 transition-colors">
-          <h2 className="text-xl font-semibold text-gray-900 mb-3">Security Claims</h2>
-          <ul className="space-y-3 text-sm text-gray-600">
-            <li>
-              <span className="font-medium">SOC 2 Type II</span>
-              <span className="text-green-600">Certified</span>
-            </li>
-            <li>
-              <span className="font-medium">Data Encryption</span>
-              <span className="text-green-600">Certified</span>
-            </li>
-            <li>
-              <span className="font-medium">Access Controls</span>
-              <span className="text-green-600">Certified</span>
-            </li>
-            <li>
-              <span className="font-medium">Subprocessors</span>
-              <span className="text-gray-500">See list</span>
-            </li>
-          </ul>
-        </div>
-        <div className="group border rounded-lg p-6 border-gray-200 hover:bg-gray-50 transition-colors">
-          <h2 className="text-xl font-semibold text-gray-900 mb-3">Data Residency</h2>
-          <p className="text-sm text-gray-600">
-            All customer data is stored in the customer&apos;s self-hosted deployment.
-            Ledgerly does not host customer data or have access to it.
-          </p>
-        </div>
-        <div className="group border rounded-lg p-6 border-gray-200 hover:bg-gray-50 transition-colors">
-          <h2 className="text-xl font-semibold text-gray-900 mb-3">Certifications</h2>
-          <p className="text-sm text-gray-600">
-            Trust centre pages with owner and last-reviewed dates. Every claim links to
-            evidence or is marked not certified.
-          </p>
+
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <Card>
+          <CardHeader>
+            <CardTitle>Security claims</CardTitle>
+            <Badge variant="success">Reviewed</Badge>
+          </CardHeader>
+          <CardContent className="pt-1">
+            <dl className="divide-y divide-line/70">
+              {CLAIMS.map((claim) => (
+                <div key={claim.label} className="flex items-center justify-between gap-3 py-2.5">
+                  <dt className="text-[0.8125rem] font-medium text-foreground">{claim.label}</dt>
+                  <dd>
+                    {claim.ok ? (
+                      <Badge variant="success">{claim.value}</Badge>
+                    ) : (
+                      <span className="text-caption text-muted">{claim.value}</span>
+                    )}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-4 text-caption text-muted">
+              Ledgerly is deployed inside the customer&apos;s own environment; the firm controls its data and
+              infrastructure.
+            </p>
+          </CardContent>
+        </Card>
+
+        <div className="space-y-5">
+          <Card>
+            <CardHeader>
+              <CardTitle>Procurement pack</CardTitle>
+              <FileText aria-hidden className="size-4 text-muted" />
+            </CardHeader>
+            <CardContent className="space-y-3 pt-1">
+              <p className="text-[0.8125rem] leading-relaxed text-muted">
+                Complete security and privacy questionnaires, encryption configuration notes and the subprocessor
+                list.
+              </p>
+              <ul className="space-y-2 text-[0.8125rem] text-muted">
+                <li className="flex justify-between gap-2 border-b border-line/60 pb-2">
+                  <span>Security questionnaire</span>
+                  <span className="text-foreground">40 questions</span>
+                </li>
+                <li className="flex justify-between gap-2">
+                  <span>Privacy questionnaire</span>
+                  <span className="text-foreground">30 questions</span>
+                </li>
+              </ul>
+              <ButtonLink href={requestHref} size="sm" className="w-full">
+                Request access
+              </ButtonLink>
+              <p className="text-caption text-muted">
+                Access is limited to verified enterprise buyers and every download is logged.
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Report a vulnerability</CardTitle>
+            </CardHeader>
+            <CardContent className="pt-1">
+              <p className="text-[0.8125rem] leading-relaxed text-muted">
+                Send coordinated disclosure reports to{" "}
+                <a className="font-medium text-accent-strong underline-offset-2 hover:underline" href="mailto:security@ledgerly.io">
+                  security@ledgerly.io
+                </a>
+                .
+              </p>
+            </CardContent>
+          </Card>
         </div>
       </div>
-      <section className="mt-8 border-t border-gray-200 pt-8">
-        <h2 className="text-xl font-semibold text-gray-900 mb-4">
-          Questionnaire Library
-        </h2>
-        <p className="text-sm text-gray-600 mb-4">
-          Consistent answers linked to evidence. Download the full procurement pack.
-        </p>
-        <div className="space-y-3">
-          <div className="px-4 py-3 border rounded-md hover:bg-gray-50 transition-colors">
-            <h3 className="font-medium text-sm text-gray-900">Security Questionnaire</h3>
-            <p className="text-xs text-gray-500">40 questions covering network security, application security, and data protection</p>
-          </div>
-          <div className="px-4 py-3 border rounded-md hover:bg-gray-50 transition-colors">
-            <h3 className="font-medium text-sm text-gray-900">Privacy Questionnaire</h3>
-            <p className="text-xs text-gray-500">30 questions covering GDPR, DPDP, and data subject rights</p>
-          </div>
-        </div>
-      </section>
-      <section className="mt-8">
-        <h2 className="text-xl font-semibold text-gray-900 mb-4">
-          Gated Download - Full Procurement Pack
-        </h2>
-        <p className="text-sm text-gray-600 mb-4">
-          Access-controlled and logged download for the complete trust centre pack.
-        </p>
-        <div className="bg-gray-50 rounded-lg p-6">
-          <p className="text-sm text-gray-600">
-            Access to the full procurement pack is restricted to verified enterprise buyers.
-            Request access below or contact your Ledgerly representative.
-          </p>
-          <button
-            className="w-full py-3 px-6 mt-4 bg-indigo-600 text-white rounded-md font-medium hover:bg-indigo-700 transition-colors"
-          >
-            Request Access
-          </button>
-        </div>
-      </section>
-    </div>
-  )
+    </PublicShell>
+  );
 }

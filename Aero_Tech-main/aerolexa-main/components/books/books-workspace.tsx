@@ -147,8 +147,8 @@ function Banner({ tone, children }: { tone: "ok" | "warn"; children: React.React
     <div
       className={`rounded-md border px-3 py-2 text-[13px] ${
         tone === "ok"
-          ? "border-emerald-300 bg-emerald-50 text-emerald-800"
-          : "border-amber-300 bg-amber-50 text-amber-800"
+          ? "border-success/30 bg-success/12 text-success-foreground"
+          : "border-warning/40 bg-warning/12 text-warning-foreground"
       }`}
     >
       {children}
@@ -244,8 +244,8 @@ export function BooksWorkspace({ initialBooks }: { initialBooks: BookSummary[] }
       {/* ---- Left: books + create ---- */}
       <div className="space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-neutral-800">
-            Books <span className="text-neutral-400">({books.length})</span>
+          <h2 className="text-sm font-semibold text-foreground">
+            Books <span className="text-muted">({books.length})</span>
           </h2>
           <Button size="sm" variant="secondary" onClick={() => setShowCreate((v) => !v)}>
             {showCreate ? "Cancel" : "New books"}
@@ -253,7 +253,7 @@ export function BooksWorkspace({ initialBooks }: { initialBooks: BookSummary[] }
         </div>
 
         {showCreate && (
-          <div className="space-y-3 rounded-lg border border-neutral-200 bg-white p-4">
+          <div className="space-y-3 rounded-lg border border-line bg-surface p-4">
             <Input
               label="Name"
               value={form.name}
@@ -314,21 +314,21 @@ export function BooksWorkspace({ initialBooks }: { initialBooks: BookSummary[] }
               onClick={() => setSelectedId(b.id)}
               className={`w-full rounded-lg border p-3 text-left transition ${
                 b.id === selectedId
-                  ? "border-neutral-900 bg-neutral-50"
-                  : "border-neutral-200 bg-white hover:border-neutral-300"
+                  ? "border-neutral-900 bg-surface-2"
+                  : "border-line bg-surface hover:border-line"
               }`}
             >
               <div className="text-sm font-medium">{b.name}</div>
-              <div className="mt-0.5 text-xs text-neutral-500">
+              <div className="mt-0.5 text-xs text-muted">
                 {b.entityType}
                 {b.gstin ? ` · GSTIN ${b.gstin}` : ""}
                 {b.pan ? ` · PAN ${b.pan}` : ""}
               </div>
-              <div className="mt-0.5 text-xs text-neutral-400">FY end {b.fiscalYearEnd}</div>
+              <div className="mt-0.5 text-xs text-muted">FY end {b.fiscalYearEnd}</div>
             </button>
           ))}
           {books.length === 0 && (
-            <p className="text-sm text-neutral-500">No books yet — create the first set to begin.</p>
+            <p className="text-sm text-muted">No books yet — create the first set to begin.</p>
           )}
         </div>
       </div>
@@ -337,11 +337,11 @@ export function BooksWorkspace({ initialBooks }: { initialBooks: BookSummary[] }
       <div className="space-y-4">
         {error && <Banner tone="warn">{error}</Banner>}
         {selected && (
-          <div className="rounded-lg border border-neutral-200 bg-white">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 px-4 py-3">
+          <div className="rounded-lg border border-line bg-surface">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3">
               <div>
                 <div className="text-sm font-semibold">{selected.name}</div>
-                <div className="text-xs text-neutral-500">
+                <div className="text-xs text-muted">
                   {selected.legalName || selected.name} · {accounts.length} accounts
                   {selected.booksFrom ? ` · from ${selected.booksFrom}` : ""}
                 </div>
@@ -354,7 +354,7 @@ export function BooksWorkspace({ initialBooks }: { initialBooks: BookSummary[] }
                     className={`rounded-md px-3 py-1.5 text-xs font-medium transition ${
                       tab === t.id
                         ? "bg-neutral-900 text-white"
-                        : "bg-neutral-100 text-neutral-700 hover:bg-neutral-200"
+                        : "bg-surface-2 text-foreground hover:bg-surface-3"
                     }`}
                   >
                     {t.label}
@@ -365,7 +365,7 @@ export function BooksWorkspace({ initialBooks }: { initialBooks: BookSummary[] }
 
             <div className="p-4">
               {loading ? (
-                <p className="text-sm text-neutral-500">Loading…</p>
+                <p className="text-sm text-muted">Loading…</p>
               ) : tab === "journal" ? (
                 <JournalPanel bookId={selected.id} accounts={accounts} onPosted={() => void loadBook(selected.id)} />
               ) : tab === "trial-balance" ? (
@@ -382,7 +382,7 @@ export function BooksWorkspace({ initialBooks }: { initialBooks: BookSummary[] }
                   )}
                   <table className="w-full text-sm">
                     <thead>
-                      <tr className="border-b border-neutral-200 text-left text-xs uppercase tracking-wide text-neutral-500">
+                      <tr className="border-b border-line text-left text-xs uppercase tracking-wide text-muted">
                         <th className="py-2">Code</th>
                         <th className="py-2">Account</th>
                         <th className="py-2 text-right">Debit</th>
@@ -391,10 +391,10 @@ export function BooksWorkspace({ initialBooks }: { initialBooks: BookSummary[] }
                     </thead>
                     <tbody>
                       {statements.trialBalance.rows.map((r) => (
-                        <tr key={r.code} className="border-b border-neutral-100">
-                          <td className="py-1.5 font-mono text-xs text-neutral-500">{r.code}</td>
+                        <tr key={r.code} className="border-b border-line">
+                          <td className="py-1.5 font-mono text-xs text-muted">{r.code}</td>
                           <td className="py-1.5">
-                            {r.name} <span className="text-xs text-neutral-400">({r.category})</span>
+                            {r.name} <span className="text-xs text-muted">({r.category})</span>
                           </td>
                           <td className="py-1.5 text-right tabular-nums">{r.debit ? formatInr(r.debit) : "—"}</td>
                           <td className="py-1.5 text-right tabular-nums">{r.credit ? formatInr(r.credit) : "—"}</td>
@@ -406,14 +406,14 @@ export function BooksWorkspace({ initialBooks }: { initialBooks: BookSummary[] }
               ) : tab === "income" ? (
                 <div className="space-y-4">
                   <div>
-                    <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-neutral-500">Income</h3>
+                    <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">Income</h3>
                     <StatementLines lines={statements.incomeStatement.income} />
                   </div>
                   <div>
-                    <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-neutral-500">Expenses</h3>
+                    <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">Expenses</h3>
                     <StatementLines lines={statements.incomeStatement.expenses} />
                   </div>
-                  <div className="border-t border-neutral-200 pt-3 text-sm font-semibold">
+                  <div className="border-t border-line pt-3 text-sm font-semibold">
                     <div className="flex justify-between">
                       <span>Net {statements.incomeStatement.netProfit >= 0 ? "profit" : "loss"}</span>
                       <span className="tabular-nums">{formatInr(Math.abs(statements.incomeStatement.netProfit))}</span>
@@ -431,15 +431,15 @@ export function BooksWorkspace({ initialBooks }: { initialBooks: BookSummary[] }
                     <Banner tone="ok">Assets = Liabilities + Equity. The sheet closes.</Banner>
                   )}
                   <div>
-                    <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-neutral-500">Assets</h3>
+                    <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">Assets</h3>
                     <StatementLines lines={statements.balanceSheet.assets} />
                   </div>
                   <div>
-                    <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-neutral-500">Liabilities</h3>
+                    <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">Liabilities</h3>
                     <StatementLines lines={statements.balanceSheet.liabilities} />
                   </div>
                   <div>
-                    <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-neutral-500">Equity</h3>
+                    <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">Equity</h3>
                     <StatementLines lines={statements.balanceSheet.equity} />
                   </div>
                 </div>
@@ -481,14 +481,14 @@ export function BooksWorkspace({ initialBooks }: { initialBooks: BookSummary[] }
         )}
 
         {!selected && !loading && (
-          <div className="rounded-lg border border-dashed border-neutral-300 p-8 text-center text-sm text-neutral-500">
+          <div className="rounded-lg border border-dashed border-line p-8 text-center text-sm text-muted">
             Select a book on the left, or create the first set — the Schedule III chart of accounts is seeded
             automatically.
           </div>
         )}
 
-        <div className="rounded-lg border border-neutral-200 bg-neutral-50 p-4 text-xs text-neutral-600">
-          <p className="font-medium text-neutral-700">Other CA engines</p>
+        <div className="rounded-lg border border-line bg-surface-2 p-4 text-xs text-muted">
+          <p className="font-medium text-foreground">Other CA engines</p>
           <p className="mt-1">
             Voucher entry and the day book live in the <strong>Journal</strong> tab; bank-statement import, auto-matching
             and the register↔ledger gap live in <strong>Reconciliation</strong>; GSTR-3B, GSTR-9 and filing campaigns

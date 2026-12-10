@@ -9,20 +9,20 @@ import { cn } from "@/lib/utils";
 
 export function Table({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className={cn("thin-scroll overflow-x-auto rounded-md border border-line", className)}>
-      <table className="w-full border-collapse text-left text-sm">{children}</table>
+    <div className={cn("thin-scroll overflow-x-auto rounded-lg border border-line bg-surface", className)}>
+      <table className="w-full border-collapse text-left text-[0.8125rem]">{children}</table>
     </div>
   );
 }
 
 export function TableHeader({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <thead className={cn("bg-surface-2 text-caption font-semibold uppercase text-muted", className)}>{children}</thead>
+    <thead className={cn("bg-surface-2/60 text-micro font-semibold uppercase text-muted", className)}>{children}</thead>
   );
 }
 
 export function TableRow({ children, className }: { children: ReactNode; className?: string }) {
-  return <tr className={cn("border-b border-line/60", className)}>{children}</tr>;
+  return <tr className={cn("border-b border-line/60 transition-colors last:border-0", className)}>{children}</tr>;
 }
 
 export function TableCell({
@@ -31,7 +31,7 @@ export function TableCell({
   ...rest
 }: React.TdHTMLAttributes<HTMLTableCellElement> & { className?: string }) {
   return (
-    <td className={cn("p-2 text-caption", className)} {...rest}>
+    <td className={cn("p-2.5 text-[0.8125rem]", className)} {...rest}>
       {children}
     </td>
   );
@@ -45,7 +45,7 @@ export function Th({ children, className, ...rest }: React.ThHTMLAttributes<HTML
   return (
     <th
       className={cn(
-        "sticky top-0 z-[1] whitespace-nowrap border-b border-line bg-surface-2 px-3 py-2 text-caption font-semibold uppercase tracking-wide text-muted",
+        "sticky top-0 z-[1] whitespace-nowrap border-b border-line bg-surface-2 px-3 py-2.5 text-micro font-semibold uppercase text-muted",
         className,
       )}
       {...rest}
@@ -57,7 +57,7 @@ export function Th({ children, className, ...rest }: React.ThHTMLAttributes<HTML
 
 export function Td({ children, className, ...rest }: React.TdHTMLAttributes<HTMLTableCellElement>) {
   return (
-    <td className={cn("border-b border-line/60 px-3 py-2 align-top", className)} {...rest}>
+    <td className={cn("border-b border-line/60 px-3 py-2.5 align-top", className)} {...rest}>
       {children}
     </td>
   );
@@ -120,7 +120,7 @@ export function DataTable({
     <div className={className}>
       {caption && <p className="mb-1 text-caption font-medium text-muted">{caption}</p>}
       <div
-        className={cn("thin-scroll overflow-x-auto rounded-md border border-line", maxHeight && "overflow-y-auto")}
+        className={cn("thin-scroll overflow-x-auto rounded-lg border border-line", maxHeight && "overflow-y-auto")}
         style={maxHeight ? { maxHeight } : undefined}
       >
         <table
@@ -143,7 +143,7 @@ export function DataTable({
               </tr>
             ) : (
               visible.map((row, i) => (
-                <tr key={rowKey?.(row, i) ?? i} className="hover:bg-surface-2/50">
+                <tr key={rowKey?.(row, i) ?? i} className="transition-colors hover:bg-surface-2/60">
                   {columns.map((c, ci) => (
                     <Td key={c.key} className={cn("whitespace-nowrap", ci === 0 && "font-medium")}>
                       {formatCell(c, row[ci] as never, numStyle)}
@@ -165,7 +165,7 @@ export function DataTable({
               aria-label="Previous page"
               disabled={page === 0}
               onClick={() => setPage((p) => Math.max(0, p - 1))}
-              className="rounded p-1 hover:bg-surface-2 disabled:opacity-40"
+              className="rounded-md border border-line p-1 text-muted transition-colors hover:bg-surface-2 hover:text-foreground disabled:opacity-40"
             >
               <ChevronLeft aria-hidden className="size-4" />
             </button>
@@ -176,7 +176,7 @@ export function DataTable({
               aria-label="Next page"
               disabled={page >= pageCount - 1}
               onClick={() => setPage((p) => Math.min(pageCount - 1, p + 1))}
-              className="rounded p-1 hover:bg-surface-2 disabled:opacity-40"
+              className="rounded-md border border-line p-1 text-muted transition-colors hover:bg-surface-2 hover:text-foreground disabled:opacity-40"
             >
               <ChevronRight aria-hidden className="size-4" />
             </button>

@@ -255,7 +255,7 @@ function DocumentsPanel() {
                       <td className="py-1.5 text-caption text-muted">{r.category}</td>
                       <td className="py-1.5">{r.dueDate}</td>
                       <td
-                        className={`py-1.5 text-right tabular-nums ${r.expired ? "text-danger" : r.daysRemaining <= 180 ? "text-amber-600" : ""}`}
+                        className={`py-1.5 text-right tabular-nums ${r.expired ? "text-danger" : r.daysRemaining <= 180 ? "text-warning-foreground" : ""}`}
                       >
                         {r.daysRemaining}
                       </td>
@@ -264,14 +264,14 @@ function DocumentsPanel() {
                 </tbody>
               </table>
               <div
-                className={`rounded-md border p-3 text-sm ${register.completeness.complete ? "border-emerald-500/40 bg-emerald-500/10" : "border-amber-500/40 bg-amber-500/10"}`}
+                className={`rounded-md border p-3 text-sm ${register.completeness.complete ? "border-success/30/40 bg-emerald-500/10" : "border-warning/40/40 bg-amber-500/10"}`}
               >
                 {register.completeness.complete
                   ? "Every required category is on file."
                   : `Missing required categories: ${register.completeness.missing.join(", ")}`}
               </div>
               {register.versionConflicts.length ? (
-                <ul className="space-y-1 text-caption text-amber-700 dark:text-amber-400">
+                <ul className="space-y-1 text-caption text-warning-foreground dark:text-amber-400">
                   {register.versionConflicts.map((c) => (
                     <li key={`${c.clientId}-${c.name}`}>
                       Version conflict: {c.name} for {c.clientId} exists as v{c.versions.join(", v")}

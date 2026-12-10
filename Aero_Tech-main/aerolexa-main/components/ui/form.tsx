@@ -20,10 +20,12 @@ function fieldClasses(hasError?: boolean) {
   // falls inward from the top edge and bounce light returns from the bottom,
   // which is what makes an input read as pressable rather than painted on.
   return cn(
-    "mat-well w-full rounded-md border border-line bg-surface px-3 text-sm text-foreground placeholder:text-muted/70",
-    "focus:outline-none focus:ring-2 focus:ring-focus/60 focus:border-focus/50",
-    "disabled:cursor-not-allowed disabled:opacity-50 transition-shadow",
-    hasError && "border-danger/70 focus:ring-danger/40 focus:border-danger",
+    "mat-well w-full rounded-lg border border-line bg-surface px-3 text-[0.875rem] text-foreground placeholder:text-muted/70",
+    "transition-[border-color,box-shadow] duration-150",
+    "hover:border-line/80",
+    "focus:border-accent/60 focus:outline-none focus:ring-2 focus:ring-accent/25",
+    "disabled:cursor-not-allowed disabled:opacity-50",
+    hasError && "border-danger/70 focus:border-danger focus:ring-danger/25",
   );
 }
 
@@ -56,7 +58,7 @@ export function Field({ label, htmlFor, helper, error, required, children, class
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
       {label && (
-        <label htmlFor={id} className="text-sm font-medium text-foreground">
+        <label htmlFor={id} className="text-[0.8125rem] font-medium text-foreground">
           {label}
           {required && (
             <span aria-hidden className="ml-0.5 text-danger">

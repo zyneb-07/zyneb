@@ -30,7 +30,7 @@ export function Money({ label, value, tone }: { label: string; value: number; to
       <span className="text-muted">{label}</span>
       <span
         className={`tabular-nums ${
-          tone === "ok" ? "text-emerald-600" : tone === "warn" ? "text-amber-600" : "font-medium text-foreground"
+          tone === "ok" ? "text-success-foreground" : tone === "warn" ? "text-warning-foreground" : "font-medium text-foreground"
         }`}
       >
         {formatInr(value)}
@@ -58,7 +58,7 @@ export function Method({ steps }: { steps: string[] }) {
 export function Warnings({ items }: { items: string[] }) {
   if (!items.length) return null;
   return (
-    <ul className="mt-3 space-y-1 rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-caption text-amber-700 dark:text-amber-400">
+    <ul className="mt-3 space-y-1 rounded-md border border-warning/40/40 bg-amber-500/10 p-3 text-caption text-warning-foreground dark:text-amber-400">
       {items.map((w, i) => (
         <li key={i}>{w}</li>
       ))}

@@ -42,8 +42,8 @@ import { cn } from "@/lib/utils";
 
 function Section({ id, className, children }: { id?: string; className?: string; children: React.ReactNode }) {
   return (
-    <section id={id} className={cn("scroll-mt-24 border-t border-line", className)}>
-      <div className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">{children}</div>
+    <section id={id} className={cn("scroll-mt-24 border-t border-line/70", className)}>
+      <div className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">{children}</div>
     </section>
   );
 }
@@ -61,13 +61,11 @@ function SectionHeading({
 }) {
   return (
     <div className={cn("max-w-2xl", align === "center" ? "mx-auto text-center" : "")}>
-      {eyebrow && (
-        <p className="mb-3 text-caption font-semibold uppercase tracking-widest text-accent-strong dark:text-[#7FC6C8]">
-          {eyebrow}
-        </p>
-      )}
-      <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">{title}</h2>
-      {sub && <p className="mt-4 text-base text-muted sm:text-lg">{sub}</p>}
+      {eyebrow && <p className="eyebrow mb-3 text-accent-strong">{eyebrow}</p>}
+      <h2 className="text-[2rem] font-semibold leading-[1.12] tracking-[-0.03em] text-foreground sm:text-[2.5rem]">
+        {title}
+      </h2>
+      {sub && <p className="mt-4 text-[0.9375rem] leading-relaxed text-muted sm:text-base">{sub}</p>}
     </div>
   );
 }
@@ -78,7 +76,7 @@ function SectionHeading({
 
 function Header() {
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-background/80 backdrop-blur-md">
+    <header className="glass sticky top-0 z-40 border-b border-line/70">
       <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-4 px-4 sm:px-6 lg:px-8">
         <Link href="/" aria-label="Ledgerly home">
           <Logo />
@@ -88,7 +86,7 @@ function Header() {
             <a
               key={link.href}
               href={link.href}
-              className="rounded-md px-3 py-2 text-sm font-medium text-muted transition-colors hover:bg-surface-2 hover:text-foreground"
+              className="rounded-lg px-3 py-2 text-[0.8125rem] font-medium text-muted transition-colors hover:bg-surface-2 hover:text-foreground"
             >
               {link.label}
             </a>
@@ -121,7 +119,7 @@ function ProductPreview() {
           <div className="size-3 rounded-full bg-yellow-500/80" />
           <div className="size-3 rounded-full bg-green-500/80" />
         </div>
-        <span className="text-xs text-muted">app.aerolexa.io — Notebook</span>
+        <span className="text-xs text-muted">app.ledgerly.io — Notebook</span>
       </div>
       <div className="mx-auto max-w-3xl px-4 py-8 sm:px-8">
         <p className="text-sm font-medium text-muted">Ledgerly · Deterministic notebook</p>
@@ -161,27 +159,25 @@ function Hero() {
 
       <div className="relative mx-auto w-full max-w-7xl px-4 pb-8 pt-16 sm:px-6 sm:pt-24 lg:px-8">
         <div className="mx-auto max-w-4xl text-center">
-          <div className="inline-flex items-center gap-2 rounded-full border border-line bg-surface/70 px-3 py-1 text-caption font-medium text-muted transition-colors hover:text-foreground">
-            <Sparkles aria-hidden className="size-3.5 text-accent-strong dark:text-[#7FC6C8]" />
+          <div className="inline-flex items-center gap-2 rounded-full border border-line/80 bg-surface/60 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.08em] text-muted backdrop-blur-sm">
+            <Sparkles aria-hidden className="size-3.5 text-accent-strong" />
             Deterministic by design
           </div>
 
-          <h1 className="mt-8 text-5xl font-extrabold leading-[1.1] tracking-tight text-foreground sm:text-6xl lg:text-8xl">
+          <h1 className="mx-auto mt-7 max-w-4xl text-[2.75rem] font-semibold leading-[1.03] tracking-[-0.04em] text-foreground sm:text-6xl lg:text-[4.5rem]">
             From raw data to{" "}
-            <span className="bg-gradient-to-r from-accent-strong via-accent to-amber bg-clip-text text-transparent dark:from-[#7FC6C8] dark:via-accent dark:to-amber">
+            <span className="bg-gradient-to-r from-accent-strong via-accent to-amber bg-clip-text text-transparent">
               boardroom decisions
             </span>
           </h1>
 
-          <p className="mt-8 mx-auto max-w-2xl text-lg text-muted sm:text-xl leading-relaxed">
-            Upload a CSV or Excel file and Ledgerly profiles it instantly. Every analysis, insight, dashboard, and
-            presentation downstream runs against that exact dataset — no samples, no invented numbers, full
-            transparency. Unlike notebook tools that lock you into sample workflows, Ledgerly gives you board-ready
-            artifacts (reports, presentations) from the same numbers — with explicit provenance labels. Run Python, SQL,
-            or DuckDB-wasm in your browser. Self-host or use our cloud.
+          <p className="mx-auto mt-6 max-w-2xl text-[1.0625rem] leading-relaxed text-muted">
+            Upload a CSV or Excel file and Ledgerly profiles it instantly. Every analysis, insight, dashboard and
+            presentation downstream runs against that exact file — no samples, no invented numbers. Run Python, SQL or
+            DuckDB in your browser, or self-host the whole workspace.
           </p>
 
-          <div className="mt-10 mx-auto flex max-w-xl flex-col sm:flex-row gap-3 sm:items-center">
+          <div className="mx-auto mt-9 flex max-w-xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-center">
             <ButtonLink href="/signup" size="lg" icon={<ArrowRight aria-hidden className="size-4" />}>
               Start free — upload your first file
             </ButtonLink>
@@ -190,7 +186,7 @@ function Hero() {
             </ButtonLink>
           </div>
 
-          <p className="mt-6 text-caption text-muted">Free to start · No credit card · Your data stays yours</p>
+          <p className="mt-5 text-caption text-muted">Free to start · No credit card · Your data stays yours</p>
         </div>
 
         <HeroPreview>
@@ -223,8 +219,8 @@ const TECH_CHIPS = [
 function TechStrip() {
   const chips = [...TECH_CHIPS, ...TECH_CHIPS];
   return (
-    <section className="border-t border-line py-12">
-      <p className="mb-6 text-center text-caption font-semibold uppercase tracking-widest text-muted">
+    <section className="border-t border-line/70 py-10">
+      <p className="eyebrow mb-6 text-center">
         Works with the data you already have
       </p>
       <div
@@ -235,7 +231,7 @@ function TechStrip() {
           {chips.map((chip, i) => (
             <span
               key={`${chip}-${i}`}
-              className="whitespace-nowrap rounded-full border border-line bg-surface px-4 py-1.5 text-sm font-medium text-muted"
+              className="whitespace-nowrap rounded-full border border-line/70 bg-surface px-4 py-1.5 text-[0.8125rem] font-medium text-muted"
             >
               {chip}
             </span>
@@ -279,8 +275,8 @@ function Comparison() {
         sub="Most analytics stacks are built for the tool, not for the answer. Ledgerly starts from your file and ends at a decision."
       />
       <div className="mx-auto mt-12 grid max-w-5xl gap-4 lg:grid-cols-2">
-        <div className="rounded-lg border border-line bg-surface p-6">
-          <p className="mb-4 text-caption font-semibold uppercase tracking-widest text-muted">The old way</p>
+        <div className="rounded-xl border border-line/70 bg-surface p-6">
+          <p className="eyebrow mb-4">The old way</p>
           <ul className="space-y-3">
             {OLD_WAY.map((item, _i) => (
               <li key={item} className="flex items-start gap-2.5 text-sm text-muted">
@@ -290,10 +286,8 @@ function Comparison() {
             ))}
           </ul>
         </div>
-        <div className="rounded-lg border border-accent/30 bg-accent/5 p-6">
-          <p className="mb-4 text-caption font-semibold uppercase tracking-widest text-accent-strong dark:text-[#7FC6C8]">
-            The Ledgerly way
-          </p>
+        <div className="rounded-xl border border-accent/25 bg-accent/[0.04] p-6 ring-1 ring-inset ring-accent/10">
+          <p className="eyebrow mb-4 text-accent-strong">The Ledgerly way</p>
           <ul className="space-y-3">
             {aerolexa_WAY.map((item, _i) => (
               <li key={item} className="flex items-start gap-2.5 text-sm text-foreground">
@@ -368,13 +362,13 @@ function Features() {
           <Tilt
             key={f.title}
             max={7}
-            className="group h-full rounded-lg border border-line bg-surface p-5 transition-colors hover:border-accent/40 hover:shadow-pop"
+            className="group h-full rounded-xl border border-line/80 bg-surface p-5 transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-accent/30 hover:shadow-elevated"
           >
-            <div className="mb-3 inline-flex size-10 items-center justify-center rounded-md bg-accent/12 ring-1 ring-accent/25 transition-colors group-hover:bg-accent/20">
-              <f.icon aria-hidden className="size-5 text-accent-strong dark:text-[#7FC6C8]" />
+            <div className="mb-4 inline-flex size-10 items-center justify-center rounded-lg bg-accent/10 ring-1 ring-inset ring-accent/20 transition-colors group-hover:bg-accent/15">
+              <f.icon aria-hidden className="size-5 text-accent-strong" />
             </div>
-            <h3 className="text-base font-semibold text-foreground">{f.title}</h3>
-            <p className="mt-1.5 text-sm leading-relaxed text-muted">{f.body}</p>
+            <h3 className="text-[0.9375rem] font-semibold tracking-[-0.01em] text-foreground">{f.title}</h3>
+            <p className="mt-2 text-[0.8125rem] leading-relaxed text-muted">{f.body}</p>
           </Tilt>
         ))}
       </div>
@@ -418,18 +412,15 @@ function HowItWorks() {
       <ol className="mx-auto mt-12 grid max-w-5xl gap-4 lg:grid-cols-3">
         {STEPS.map((s, i) => (
           <li key={s.step} className="relative h-full [perspective:1200px]">
-            <Tilt max={6} className="h-full rounded-lg border border-line bg-surface p-6">
-              <span
-                aria-hidden
-                className="text-caption font-bold tracking-widest text-accent-strong dark:text-[#7FC6C8]"
-              >
+            <Tilt max={6} className="h-full rounded-xl border border-line/80 bg-surface p-6">
+              <span aria-hidden className="text-[11px] font-bold tracking-[0.14em] text-accent-strong">
                 {s.step}
               </span>
-              <div className="mt-3 inline-flex size-10 items-center justify-center rounded-md bg-surface-2 ring-1 ring-line">
+              <div className="mt-3 inline-flex size-10 items-center justify-center rounded-lg bg-surface-2 ring-1 ring-line/80">
                 <s.icon aria-hidden className="size-5 text-foreground" />
               </div>
-              <h3 className="mt-4 text-lg font-semibold text-foreground">{s.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted">{s.body}</p>
+              <h3 className="mt-4 text-[1.0625rem] font-semibold tracking-[-0.01em] text-foreground">{s.title}</h3>
+              <p className="mt-2 text-[0.8125rem] leading-relaxed text-muted">{s.body}</p>
             </Tilt>
             {i < STEPS.length - 1 && (
               <ArrowRight
@@ -475,9 +466,9 @@ const USE_CASES = [
   },
   {
     icon: Zap,
-    role: "Phase 5.3 rate limiting",
-    title: "Per-API-key rate limiting",
-    body: "Optional keyId parameter enables per-API-key rate limiting (backward-compatible). 10/10 tests pass with both SQLite and PostgreSQL. Governed by a rate-limit ledger shared across replica bus rooms.",
+    role: "For growing teams",
+    title: "One workspace, every role",
+    body: "Partners review, managers prepare and clients see only their own portal. Roles, approvals and an audit trail are part of the workspace, not an add-on.",
   },
 ];
 
@@ -494,14 +485,14 @@ function UseCases() {
           <Tilt
             key={uc.title}
             max={6}
-            className="rounded-lg border border-line bg-surface p-6 transition-colors hover:border-accent/30"
+            className="rounded-xl border border-line/80 bg-surface p-6 transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-accent/30 hover:shadow-elevated"
           >
-            <div className="mb-4 inline-flex size-10 items-center justify-center rounded-md bg-accent/12 ring-1 ring-accent/25">
-              <uc.icon aria-hidden className="size-5 text-accent-strong dark:text-[#7FC6C8]" />
+            <div className="mb-4 inline-flex size-10 items-center justify-center rounded-lg bg-accent/10 ring-1 ring-inset ring-accent/20">
+              <uc.icon aria-hidden className="size-5 text-accent-strong" />
             </div>
-            <p className="text-caption font-semibold uppercase tracking-widest text-muted">{uc.role}</p>
-            <h3 className="mt-1 text-lg font-semibold text-foreground">{uc.title}</h3>
-            <p className="mt-2 text-sm leading-relaxed text-muted">{uc.body}</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-muted">{uc.role}</p>
+            <h3 className="mt-1.5 text-[1.0625rem] font-semibold tracking-[-0.01em] text-foreground">{uc.title}</h3>
+            <p className="mt-2 text-[0.8125rem] leading-relaxed text-muted">{uc.body}</p>
           </Tilt>
         ))}
       </div>
@@ -557,13 +548,13 @@ function Transparency() {
               <Tilt
                 key={t.title}
                 max={5}
-                className="rounded-lg border border-line bg-surface p-4 transition-colors hover:border-accent/25"
+                className="rounded-xl border border-line/80 bg-surface p-4 transition-colors hover:border-accent/25"
               >
                 <div className="flex items-center gap-2">
-                  <t.icon aria-hidden className="size-4 text-accent-strong dark:text-[#7FC6C8]" />
-                  <h3 className="text-sm font-semibold text-foreground">{t.title}</h3>
+                  <t.icon aria-hidden className="size-4 text-accent-strong" />
+                  <h3 className="text-[0.8125rem] font-semibold text-foreground">{t.title}</h3>
                 </div>
-                <p className="mt-1.5 text-sm leading-relaxed text-muted">{t.body}</p>
+                <p className="mt-1.5 text-[0.8125rem] leading-relaxed text-muted">{t.body}</p>
               </Tilt>
             ))}
           </div>
@@ -692,9 +683,9 @@ function Pricing() {
             <Link
               href={plan.cta.href}
               className={cn(
-                "mt-7 inline-flex h-11 items-center justify-center gap-2 rounded-md text-sm font-medium transition-colors",
+                "mt-7 inline-flex h-10 items-center justify-center gap-2 rounded-lg text-[0.8125rem] font-medium transition-colors",
                 plan.highlight
-                  ? "bg-accent text-on-accent hover:bg-accent-strong"
+                  ? "bg-accent-strong text-on-accent hover:bg-accent-hover"
                   : "border border-line text-foreground hover:bg-surface-2",
               )}
             >
@@ -825,7 +816,7 @@ function Footer() {
           </div>
           {Object.entries(FOOTER_LINKS).map(([group, links]) => (
             <nav key={group} aria-label={group}>
-              <p className="mb-3 text-caption font-semibold uppercase tracking-widest text-muted">{group}</p>
+              <p className="eyebrow mb-3">{group}</p>
               <ul className="space-y-2">
                 {links.map((link) => (
                   <li key={`${group}-${link.label}`}>

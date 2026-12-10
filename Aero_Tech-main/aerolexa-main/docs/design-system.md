@@ -50,13 +50,24 @@ every categorical series distinguishable in both themes (`CHART_PALETTE`).
 
 Modern sans (Inter stack). All sizes in `rem`, line-height 1.5.
 
-| Role            | Tailwind class | Size            |
-| --------------- | -------------- | --------------- |
-| Display / h1    | `text-h1`      | 2rem (32 px)    |
-| h2              | `text-h2`      | 1.5rem (24 px)  |
-| h3              | `text-h3`      | 1.25rem (20 px) |
-| Body            | `text-body`    | 1rem (16 px)    |
-| Caption / small | `text-caption` | 0.75rem (12 px) |
+| Role                | Tailwind class | Size              |
+| ------------------- | -------------- | ----------------- |
+| Marketing display   | `text-display` | 3.5rem (56 px)    |
+| Page title / h1     | `text-h1`      | 1.875rem (30 px)  |
+| Section title / h2  | `text-h2`      | 1.375rem (22 px)  |
+| Card title / h3     | `text-h3`      | 1.0625rem (17 px) |
+| Body                | `text-body`    | 0.9375rem (15 px) |
+| Caption / small     | `text-caption` | 0.75rem (12 px)   |
+| Eyebrow / table head | `text-micro`  | 0.6875rem (11 px) |
+
+Radii: 6 px for controls (`rounded-md`), 10 px for panels (`rounded-lg`),
+14 px for large surfaces (`rounded-xl`). Full pills stay `rounded-full`.
+
+Shared composition classes live in `styles/globals.css` under the product polish
+layer: `.panel`, `.eyebrow`, `.stat-value`, `.lift`, `.glass`, `.dashed-cta`.
+Use them instead of repeating border + radius + shadow chains in pages.
+`--font-sans` is mapped onto the `next/font` Inter face (`--font-inter`); a bare
+`font-sans` therefore renders the loaded font rather than the OS default.
 
 ### Spacing
 
@@ -76,6 +87,31 @@ inside components.
 | `EmptyState` `DemoBadge` `WarningBanner` `ErrorMessage` `ErrorBoundary` `LoadingSkeleton` | `feedback.tsx`             | all screens' state vocabulary                                                    |
 | Tabs / segmented controls                                                                 | inline with `role=tablist` | consistent pill styles                                                           |
 | Charts                                                                                    | `components/charts/`       | Apex wrapper + custom heatmap/funnel/waterfall/KPI; `CalcExplainer`, `StatChips` |
+
+## Page frames (use one, every time)
+
+A page does not invent its own container, heading row or navigation. Three
+frames cover the whole product:
+
+| Frame | Used for | Contract |
+| --- | --- | --- |
+| `components/layout/app-shell.tsx` | every authenticated route | Sidebar + breadcrumb header + `<main>` padding. Route files never draw their own top navigation. Authenticated routes live under `app/(app)`; a page outside that group renders with no shell and no auth guard. |
+| `components/layout/page-header.tsx` | every in-app page | One `h1` (`text-h1`), optional eyebrow + description, actions right-aligned, hairline below. Exactly one per page. Sub-sections use `SectionHeading` (`text-h3`). |
+| `components/layout/public-shell.tsx` | marketing, trust, status, pricing | Public header (logo, Pricing, Trust, Status, Sign in, Get started) + content column + footer. |
+
+Bare `<h1>`/`<h2>`/`<h3>` elements inherit the type scale from the base layer
+(`styles/globals.css`), so legacy markup still lands on the same ramp; explicit
+utilities still win where a page sets its own size.
+
+Rules that follow from this:
+
+- A page that renders a table uses `Table`/`DataTable` from `components/ui/table.tsx`
+  for the horizontal-scroll container, sticky header and pagination.
+- A page's loading state is a route-level `loading.tsx` shaped like the content
+  (`TableSkeleton` / `GallerySkeleton` / `LoadingSkeleton`), not a centred spinner.
+- A page's failure state offers a retry action; never a blank screen.
+- Client-facing public links (the portal token page) use a branded header only —
+  no links back into the firm workspace.
 
 ## Accessibility checklist (review gate)
 

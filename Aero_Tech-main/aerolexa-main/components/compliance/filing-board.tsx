@@ -264,7 +264,7 @@ export function FilingBoard({ initialRuns = [] }: { initialRuns?: FilingRunView[
       </div>
 
       {notice ? (
-        <div className="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-700 dark:text-emerald-300">
+        <div className="rounded-md border border-success/30/30 bg-emerald-500/10 px-3 py-2 text-sm text-success-foreground dark:text-emerald-300">
           {notice}
         </div>
       ) : null}
@@ -377,7 +377,7 @@ export function FilingBoard({ initialRuns = [] }: { initialRuns?: FilingRunView[
                             {run.assigneeName ? `Owner: ${run.assigneeName}` : "Unassigned"}
                           </p>
                           {run.acknowledgementReference ? (
-                            <p className="flex items-center gap-1 text-[11px] text-emerald-600 dark:text-emerald-400">
+                            <p className="flex items-center gap-1 text-[11px] text-success-foreground dark:text-emerald-400">
                               <ShieldCheck className="h-3.5 w-3.5" /> {run.acknowledgementReference}
                             </p>
                           ) : null}
@@ -464,7 +464,7 @@ export function FilingBoard({ initialRuns = [] }: { initialRuns?: FilingRunView[
                               {STAGE_LABEL[next]}
                             </Button>
                           ) : (
-                            <p className="flex items-center gap-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                            <p className="flex items-center gap-1 text-[11px] font-medium text-success-foreground dark:text-emerald-400">
                               <CheckCircle2 className="h-3.5 w-3.5" /> Complete
                             </p>
                           )}

@@ -152,7 +152,7 @@ export default function ReconciliationDashboardPage() {
             <h3 className="font-semibold mb-4">Matched Transactions</h3>
             <table className="border w-full rounded-md">
               <thead>
-                <tr className="bg-gray-200">
+                <tr className="bg-surface-3">
                   <th className="border p-2">Bank Date</th>
                   <th className="border p-2">Description</th>
                   <th className="border p-2">Amount</th>
@@ -202,7 +202,7 @@ export default function ReconciliationDashboardPage() {
             <h3 className="font-semibold mb-4">Unmatched Transactions</h3>
             <table className="border w-full rounded-md">
               <thead>
-                <tr className="bg-gray-200">
+                <tr className="bg-surface-3">
                   <th className="border p-2">Bank Date</th>
                   <th className="border p-2">Description</th>
                   <th className="border p-2">Amount</th>
@@ -234,7 +234,7 @@ export default function ReconciliationDashboardPage() {
 
           <div className="mt-6">
             <h3 className="font-semibold mb-4">Balance Difference</h3>
-            <p className={balanceDiff > 0 ? 'text-red-600 text-3xl font-bold' : 'text-green-600 text-3xl font-bold'}>
+            <p className={balanceDiff > 0 ? 'text-danger-foreground text-3xl font-bold' : 'text-success-foreground text-3xl font-bold'}>
               ₹{balanceDiff.toFixed(2)}
             </p>
             <p className="text-sm text-muted-foreground">

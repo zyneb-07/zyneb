@@ -174,7 +174,7 @@ export function AdminDashboard({ dashboardId }: { dashboardId: string }) {
           Export dashboard
         </button>
         <button
-          className="flex-1 rounded border px-4 py-2 text-caption text-destructive hover:text-red-600 transition-colors"
+          className="flex-1 rounded border px-4 py-2 text-caption text-destructive hover:text-danger-foreground transition-colors"
         >
           Delete dashboard
         </button>

@@ -119,25 +119,25 @@ export function EngagementAccessPanel({ engagementId, engagementName }: Engageme
           </div>
           <div>
             <p className="text-caption text-muted uppercase">Can edit</p>
-            <p className={access.canEdit ? "text-emerald-600" : "text-red-600"}>
+            <p className={access.canEdit ? "text-success-foreground" : "text-danger-foreground"}>
               {access.canEdit ? "Yes" : "No"}
             </p>
           </div>
           <div>
             <p className="text-caption text-muted uppercase">Can view documents</p>
-            <p className={access.canViewDocuments ? "text-emerald-600" : "text-red-600"}>
+            <p className={access.canViewDocuments ? "text-success-foreground" : "text-danger-foreground"}>
               {access.canViewDocuments ? "Yes" : "No"}
             </p>
           </div>
           <div>
             <p className="text-caption text-muted uppercase">Can assign papers</p>
-            <p className={access.canAssignPapers ? "text-emerald-600" : "text-red-600"}>
+            <p className={access.canAssignPapers ? "text-success-foreground" : "text-danger-foreground"}>
               {access.canAssignPapers ? "Yes" : "No"}
             </p>
           </div>
           <div>
             <p className="text-caption text-muted uppercase">Can download deliverables</p>
-            <p className={access.canDownloadDeliverables ? "text-emerald-600" : "text-red-600"}>
+            <p className={access.canDownloadDeliverables ? "text-success-foreground" : "text-danger-foreground"}>
               {access.canDownloadDeliverables ? "Yes" : "No"}
             </p>
           </div>

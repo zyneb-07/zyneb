@@ -31,32 +31,41 @@ const config: Config = {
         mono: ["ui-monospace", "SFMono-Regular", "Menlo", "Consolas", "monospace"],
       },
       fontSize: {
-        // Typographic scale — 1rem = 16px, line-height 1.5
-        h1: ["2rem", { lineHeight: "1.3", letterSpacing: "-0.02em", fontWeight: "650" }], // 32px
-        h2: ["1.5rem", { lineHeight: "1.35", letterSpacing: "-0.015em", fontWeight: "650" }], // 24px
-        h3: ["1.25rem", { lineHeight: "1.4", letterSpacing: "-0.01em", fontWeight: "600" }], // 20px
-        body: ["1rem", { lineHeight: "1.5" }], // 16px
+        // Typographic scale — 1rem = 16px, line-height 1.5.
+        // Display sizes are reserved for the marketing hero and auth headline;
+        // in-app h1 stays at 30px so a dense workspace still reads calmly.
+        display: ["3.5rem", { lineHeight: "1.04", letterSpacing: "-0.035em", fontWeight: "650" }], // 56px
+        h1: ["1.875rem", { lineHeight: "1.2", letterSpacing: "-0.025em", fontWeight: "640" }], // 30px
+        h2: ["1.375rem", { lineHeight: "1.3", letterSpacing: "-0.02em", fontWeight: "640" }], // 22px
+        h3: ["1.0625rem", { lineHeight: "1.4", letterSpacing: "-0.01em", fontWeight: "600" }], // 17px
+        body: ["0.9375rem", { lineHeight: "1.6" }], // 15px
         caption: ["0.75rem", { lineHeight: "1.5" }], // 12px
+        // 11px uppercase labels: sidebar group headings, table heads, eyebrows.
+        micro: ["0.6875rem", { lineHeight: "1.4", letterSpacing: "0.08em" }],
       },
       borderRadius: {
-        // Design token: 4px radius, small and precise
-        DEFAULT: "4px",
-        sm: "3px",
-        md: "4px",
-        lg: "6px",
-        xl: "8px",
-        xs: "2px",
+        // 6px controls, 10px panels: precise without feeling like a 2014 admin
+        // template. Pills stay rounded-full, inputs match their buttons.
+        DEFAULT: "6px",
+        xs: "3px",
+        sm: "4px",
+        md: "6px",
+        lg: "10px",
+        xl: "14px",
+        "2xl": "20px",
       },
       boxShadow: {
-        card: "0 1px 2px 0 rgb(0 0 0 / 0.3), 0 1px 3px 0 rgb(0 0 0 / 0.18)",
-        pop: "0 4px 6px -1px rgb(0 0 0 / 0.35), 0 2px 4px -2px rgb(0 0 0 / 0.25)",
-        focus: "0 0 0 2px rgb(var(--focus) / 0.4)",
-        input: "0 1px 2px rgb(0 0 0 / 0.05), 0 1px 1px rgb(0 0 0 / 0.1)",
-        modal: "0 4px 12px rgb(0 0 0 / 0.25)",
-        elevated: "0 1px 2px 0 rgb(0 0 0 / 0.3), 0 1px 3px 0 rgb(0 0 0 / 0.18)",
+        card: "0 1px 1px rgb(0 0 0 / 0.05), 0 8px 24px -16px rgb(0 0 0 / 0.45)",
+        pop: "0 16px 40px -12px rgb(0 0 0 / 0.55), 0 2px 6px rgb(0 0 0 / 0.3)",
+        focus: "0 0 0 3px rgb(var(--focus) / 0.35)",
+        input: "0 1px 2px rgb(0 0 0 / 0.06)",
+        modal: "0 24px 64px -16px rgb(0 0 0 / 0.6)",
+        elevated: "0 2px 4px rgb(0 0 0 / 0.06), 0 16px 48px -20px rgb(0 0 0 / 0.6)",
+        glow: "0 0 0 1px rgb(var(--accent) / 0.3), 0 12px 40px -12px rgb(var(--accent) / 0.35)",
       },
       animation: {
         "fade-in": "fadeIn 180ms ease-out",
+        "fade-up": "fadeUp 320ms cubic-bezier(0.16, 1, 0.3, 1) both",
         "slide-up": "slideUp 220ms ease-out",
         shimmer: "shimmer 1.6s linear infinite",
         marquee: "marquee 32s linear infinite",
@@ -64,6 +73,10 @@ const config: Config = {
       },
       keyframes: {
         fadeIn: { from: { opacity: "0" }, to: { opacity: "1" } },
+        fadeUp: {
+          from: { opacity: "0", transform: "translateY(12px)" },
+          to: { opacity: "1", transform: "translateY(0)" },
+        },
         slideUp: {
           from: { opacity: "0", transform: "translateY(6px)" },
           to: { opacity: "1", transform: "translateY(0)" },

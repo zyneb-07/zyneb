@@ -15,23 +15,62 @@ export function Card({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
 }
 
 export function CardHeader({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("flex items-start justify-between gap-3 px-4 pt-4", className)} {...rest} />;
+  return <div className={cn("flex items-start justify-between gap-3 px-5 pt-5", className)} {...rest} />;
 }
 
 export function CardTitle({ className, ...rest }: HTMLAttributes<HTMLHeadingElement>) {
-  return <h3 className={cn("text-h3 text-foreground", className)} {...rest} />;
+  return <h3 className={cn("text-[0.9375rem] font-semibold tracking-[-0.01em] text-foreground", className)} {...rest} />;
 }
 
 export function CardDescription({ className, ...rest }: HTMLAttributes<HTMLParagraphElement>) {
-  return <p className={cn("mt-0.5 text-caption text-muted", className)} {...rest} />;
+  return <p className={cn("mt-1 text-[0.8125rem] leading-relaxed text-muted", className)} {...rest} />;
 }
 
 export function CardContent({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("px-4 py-4", className)} {...rest} />;
+  return <div className={cn("px-5 py-5", className)} {...rest} />;
 }
 
 export function CardFooter({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("flex items-center gap-2 border-t border-line px-4 py-3", className)} {...rest} />;
+  return (
+    <div
+      className={cn("flex items-center gap-2 rounded-b-[9px] border-t border-line/70 px-5 py-3", className)}
+      {...rest}
+    />
+  );
+}
+
+/**
+ * Section heading — the recurring "title + one-line explanation + action" row
+ * above a block of content. Keeping it here stops each page from inventing its
+ * own size, spacing and alignment.
+ */
+export function SectionHeading({
+  title,
+  description,
+  actions,
+  eyebrow,
+  id,
+  className,
+}: {
+  title: ReactNode;
+  description?: ReactNode;
+  actions?: ReactNode;
+  eyebrow?: string;
+  id?: string;
+  className?: string;
+}) {
+  return (
+    <div className={cn("mb-4 flex flex-wrap items-end justify-between gap-3", className)}>
+      <div className="min-w-0">
+        {eyebrow && <p className="eyebrow mb-1.5">{eyebrow}</p>}
+        <h2 id={id} className="text-h3 text-foreground">
+          {title}
+        </h2>
+        {description && <p className="mt-1 max-w-xl text-[0.8125rem] leading-relaxed text-muted">{description}</p>}
+      </div>
+      {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
+    </div>
+  );
 }
 
 /* Badge + severity colours (icon/text never colour-only). */
@@ -65,7 +104,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-caption font-medium",
+        "inline-flex items-center gap-1 rounded-md px-2 py-[3px] text-[11px] font-medium leading-4 tracking-[0.01em] whitespace-nowrap",
         badgeVariants[variant],
         className,
       )}
@@ -77,6 +116,37 @@ export function Badge({
 export function SeverityBadge({ severity, label }: { severity: "info" | "warning" | "critical"; label?: string }) {
   const map: Record<string, BadgeVariant> = { info: "info", warning: "warning", critical: "critical" };
   return <Badge variant={map[severity] ?? "default"}>{label ?? severity}</Badge>;
+}
+
+/* Icon tile — the small rounded square that anchors a card or list row. */
+export function IconTile({
+  children,
+  className,
+  tone = "accent",
+}: {
+  children: ReactNode;
+  className?: string;
+  tone?: "accent" | "neutral" | "amber" | "danger" | "success";
+}) {
+  const tones = {
+    accent: "bg-accent/10 text-accent-strong ring-accent/20",
+    neutral: "bg-surface-2 text-muted ring-line",
+    amber: "bg-amber/10 text-amber-foreground dark:text-amber ring-amber/25",
+    danger: "bg-danger/10 text-danger-foreground ring-danger/20",
+    success: "bg-success/10 text-success-foreground ring-success/20",
+  } as const;
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        "inline-flex size-9 shrink-0 items-center justify-center rounded-lg ring-1 ring-inset [&_svg]:size-[18px]",
+        tones[tone],
+        className,
+      )}
+    >
+      {children}
+    </span>
+  );
 }
 
 /* Skeleton loader */
@@ -118,7 +188,7 @@ export function Avatar({ name, size = 32, className }: { name: string; size?: nu
         color: readableTextOn(bg),
       }}
       className={cn(
-        "inline-flex shrink-0 select-none items-center justify-center rounded-full font-semibold",
+        "inline-flex shrink-0 select-none items-center justify-center rounded-full font-semibold tracking-[-0.01em]",
         className,
       )}
     >
@@ -136,9 +206,12 @@ export function Progress({ value, className }: { value: number; className?: stri
       aria-valuenow={Math.round(pct)}
       aria-valuemin={0}
       aria-valuemax={100}
-      className={cn("h-1.5 w-full overflow-hidden rounded-full bg-surface-2", className)}
+      className={cn("h-1.5 w-full overflow-hidden rounded-full bg-surface-3", className)}
     >
-      <div className="h-full rounded-full bg-accent transition-all duration-300" style={{ width: `${pct}%` }} />
+      <div
+        className="h-full rounded-full bg-gradient-to-r from-accent-strong to-accent transition-[width] duration-500 ease-out"
+        style={{ width: `${pct}%` }}
+      />
     </div>
   );
 }
@@ -146,23 +219,27 @@ export function Progress({ value, className }: { value: number; className?: stri
 /* Brand logo mark */
 export function Logo({ className, compact = false }: { className?: string; compact?: boolean }) {
   return (
-    <span className={cn("inline-flex items-center gap-2", className)}>
+    <span className={cn("inline-flex items-center gap-2.5", className)}>
       <span
         aria-hidden
-        className="flex size-7 items-center justify-center rounded-md bg-accent/15 ring-1 ring-accent/40"
+        className="relative flex size-8 items-center justify-center overflow-hidden rounded-[9px] bg-gradient-to-br from-[#218C83] via-[#1B7A74] to-[#0E5F5B] shadow-[inset_0_1px_0_rgb(255_255_255/0.25),0_2px_8px_-2px_rgb(0_0_0/0.5)] ring-1 ring-white/10"
       >
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden>
-          <path d="M2 13V8.5" stroke="#218C83" strokeWidth="2" strokeLinecap="round" />
-          <path d="M6 13V3.5" stroke="#4DB8AE" strokeWidth="2" strokeLinecap="round" />
-          <path d="M10 13V6" stroke="#218C83" strokeWidth="2" strokeLinecap="round" />
-          <path d="M14 13V2" stroke="#FFB400" strokeWidth="2" strokeLinecap="round" />
+        <svg width="17" height="17" viewBox="0 0 16 16" fill="none" aria-hidden>
+          <path d="M2.4 13V9.2" stroke="#7FE3D8" strokeWidth="1.9" strokeLinecap="round" />
+          <path d="M6.1 13V4.6" stroke="#FFFFFF" strokeWidth="1.9" strokeLinecap="round" />
+          <path d="M9.8 13V7.1" stroke="#B8F1EA" strokeWidth="1.9" strokeLinecap="round" />
+          <path d="M13.5 13V2.6" stroke="#FFC400" strokeWidth="1.9" strokeLinecap="round" />
         </svg>
       </span>
-      {!compact && <span className="text-h3 tracking-tight text-foreground">Ledgerly</span>}
+      {!compact && (
+        <span className="text-[1.0625rem] font-semibold tracking-[-0.025em] text-foreground">
+          Ledgerly
+        </span>
+      )}
     </span>
   );
 }
 
 export function BrandLabel({ children, className }: { children: ReactNode; className?: string }) {
-  return <p className={cn("text-caption font-medium uppercase tracking-wider text-muted", className)}>{children}</p>;
+  return <p className={cn("eyebrow", className)}>{children}</p>;
 }

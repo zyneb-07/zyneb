@@ -8,7 +8,8 @@
  * against the wrong page.)
  *
  * Coverage:
- *  - KPI values are real DOM text at 375 / 768 / 1024 / 1440 px (not canvas-only)
+ *  - KPI values are real DOM text at 320 / 375 / 768 / 1024 / 1440 px (not
+ *    canvas-only), with no horizontal overflow at any width
  *  - keyboard traversal produces a visible focus ring
  *  - `prefers-reduced-motion: reduce` suppresses the WebGL skyline, and an
  *    explicit `?scene-tier=studio` cannot override that preference
@@ -25,14 +26,21 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-const VIEWPORTS = [375, 768, 1024, 1440] as const;
+const VIEWPORTS = [320, 375, 768, 1024, 1440] as const;
 
 /** Sign up, finish onboarding, and land on the dashboard. */
 async function signUpAndOpenDashboard(page: Page): Promise<void> {
   const email = `dash-a11y-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.dev`;
 
   await page.goto("/signup");
-  await page.getByLabel("Full name").fill("Dashboard Auditor");
+  // React hydration replaces the uncontrolled SSR inputs and resets anything
+  // typed before it finishes. Wait, then re-fill until the value sticks.
+  await page.waitForLoadState("networkidle");
+  await page.waitForTimeout(600);
+  const fullName = page.getByLabel("Full name");
+  await expect(fullName).toBeVisible();
+  await fullName.fill("Dashboard Auditor");
+  await expect(fullName).toHaveValue("Dashboard Auditor");
   await page.getByLabel("Work email").fill(email);
   await page.getByLabel("Password").fill("Testpass123");
   await page.getByRole("button", { name: "Create account" }).click();
@@ -67,6 +75,10 @@ async function hasVisibleFocusRing(page: Page): Promise<boolean> {
 }
 
 test.describe("Dashboard accessibility", () => {
+  // Five viewports × axe + a full onboarding flow need more than the config's
+  // 180 s default.
+  test.setTimeout(360_000);
+
   test("authenticated dashboard is keyboard-accessible and axe-clean at every viewport", async ({ page }) => {
     await signUpAndOpenDashboard(page);
 
@@ -80,6 +92,13 @@ test.describe("Dashboard accessibility", () => {
       await expect(exceptions).toBeVisible();
       await expect(page.getByRole("link", { name: /^clients/i })).toBeVisible();
       await expect(exceptions).toContainText(/\d/);
+
+      // 1b. No horizontal scrollbar: a wide KPI grid or header action must
+      //     wrap, not push the page sideways on a phone.
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow, `horizontal overflow at ${width}px`).toBeLessThanOrEqual(1);
 
       // 2. Keyboard traversal must land on a control with a visible ring.
       let ringSeen = false;
@@ -103,15 +122,24 @@ test.describe("Dashboard accessibility", () => {
       const blocking = results.violations.filter(
         (violation) => violation.impact === "critical" || violation.impact === "serious",
       );
+      const colorContrast = results.violations.filter(
+        (violation) => violation.id === "color-contrast",
+      );
       expect(blocking, `critical/serious axe violations at ${width}px`).toEqual([]);
+      expect(colorContrast, `color-contrast violations at ${width}px`).toEqual([]);
     }
 
-    // 4. Theme toggle (when present) must not break the KPI row.
-    const themeToggle = page.locator('button[data-theme-toggle], [aria-label*="theme" i]');
-    if ((await themeToggle.count()) > 0) {
-      await themeToggle.first().click();
-      await expect(page.getByRole("link", { name: /open exceptions/i })).toBeVisible();
-    }
+    // 4. Theme switching lives in Settings → Appearance (there is no dashboard
+    //    theme button). Both themes must apply at the document level and leave
+    //    the dashboard intact.
+    await page.goto("/settings?tab=appearance");
+    await page.getByRole("button", { name: /light mode/i }).click();
+    await expect(page.locator("html")).toHaveClass(/light/);
+    await page.getByRole("button", { name: /dark mode/i }).click();
+    await expect(page.locator("html")).not.toHaveClass(/light/);
+    await page.goto("/dashboard");
+    await page.locator("main").waitFor({ timeout: 25_000 });
+    await expect(page.getByRole("link", { name: /open exceptions/i })).toBeVisible();
 
     // 5. Reduced motion outranks every explicit tier override.
     await page.setViewportSize({ width: 1440, height: 800 });

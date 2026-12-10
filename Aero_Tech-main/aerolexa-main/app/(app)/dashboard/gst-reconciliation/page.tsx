@@ -13,6 +13,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 
 import { CapabilityBadge, CapabilityNotice } from "@/components/compliance/capability-badge";
+import { PageHeader } from "@/components/layout/page-header";
 import { useDscCertificateValidation } from "@/components/dsc-certificate-status";
 import type { CapabilityMeta } from "@/lib/compliance/capability";
 
@@ -92,9 +93,9 @@ function inr(minorUnits: number): string {
 }
 
 const STATE_STYLES: Record<InvoiceState, string> = {
-  matched: "bg-green-100 text-green-800",
-  "partially-matched": "bg-yellow-100 text-yellow-800",
-  unmatched: "bg-red-100 text-red-800",
+  matched: "bg-success/12 text-success-foreground",
+  "partially-matched": "bg-warning/12 text-warning-foreground",
+  unmatched: "bg-danger/12 text-danger-foreground",
 };
 
 export default function GstReconciliationDashboard() {
@@ -158,17 +159,18 @@ export default function GstReconciliationDashboard() {
   const { summary, demand, creditUtilization, invoices } = data;
 
   return (
-    <div className="p-4 bg-white rounded-lg shadow-sm">
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-xl font-bold text-gray-900">GST Reconciliation Dashboard</h2>
-            {data.meta?.capability && <CapabilityBadge capability={data.meta.capability} />}
-          </div>
-          <p className="text-xs text-gray-500">
-            {data.book ? `${data.book.name} · period ${data.period}` : "No book yet"}
-          </p>
-        </div>
+    <div>
+      <PageHeader
+        eyebrow="Compliance"
+        title="GST reconciliation"
+        description={
+          data.book
+            ? `${data.book.name} · period ${data.period}`
+            : "No client book yet — create one in Books to reconcile GST."
+        }
+        actions={data.meta?.capability ? <CapabilityBadge capability={data.meta.capability} /> : undefined}
+      />
+      <div className="flex flex-wrap items-center justify-end gap-3 mb-4">
         <div className="flex items-center gap-2">
           <input
             value={period}
@@ -179,12 +181,12 @@ export default function GstReconciliationDashboard() {
           />
           <span
             className={`inline-flex items-center gap-2 px-2 py-1 rounded text-xs font-medium ${
-              dsc.isConfigured ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-600"
+              dsc.isConfigured ? "bg-success/12 text-success-foreground" : "bg-surface-2 text-muted"
             }`}
           >
             {dsc.isConfigured ? "DSC Active" : "Mock Fallback"}
             {dsc.isValid && typeof dsc.daysUntilExpiry === "number" && dsc.daysUntilExpiry < 30 && (
-              <span className="text-red-600">⚠️ Expires soon</span>
+              <span className="text-danger-foreground">⚠️ Expires soon</span>
             )}
           </span>
         </div>
@@ -193,49 +195,49 @@ export default function GstReconciliationDashboard() {
       {data.meta?.capability && <CapabilityNotice capability={data.meta.capability} className="mb-4" />}
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
-        <div className="bg-gray-50 rounded-lg p-3">
-          <p className="text-sm text-gray-500">Total Invoices</p>
-          <p className="text-2xl font-bold text-gray-900">{summary.totalInvoices}</p>
+        <div className="bg-surface-2 rounded-lg p-3">
+          <p className="text-sm text-muted">Total Invoices</p>
+          <p className="text-2xl font-bold text-foreground">{summary.totalInvoices}</p>
         </div>
-        <div className="bg-gray-50 rounded-lg p-3">
-          <p className="text-sm text-gray-500">Matched</p>
-          <p className="text-2xl font-bold text-green-600">{summary.matchedCount}</p>
+        <div className="bg-surface-2 rounded-lg p-3">
+          <p className="text-sm text-muted">Matched</p>
+          <p className="text-2xl font-bold text-success-foreground">{summary.matchedCount}</p>
         </div>
-        <div className="bg-gray-50 rounded-lg p-3">
-          <p className="text-sm text-gray-500">Unmatched</p>
-          <p className="text-2xl font-bold text-orange-600">{summary.unmatchedCount}</p>
+        <div className="bg-surface-2 rounded-lg p-3">
+          <p className="text-sm text-muted">Unmatched</p>
+          <p className="text-2xl font-bold text-warning-foreground">{summary.unmatchedCount}</p>
         </div>
-        <div className="bg-gray-50 rounded-lg p-3">
-          <p className="text-sm text-gray-500">Confidence</p>
-          <p className="text-2xl font-bold text-blue-600">{summary.confidenceScore}/100</p>
+        <div className="bg-surface-2 rounded-lg p-3">
+          <p className="text-sm text-muted">Confidence</p>
+          <p className="text-2xl font-bold text-info-foreground">{summary.confidenceScore}/100</p>
         </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
-        <div className="bg-gray-50 rounded-lg p-3">
-          <p className="text-sm text-gray-500">GST Demand (unmatched tax)</p>
-          <p className="text-xl font-bold text-red-600">{inr(demand.unmatchedTax)}</p>
-          <p className="text-xs text-gray-500">
+        <div className="bg-surface-2 rounded-lg p-3">
+          <p className="text-sm text-muted">GST Demand (unmatched tax)</p>
+          <p className="text-xl font-bold text-danger-foreground">{inr(demand.unmatchedTax)}</p>
+          <p className="text-xs text-muted">
             {demand.unmatchedInvoices} invoice(s) unmatched
             {demand.mismatchReasons.length > 0 ? ` · ${demand.mismatchReasons.length} mismatch reason(s)` : ""}
           </p>
           {demand.mismatchReasons.length > 0 && (
-            <ul className="mt-2 space-y-1 text-xs text-orange-700">
+            <ul className="mt-2 space-y-1 text-xs text-warning-foreground">
               {demand.mismatchReasons.slice(0, 5).map((reason) => (
                 <li key={reason}>• {reason}</li>
               ))}
             </ul>
           )}
         </div>
-        <div className="bg-gray-50 rounded-lg p-3">
-          <p className="text-sm text-gray-500">ITC Credit Utilisation</p>
-          <div className="mt-2 h-2 w-full rounded-full bg-gray-200">
+        <div className="bg-surface-2 rounded-lg p-3">
+          <p className="text-sm text-muted">ITC Credit Utilisation</p>
+          <div className="mt-2 h-2 w-full rounded-full bg-surface-3">
             <div
               className="h-2 rounded-full bg-blue-600"
               style={{ width: `${Math.min(100, creditUtilization.utilizationPercent)}%` }}
             />
           </div>
-          <p className="mt-1 text-xs text-gray-500">
+          <p className="mt-1 text-xs text-muted">
             {creditUtilization.utilizationPercent.toFixed(1)}% · {inr(creditUtilization.matchedTax)} of{" "}
             {inr(creditUtilization.eligibleTax)} matched
             {creditUtilization.blockedTax > 0 ? ` · ${inr(creditUtilization.blockedTax)} blocked` : ""}
@@ -245,26 +247,26 @@ export default function GstReconciliationDashboard() {
 
       {summary.totalInvoices > 0 && (
         <div className="mb-4">
-          <p className="text-sm text-gray-500">Reconciliation accuracy</p>
-          <div className="mt-2 h-2 w-full rounded-full bg-gray-200">
+          <p className="text-sm text-muted">Reconciliation accuracy</p>
+          <div className="mt-2 h-2 w-full rounded-full bg-surface-3">
             <div
               className="h-2 rounded-full bg-green-600"
               style={{ width: `${Math.min(100, summary.reconciliationAccuracy)}%` }}
             />
           </div>
-          <p className="mt-1 text-xs text-gray-500">
+          <p className="mt-1 text-xs text-muted">
             {summary.reconciliationAccuracy.toFixed(1)}% · net liability {inr(summary.netLiability)} ·{" "}
             {summary.pendingDscSignOff} without IRN
           </p>
         </div>
       )}
 
-      {actionError && <p className="mb-3 text-sm text-red-600">{actionError}</p>}
+      {actionError && <p className="mb-3 text-sm text-danger-foreground">{actionError}</p>}
 
       <div className="mt-4 overflow-x-auto">
         <table className="w-full table-auto text-sm">
           <thead>
-            <tr className="bg-gray-50 text-left text-xs text-gray-500 uppercase">
+            <tr className="bg-surface-2 text-left text-xs text-muted uppercase">
               <th className="py-3">Invoice #</th>
               <th className="py-3">GSTIN</th>
               <th className="py-3">State</th>
@@ -275,16 +277,16 @@ export default function GstReconciliationDashboard() {
           </thead>
           <tbody>
             {invoices.map((invoice) => (
-              <tr key={invoice.id} className="border-b hover:bg-gray-50">
+              <tr key={invoice.id} className="border-b hover:bg-surface-2">
                 <td className="py-3 font-medium">{invoice.invoiceNumber}</td>
-                <td className="py-3 text-gray-500">{invoice.gstin || "-"}</td>
+                <td className="py-3 text-muted">{invoice.gstin || "-"}</td>
                 <td className="py-3">
                   <span className={`rounded px-2 py-0.5 text-xs font-medium ${STATE_STYLES[invoice.state]}`}>
                     {invoice.state}
                   </span>
                 </td>
                 <td className="py-3">{inr(invoice.totalTax)}</td>
-                <td className="py-3 text-xs text-gray-500">
+                <td className="py-3 text-xs text-muted">
                   {invoice.irn ? (
                     <span title={data.meta?.capability?.referenceKind ?? "internal reference"}>
                       {invoice.irn.slice(0, 12)}…
@@ -295,11 +297,11 @@ export default function GstReconciliationDashboard() {
                 </td>
                 <td className="py-3">
                   {invoice.irn ? (
-                    <span className="text-xs text-gray-400">Ready</span>
+                    <span className="text-xs text-muted">Ready</span>
                   ) : (
                     <button
                       type="button"
-                      className="text-xs text-blue-600 hover:underline disabled:text-gray-400"
+                      className="text-xs text-info-foreground hover:underline disabled:text-muted"
                       disabled={busyInvoice === invoice.id}
                       onClick={() => void generateIrn(invoice.id)}
                     >
@@ -316,17 +318,17 @@ export default function GstReconciliationDashboard() {
           </tbody>
         </table>
         {!loading && invoices.length === 0 && (
-          <p className="py-6 text-center text-sm text-gray-500">
+          <p className="py-6 text-center text-sm text-muted">
             No GST invoices in the register yet. Capture invoices to start reconciliation.
           </p>
         )}
       </div>
 
-      {loading && <p className="mt-4 text-gray-500">Loading GST reconciliation data...</p>}
+      {loading && <p className="mt-4 text-muted">Loading GST reconciliation data...</p>}
       {error && (
-        <div className="mt-4 rounded-lg border border-red-200 bg-red-50 p-4">
-          <p className="text-sm text-red-600">{error}</p>
-          <button type="button" className="mt-2 text-xs text-red-700 underline" onClick={() => void load()}>
+        <div className="mt-4 rounded-lg border border-danger/30 bg-danger/12 p-4">
+          <p className="text-sm text-danger-foreground">{error}</p>
+          <button type="button" className="mt-2 text-xs text-danger-foreground underline" onClick={() => void load()}>
             Retry
           </button>
         </div>
