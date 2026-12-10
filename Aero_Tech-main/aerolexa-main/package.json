@@ -19,7 +19,7 @@
   },
   "scripts": {
     "dev": "node scripts/dev.mjs",
-    "build": "prisma generate && node scripts/check-memory.mjs && next build && node scripts/check-bundle-budgets.mjs",
+    "build": "prisma generate && node scripts/check-memory.mjs && node scripts/build.mjs && node scripts/check-bundle-budgets.mjs",
     "start": "node scripts/start.mjs",
     "worker": "tsx scripts/worker.mts",
     "copy:duckdb": "node scripts/copy-duckdb-assets.mjs",

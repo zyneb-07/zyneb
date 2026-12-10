@@ -242,8 +242,8 @@ console.log(
 if (stale.length > 0) {
   console.log(`Stale artifacts: ${stale.join(", ")} — run without --check to regenerate.`);
 }
-for (const module of unowned.slice(0, 10)) {
-  console.log(`  UNOWNED ${module.path}`);
+for (const entry of unowned.slice(0, 10)) {
+  console.log(`  UNOWNED ${entry.path}`);
 }
 for (const dir of missingDirs) console.log(`  MISSING required directory: ${dir}`);
 console.log(passed ? "PASS — architecture map complete" : "FAIL — architecture map gaps");

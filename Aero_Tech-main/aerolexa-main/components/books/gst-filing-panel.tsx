@@ -620,7 +620,7 @@ export function GstFilingPanel({ books, selectedBookId }: { books: GstFilingBook
                   }}
                   className={`rounded-md px-3 py-1.5 text-xs font-medium transition ${
                     activeTab === t
-                      ? "bg-neutral-900 text-white"
+                      ? "bg-accent-strong text-on-accent"
                       : "bg-surface-2 text-foreground hover:bg-surface-3"
                   }`}
                 >

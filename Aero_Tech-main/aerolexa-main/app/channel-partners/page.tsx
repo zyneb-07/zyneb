@@ -94,11 +94,11 @@ export default function ChannelPartnersPage() {
         {valuePropositions.map((prop, index) => (
           <div 
             key={index} 
-            className="bg-surface-2 rounded-lg p-4 border-l-4 border-primary hover:bg-surface-2 transition-colors"
+            className="bg-surface-2 rounded-lg p-4 border-l-4 border-accent hover:bg-surface-2 transition-colors"
           >
             <div className="flex items-start">
               <span 
-                className="text-2xl font-bold text-primary flex-shrink-0"
+                className="text-2xl font-bold text-accent-strong flex-shrink-0"
               >
                 {index + 1}
               </span>
@@ -159,7 +159,7 @@ export default function ChannelPartnersPage() {
 
         <div className="pt-4 border-t border-line">
           <p className="text-sm text-muted">Annual Commission Earned</p>
-          <p className="text-2xl font-bold text-primary">
+          <p className="text-2xl font-bold text-accent-strong">
             ₹{commission.toString()} per referred firm per year
           </p>
           <p className="text-xs text-muted">
@@ -196,7 +196,7 @@ export default function ChannelPartnersPage() {
           {Object.keys(partnerTypeLabels).map((type) => (
             <div 
               key={type} 
-              className="bg-surface-2 rounded-lg p-4 border-h border-line hover:border-primary transition-colors"
+              className="bg-surface-2 rounded-lg p-4 border-line border-line hover:border-accent transition-colors"
             >
               <h3 className="font-medium text-foreground mb-2">{partnerTypeLabels[type as PartnerType].label}</h3>
               <p className="text-sm text-muted">{partnerTypeLabels[type as PartnerType].description}</p>
@@ -210,7 +210,7 @@ export default function ChannelPartnersPage() {
               <div className="mt-3 pt-3 border-t border-line">
                 <a 
                   href="/apply-partner"
-                  className="text-primary hover underline text-sm font-medium"
+                  className="text-accent-strong hover underline text-sm font-medium"
                 >
                   Apply Now →
                 </a>
@@ -248,13 +248,13 @@ export default function ChannelPartnersPage() {
                     <td className="py-3">
                       <div className="w-24 bg-surface-3 rounded-full h-2">
                         <div 
-                          className="bg-primary h-2 rounded-full"
+                          className="bg-accent-strong h-2 rounded-full"
                           style={{ width: p.conversionRate + '%' }}
                         ></div>
                       </div>
                       {p.conversionRate.toFixed(1)}%
                     </td>
-                    <td className="py-3 text-primary font-medium">₹{p.totalCommissionEarned.toString()}</td>
+                    <td className="py-3 text-accent-strong font-medium">₹{p.totalCommissionEarned.toString()}</td>
                   </tr>
                 ))}
               </tbody>
@@ -281,7 +281,7 @@ export default function ChannelPartnersPage() {
               <input 
                 type="text" 
                 required
-                className="w-full border rounded p-2 focus:outline-none focus:ring-2 focus:ring-primary"
+                className="w-full border rounded p-2 focus:outline-none focus:ring-2 focus:ring-accent"
                 placeholder="Your full name"
               />
             </div>
@@ -292,7 +292,7 @@ export default function ChannelPartnersPage() {
               <input 
                 type="email" 
                 required
-                className="w-full border rounded p-2 focus:outline-none focus:ring-2 focus:ring-primary"
+                className="w-full border rounded p-2 focus:outline-none focus:ring-2 focus:ring-accent"
                 placeholder="your.email@example.com"
               />
             </div>
@@ -304,7 +304,7 @@ export default function ChannelPartnersPage() {
               </label>
               <input 
                 type="tel" 
-                className="w-full border rounded p-2 focus:outline-none focus:ring-2 focus:ring-primary"
+                className="w-full border rounded p-2 focus:outline-none focus:ring-2 focus:ring-accent"
                 placeholder="+91-9876543210"
               />
             </div>
@@ -314,7 +314,7 @@ export default function ChannelPartnersPage() {
               </label>
               <input 
                 type="text" 
-                className="w-full border rounded p-2 focus:outline-none focus:ring-2 focus:ring-primary"
+                className="w-full border rounded p-2 focus:outline-none focus:ring-2 focus:ring-accent"
                 placeholder="Your company name"
               />
             </div>
@@ -324,7 +324,7 @@ export default function ChannelPartnersPage() {
               <label className="block text-sm font-medium text-muted mb-2">
                 Partner Type
               </label>
-              <select className="w-full border rounded p-2 focus:outline-none focus:ring-2 focus:ring-primary">
+              <select className="w-full border rounded p-2 focus:outline-none focus:ring-2 focus:ring-accent">
                 <option value="ca-reseller">CA Firm Reseller</option>
                 <option value="tally-consultant">Tally Consultant</option>
                 <option value="gst-practitioner">GST Practitioner</option>
@@ -339,7 +339,7 @@ export default function ChannelPartnersPage() {
                 type="number" 
                 min="0" 
                 max="50"
-                className="w-full border rounded p-2 focus:outline-none focus:ring-2 focus:ring-primary"
+                className="w-full border rounded p-2 focus:outline-none focus:ring-2 focus:ring-accent"
                 placeholder="0"
               />
             </div>
@@ -353,13 +353,13 @@ export default function ChannelPartnersPage() {
               type="number" 
               min="0" 
               max="50"
-              className="w-full border rounded p-2 focus:outline-none focus:ring-2 focus:ring-primary"
+              className="w-full border rounded p-2 focus:outline-none focus:ring-2 focus:ring-accent"
               placeholder="5"
             />
           </div>
           <button 
             type="submit"
-            className="w-full bg-primary text-white font-medium py-3 rounded hover:bg-#059669 transition-colors"
+            className="w-full bg-accent-strong text-on-accent font-medium py-3 rounded hover:bg-accent-hover transition-colors"
           >
             Submit Application
           </button>

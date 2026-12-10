@@ -178,11 +178,11 @@ export function MapTemplateGallery({
                     group
                     ${gridItemStyle}
                     ${selected?.name === template.name ? hoverStyle : ""}
-                    ${selected?.name === template.name ? "border-primary" : ""}
+                    ${selected?.name === template.name ? "border-accent" : ""}
                   `}
                   aria-selected={selected?.name === template.name}
                 >
-                  <div className="h-24 bg-surface-1 flex items-center justify-center text-caption">
+                  <div className="h-24 bg-surface flex items-center justify-center text-caption">
                     {/* Template icon placeholder */}
                     {template.name.includes("Sales")
                       ? "USD"

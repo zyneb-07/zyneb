@@ -279,7 +279,7 @@ export function ReviewDetail({ engagementId, reviewId }: { engagementId: string;
   return (
     <div className="space-y-6">
       {note && (
-        <div className="rounded-md border border-border bg-muted/40 px-4 py-3 text-sm text-foreground">{note}</div>
+        <div className="rounded-md border border-line bg-muted/40 px-4 py-3 text-sm text-foreground">{note}</div>
       )}
 
       <Card>
@@ -347,7 +347,7 @@ export function ReviewDetail({ engagementId, reviewId }: { engagementId: string;
           )}
 
           {(canDecide || canPrepareActions) && (
-            <div className="space-y-3 border-t border-border pt-4">
+            <div className="space-y-3 border-t border-line pt-4">
               <Field label="Reason / note (required for corrections, rejection, reopen)">
                 <Textarea value={reason} onChange={(e) => setReason(e.target.value)} rows={2} />
               </Field>
@@ -425,7 +425,7 @@ export function ReviewDetail({ engagementId, reviewId }: { engagementId: string;
           {comments.length === 0 && <p className="text-sm text-muted-foreground">No comments yet.</p>}
           <ul className="space-y-3">
             {comments.map((c) => (
-              <li key={c.id} className="rounded-md border border-border p-3">
+              <li key={c.id} className="rounded-md border border-line p-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2 text-sm">
                     <MessageSquare className="h-4 w-4" />
@@ -482,7 +482,7 @@ export function ReviewDetail({ engagementId, reviewId }: { engagementId: string;
           </ul>
 
           {permissions.canComment ? (
-            <div className="border-t border-border pt-4">
+            <div className="border-t border-line pt-4">
               <Field label="Add a comment or correction request">
                 <Textarea
                   value={commentText}
@@ -522,7 +522,7 @@ export function ReviewDetail({ engagementId, reviewId }: { engagementId: string;
               </div>
             </div>
           ) : (
-            <p className="border-t border-border pt-4 text-sm text-muted-foreground">
+            <p className="border-t border-line pt-4 text-sm text-muted-foreground">
               Your role is read-only on this review.
             </p>
           )}
@@ -540,7 +540,7 @@ export function ReviewDetail({ engagementId, reviewId }: { engagementId: string;
             ) : (
               <ol className="space-y-3">
                 {timeline.map((entry) => (
-                  <li key={entry.id} className="border-l-2 border-border pl-3">
+                  <li key={entry.id} className="border-l-2 border-line pl-3">
                     <p className="text-xs text-muted">
                       #{entry.seq} · {entry.actorPracticeRole} · {fmt(entry.createdAt)}
                     </p>

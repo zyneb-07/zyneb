@@ -151,7 +151,7 @@ export default function AccountManagementPage() {
 
         <button
           onClick={() => setPage(1)}
-          className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
+          className="bg-accent-strong hover:bg-accent-hover text-on-accent font-medium py-2 px-4 rounded"
         >
           Reset
         </button>

@@ -2,8 +2,6 @@ import withBundleAnalyzer from "@next/bundle-analyzer";
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  typescript: { ignoreBuildErrors: true },
-  eslint: { ignoreDuringBuilds: true },
   reactStrictMode: true,
 
   // Type checking also runs separately via `npx tsc --noEmit`; the build's own
@@ -42,19 +40,14 @@ const nextConfig = {
     // Constrained build machines (2 vCPU / tight RAM, no swap): serialise the
     // webpack + type-check worker pool so `next build` stays under the box's
     // commit/phys-memory ceiling instead of being OOM-killed mid-compile.
-    // (next 15 enables the default webpack build worker; turning it off keeps the
-    // entire compile in a single node process, which fits in the 8 GB ceiling
-    // alongside type-check and post-processing.)
+    //
+    // `webpackBuildWorker` is intentionally NOT set: Next 15's default is off,
+    // so compilation already runs in the main process. Setting it to `false`
+    // explicitly made `next build` print "Experiments (with caution): ⨯
+    // webpackBuildWorker" on every run — a warning about a flag that was doing
+    // nothing. Relying on the default keeps the single-process behaviour and
+    // keeps the build output clean.
     cpus: 1,
-    // Disable the default webpack build worker so compilation stays in the
-    // main process. On this 8 GB CI box the forked worker gets OOM-killed
-    // mid-build; keeping it in one process avoids the worker‑termination
-    // cycle that triggers SIGTERM after ~2 minutes.
-    // (next 15 enables the worker by default when no custom webpack config
-    // is present; turning it off keeps the entire compile in a single node
-    // process, which fits in the 8 GB ceiling alongside type-check and
-    // post-processing.)
-    webpackBuildWorker: false,
     // instrumentation.js boots by default in Next 15 — no hook flag needed.
   },
 

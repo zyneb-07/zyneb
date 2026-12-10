@@ -160,6 +160,7 @@ function ChoroplethMapPanel({
   const [drillRegion, setDrillRegion] = useState<string | null>(null);
   const [drillColumns, setDrillColumns] = useState<{ key: string; label?: string }[]>([]);
   const [drillRows, setDrillRows] = useState<(string | number | null)[][]>([]);
+  const [showAllDrillRows, setShowAllDrillRows] = useState(false);
   const [drillStatus, setDrillStatus] = useState<"idle" | "loading" | "ready">("idle");
 
   const report = useMemo(
@@ -480,8 +481,8 @@ function ChoroplethMapPanel({
           </p>
 
           {drillColumns.length > 0 && (
-            <div className="overflow-x-auto rounded-border bg-surface-1">
-              <table className="w-full text-caption text-table">
+            <div className="thin-scroll overflow-x-auto rounded-lg border border-line">
+              <table className="w-full text-caption">
                 <thead>
                   <tr>
                     {drillColumns.map((col) => (
@@ -492,7 +493,7 @@ function ChoroplethMapPanel({
                   </tr>
                 </thead>
                 <tbody>
-                  {drillRows.slice(0, 20).map((row, i) => (
+                  {(showAllDrillRows ? drillRows : drillRows.slice(0, 20)).map((row, i) => (
                     <tr key={i} className="border-b border-line">
                       {row.map((cell, j) => (
                         <td key={j} className="text-caption text-muted py-1">
@@ -507,13 +508,15 @@ function ChoroplethMapPanel({
           )}
 
           {drillRows.length > 20 && (
-            <p className="text-caption text-muted mt-2">
-              Showing 20 of {drillRows.length} rows. <a
-                href="#"
-                className="underline text-primary hover:text-primary-foreground"
+            <p className="mt-2 text-caption text-muted">
+              Showing {showAllDrillRows ? drillRows.length : 20} of {drillRows.length} rows.{" "}
+              <button
+                type="button"
+                onClick={() => setShowAllDrillRows((value) => !value)}
+                className="font-medium text-accent-strong underline-offset-2 hover:underline"
               >
-                Show all
-              </a>
+                {showAllDrillRows ? "Show fewer" : "Show all"}
+              </button>
             </p>
           )}
 
@@ -547,7 +550,7 @@ function ChoroplethMapPanel({
         style={{ display: "grid" }}
       >
         <div
-          className="rounded-border bg-surface-2 p-3 text-center"
+          className="rounded-lg bg-surface-2 p-3 text-center"
           style={{ border: "1px solid #e2e8f0" }}
         >
           <p className="text-xs text-muted">Total</p>
@@ -557,7 +560,7 @@ function ChoroplethMapPanel({
         </div>
 
         <div
-          className="rounded-border bg-surface-2 p-3 text-center"
+          className="rounded-lg bg-surface-2 p-3 text-center"
           style={{ border: "1px solid #e2e8f0" }}
         >
           <p className="text-xs text-muted">Avg</p>
@@ -567,7 +570,7 @@ function ChoroplethMapPanel({
         </div>
 
         <div
-          className="rounded-border bg-surface-2 p-3 text-center"
+          className="rounded-lg bg-surface-2 p-3 text-center"
           style={{ border: "1px solid #e2e8f0" }}
         >
           <p className="text-xs text-muted">Min</p>
@@ -577,7 +580,7 @@ function ChoroplethMapPanel({
         </div>
 
         <div
-          className="rounded-border bg-surface-2 p-3 text-center"
+          className="rounded-lg bg-surface-2 p-3 text-center"
           style={{ border: "1px solid #e2e8f0" }}
         >
           <p className="text-xs text-muted">Max</p>
@@ -820,7 +823,7 @@ export function ChoroplethMap({
             flex-1 rounded border px-3 py-1.5 text-caption hover:bg-surface-2 transition-colors
             ${
               compareMode
-                ? "bg-primary text-primary-foreground border-primary"
+                ? "bg-accent-strong text-on-accent border-accent"
                 : "border-line text-foreground"
             }
           `}

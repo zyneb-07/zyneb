@@ -385,7 +385,7 @@ export default function EngagementDetailsPage() {
                     </button>
                     <button
                       onClick={addMember}
-                      className="px-4 py-2 bg-blue-600 text-white hover:bg-blue-700"
+                      className="px-4 py-2 bg-accent-strong text-on-accent hover:bg-accent-hover"
                     >
                       {openModal ? "Update" : "Add"}
                     </button>

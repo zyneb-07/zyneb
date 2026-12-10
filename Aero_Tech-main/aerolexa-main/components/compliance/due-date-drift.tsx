@@ -83,11 +83,11 @@ export function DueDateDrift({ onChanged }: { onChanged?: () => void }) {
   if (summary.drifts.length === 0 && !error) return null;
 
   return (
-    <Card className="border-warning/40/40 bg-amber-500/5">
+    <Card className="border-warning/40 bg-warning/5">
       <CardContent className="space-y-3 p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="flex items-center gap-2 text-sm font-semibold">
-            <TriangleAlert className="h-4 w-4 text-warning-foreground dark:text-amber-400" />
+            <TriangleAlert className="h-4 w-4 text-warning-foreground" />
             Deadline drift
             <Badge variant="warning">{summary.drifts.length}</Badge>
           </h3>
@@ -105,7 +105,7 @@ export function DueDateDrift({ onChanged }: { onChanged?: () => void }) {
 
         {error ? <p className="text-xs text-destructive">{error}</p> : null}
         {notice ? (
-          <p className="text-xs text-success-foreground dark:text-emerald-300">{notice}</p>
+          <p className="text-xs text-success-foreground">{notice}</p>
         ) : null}
 
         <ul className="space-y-2">

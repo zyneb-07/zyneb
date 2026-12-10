@@ -58,7 +58,7 @@ export function Method({ steps }: { steps: string[] }) {
 export function Warnings({ items }: { items: string[] }) {
   if (!items.length) return null;
   return (
-    <ul className="mt-3 space-y-1 rounded-md border border-warning/40/40 bg-amber-500/10 p-3 text-caption text-warning-foreground dark:text-amber-400">
+    <ul className="mt-3 space-y-1 rounded-md border border-warning/40 bg-warning/10 p-3 text-caption text-warning-foreground">
       {items.map((w, i) => (
         <li key={i}>{w}</li>
       ))}

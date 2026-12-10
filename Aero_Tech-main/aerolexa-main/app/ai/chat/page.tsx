@@ -161,7 +161,7 @@ function AITaxChatPage() {
             />
             <Button
               onClick={() => setMode("prepare-itr")}
-              className="btn-sm text-primary"
+              className="btn-sm text-accent-strong"
             >
               Generate ITR
             </Button>

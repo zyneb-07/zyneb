@@ -208,7 +208,7 @@ export function DiscrepancyReviewWorkspace({
 
                 {/* Action panel — only for reviewable verdicts */}
                 {item.verdict === "amount-mismatch" || item.verdict === "in-books-only" || item.verdict === "in-2b-only" ? (
-                  <div className="mt-4 p-3 rounded-md border border-border bg-border/30">
+                  <div className="mt-4 p-3 rounded-md border border-line bg-border/30">
                     <p className="text-caption text-muted mb-2">Your review</p>
 
                     <div className="grid grid-cols-2 gap-2 mb-3">
@@ -259,7 +259,7 @@ export function DiscrepancyReviewWorkspace({
 
                 {/* Tax head comparison when amount-mismatch */}
                 {item.verdict === "amount-mismatch" && item.taxDifference > 0 && (
-                  <div className="mt-3 p-3 rounded-md border border-border bg-border/30">
+                  <div className="mt-3 p-3 rounded-md border border-line bg-border/30">
                     <p className="text-caption text-muted small">Tax heads comparison</p>
                     <dl className="grid grid-cols-2 gap-2 text-sm">
                       <div>

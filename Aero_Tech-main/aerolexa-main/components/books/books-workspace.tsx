@@ -353,7 +353,7 @@ export function BooksWorkspace({ initialBooks }: { initialBooks: BookSummary[] }
                     onClick={() => setTab(t.id)}
                     className={`rounded-md px-3 py-1.5 text-xs font-medium transition ${
                       tab === t.id
-                        ? "bg-neutral-900 text-white"
+                        ? "bg-accent-strong text-on-accent"
                         : "bg-surface-2 text-foreground hover:bg-surface-3"
                     }`}
                   >

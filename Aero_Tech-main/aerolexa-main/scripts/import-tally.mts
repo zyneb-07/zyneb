@@ -402,8 +402,8 @@ export async function importFromTallyXML(
   let totalCredit = 0;
   let matchedDebit = 0;
   let matchedCredit = 0;
-  let unmatchedDebit = 0;
-  let unmatchedCredit = 0;
+  const unmatchedDebit = 0;
+  const unmatchedCredit = 0;
 
   // Process vouchers, skipping duplicates
   vouchers.forEach((v, index) => {
@@ -538,8 +538,8 @@ export async function importFromTallyCSV(
   let totalCredit = 0;
   let matchedDebit = 0;
   let matchedCredit = 0;
-  let unmatchedDebit = 0;
-  let unmatchedCredit = 0;
+  const unmatchedDebit = 0;
+  const unmatchedCredit = 0;
 
   // Process vouchers, skipping duplicates
   vouchers.forEach((v, index) => {

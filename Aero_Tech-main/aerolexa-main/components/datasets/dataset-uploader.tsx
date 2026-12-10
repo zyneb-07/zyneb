@@ -71,7 +71,7 @@ export function DatasetUploader({ projects }: { projects: { id: string; name: st
             ref={fileRef}
             type="file"
             accept=".csv,.xlsx,.pdf,text/csv,application/pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-            className="h-9 text-sm file:mr-2 file:rounded file:border-0 file:bg-neutral-900 file:px-3 file:py-1.5 file:text-white"
+            className="h-9 text-sm file:mr-2 file:rounded file:border-0 file:bg-accent-strong file:px-3 file:py-1.5 file:text-on-accent"
           />
         </label>
         <Button disabled={busy} onClick={() => void upload()}>

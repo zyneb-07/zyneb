@@ -12,7 +12,7 @@ import { practiceFunnelSnapshot } from "@/lib/server/practice-funnel-query";
 export const metadata = { title: "Growth Funnel" };
 
 const VERDICT_STYLE: Record<ReturnType<typeof activationVerdict>, string> = {
-  excellent: "bg-emerald-500/12 text-success-foreground dark:text-emerald-400",
+  excellent: "bg-success/12 text-success-foreground",
   healthy: "bg-accent/12 text-accent-strong",
   "fix-onboarding": "bg-amber/15 text-amber",
   "no-data": "bg-surface-2 text-muted",

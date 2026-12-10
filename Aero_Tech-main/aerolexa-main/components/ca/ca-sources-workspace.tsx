@@ -489,7 +489,7 @@ export function CaSourcesWorkspace({
                   }}
                   className={`w-full rounded-md px-3 py-2 text-left text-sm transition ${
                     s.id === selectedId
-                      ? "bg-neutral-900 text-white"
+                      ? "bg-accent-strong text-on-accent"
                       : "bg-surface-2 text-foreground hover:bg-surface-3"
                   }`}
                 >
@@ -528,7 +528,7 @@ export function CaSourcesWorkspace({
                     type="button"
                     onClick={() => setTab(t)}
                     className={`rounded-md px-3 py-1.5 text-xs font-medium transition ${
-                      tab === t ? "bg-neutral-900 text-white" : "bg-surface-2 text-foreground hover:bg-surface-3"
+                      tab === t ? "bg-accent-strong text-on-accent" : "bg-surface-2 text-foreground hover:bg-surface-3"
                     }`}
                   >
                     {t === "ingest" ? "Ingest" : t === "mapping" ? "Mapping" : "Runs & documents"}

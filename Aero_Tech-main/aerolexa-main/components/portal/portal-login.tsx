@@ -78,7 +78,7 @@ export function PortalLogin(props: {
           <button
             type="submit"
             disabled={state === "sending"}
-            className="rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-60 dark:bg-surface-2 dark:text-foreground"
+            className="rounded-md bg-accent-strong px-4 py-2 text-sm font-medium text-on-accent disabled:opacity-60"
           >
             {state === "sending" ? "Sending…" : "Email me a sign-in link"}
           </button>

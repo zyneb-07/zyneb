@@ -90,8 +90,8 @@ export function QuickFilter({ scope, onScopeChange, metric, onMetricChange, metr
         aria-label={open ? "Close scope selector" : "Open scope selector (us-states or countries)"}
         className={`
           rounded border border-line px-2.5 py-1.5 text-caption text-foreground
-          transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus-ring-offset-2
-          ${open ? "bg-primary text-primary-foreground" : ""}
+          transition-colors focus:outline-none focus:ring-2 focus:ring-accent focus-ring-offset-2
+          ${open ? "bg-accent-strong text-on-accent" : ""}
         `}
       >
         {scope === "us-states" ? "US States" : "Countries"}
@@ -104,8 +104,8 @@ export function QuickFilter({ scope, onScopeChange, metric, onMetricChange, metr
         aria-label={open ? "Close metric selector" : `Select metric (${metrics.length} available)`}
         className={`
           rounded border border-line px-2.5 py-1.5 text-caption text-foreground
-          transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus-ring-offset-2
-          ${open ? "bg-primary text-primary-foreground" : ""}
+          transition-colors focus:outline-none focus:ring-2 focus:ring-accent focus-ring-offset-2
+          ${open ? "bg-accent-strong text-on-accent" : ""}
         `}
         onClick={(e) => {
           e.stopPropagation();
@@ -134,8 +134,8 @@ export function QuickFilter({ scope, onScopeChange, metric, onMetricChange, metr
                   setOpen(false);
                 }}
                 className={`
-                  flex-1 rounded border ${scope === "us-states" ? "bg-primary" : "border-line"} text-sm
-                  px-2 py-1 transition-colors ${scope === "us-states" ? "bg-primary-foreground" : "text-foreground"}
+                  flex-1 rounded border ${scope === "us-states" ? "bg-accent-strong" : "border-line"} text-sm
+                  px-2 py-1 transition-colors ${scope === "us-states" ? "bg-on-accent" : "text-foreground"}
                 `}
               >
                 US States
@@ -147,8 +147,8 @@ export function QuickFilter({ scope, onScopeChange, metric, onMetricChange, metr
                   setOpen(false);
                 }}
                 className={`
-                  flex-1 rounded border ${scope === "countries" ? "bg-primary" : "border-line"} text-sm
-                  px-2 py-1 transition-colors ${scope === "countries" ? "bg-primary-foreground" : "text-foreground"}
+                  flex-1 rounded border ${scope === "countries" ? "bg-accent-strong" : "border-line"} text-sm
+                  px-2 py-1 transition-colors ${scope === "countries" ? "bg-on-accent" : "text-foreground"}
                 `}
               >
                 Countries
@@ -170,8 +170,8 @@ export function QuickFilter({ scope, onScopeChange, metric, onMetricChange, metr
                     setOpen(false);
                   }}
                   className={`
-                    flex py-1.5 px-2 rounded border ${m === metric ? "bg-primary" : "border-line"} text-sm
-                    ${m === metric ? "text-primary-foreground" : "text-foreground"}
+                    flex py-1.5 px-2 rounded border ${m === metric ? "bg-accent-strong" : "border-line"} text-sm
+                    ${m === metric ? "text-on-accent" : "text-foreground"}
                   `}
                 >
                   {m}

@@ -228,7 +228,7 @@ export default function SignOffPage() {
                 <button
                   type="submit"
                   disabled={allowedNextSteps.length === 0}
-                  className="w-full bg-blue-600 text-white font-medium py-2.5 rounded transition-colors hover:bg-blue-700 disabled:opacity-50"
+                  className="w-full bg-accent-strong text-on-accent font-medium py-2.5 rounded transition-colors hover:bg-accent-hover disabled:opacity-50"
                 >
                   Proceed with Sign-off
                 </button>

@@ -85,7 +85,7 @@ export const PricingCard: React.FC<{
         pricing-card
         ${highlighted ? "pricing-card-highlighted" : ""}
         border
-        ${highlighted ? "border-primary shadow-xl" : "border-line"}
+        ${highlighted ? "border-accent shadow-xl" : "border-line"}
       `}
     >
       <div className="pricing-header">

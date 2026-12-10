@@ -81,7 +81,7 @@ export default function VerifyFilingProofPage() {
             onChange={(event) => setRaw(event.target.value)}
             rows={14}
             spellCheck={false}
-            className="w-full rounded-md border border-border bg-surface-1 p-3 font-mono text-caption text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="w-full rounded-md border border-line bg-surface p-3 font-mono text-caption text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             placeholder='{ "proof": { "version": 1, ... }, "bundleDigest": "…" }'
           />
           <div className="flex items-center justify-between gap-3">
@@ -120,7 +120,7 @@ export default function VerifyFilingProofPage() {
             </div>
             <ul className="flex flex-col gap-2">
               {result.checks.map((check) => (
-                <li key={check.id} className="rounded-md border border-border px-3 py-2">
+                <li key={check.id} className="rounded-md border border-line px-3 py-2">
                   <div className="flex items-start gap-2">
                     {check.ok === true ? (
                       <CheckCircle2 aria-hidden className="mt-0.5 size-4 shrink-0 text-success" />

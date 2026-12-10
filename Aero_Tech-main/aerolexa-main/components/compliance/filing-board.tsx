@@ -264,7 +264,7 @@ export function FilingBoard({ initialRuns = [] }: { initialRuns?: FilingRunView[
       </div>
 
       {notice ? (
-        <div className="rounded-md border border-success/30/30 bg-emerald-500/10 px-3 py-2 text-sm text-success-foreground dark:text-emerald-300">
+        <div className="rounded-md border border-success/30 bg-success/10 px-3 py-2 text-sm text-success-foreground">
           {notice}
         </div>
       ) : null}

@@ -233,7 +233,7 @@ export default function GstReconciliationDashboard() {
           <p className="text-sm text-muted">ITC Credit Utilisation</p>
           <div className="mt-2 h-2 w-full rounded-full bg-surface-3">
             <div
-              className="h-2 rounded-full bg-blue-600"
+              className="h-2 rounded-full bg-accent-strong"
               style={{ width: `${Math.min(100, creditUtilization.utilizationPercent)}%` }}
             />
           </div>
