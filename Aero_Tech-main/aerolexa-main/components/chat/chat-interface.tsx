@@ -576,7 +576,7 @@ export function ChatInterface() {
                           // surface-2 when off) — a hardcoded white stays
                           // legible on both, and a token colour would lose
                           // contrast against the light accent.
-                          "inline-block size-3.5 rounded-full bg-white shadow-sm transition-transform",
+                          "inline-block size-3.5 rounded-full bg-surface shadow-sm transition-transform",
                           webSearch ? "translate-x-[18px]" : "translate-x-1",
                         )}
                       />

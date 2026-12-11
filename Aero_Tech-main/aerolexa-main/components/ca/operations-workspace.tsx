@@ -28,7 +28,7 @@ function Stat({ label, value, hint, tone }: { label: string; value: number; hint
             (tone === "critical" && value > 0
               ? "text-destructive"
               : tone === "warning" && value > 0
-                ? "text-amber-600 dark:text-amber-400"
+                ? "text-warning-foreground"
                 : "")
           }
         >
@@ -95,7 +95,7 @@ export function OperationsWorkspace() {
   return (
     <div className="space-y-6">
       {notice ? (
-        <div className="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-700 dark:text-emerald-300">
+        <div className="rounded-md border border-success/30 bg-success/10 px-3 py-2 text-sm text-success-foreground">
           {notice}
         </div>
       ) : null}

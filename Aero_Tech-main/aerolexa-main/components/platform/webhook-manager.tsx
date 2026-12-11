@@ -143,7 +143,7 @@ export function WebhookManager({ dashboardId }: { dashboardId: string }) {
     <div className="space-y-4">
       {/* Error state */}
       {error && (
-        <div className="rounded border-red-500 p-3 text-sm text-red-600">
+        <div className="rounded border-danger/30 p-3 text-sm text-danger-foreground">
           {error}
         </div>
       )}
@@ -161,7 +161,7 @@ export function WebhookManager({ dashboardId }: { dashboardId: string }) {
               value={newUrl}
               onChange={(e) => setNewUrl(e.target.value)}
               placeholder="https://example.com/webhooks/ledgerly"
-              className="w-full rounded border px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary"
+              className="w-full rounded border px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent"
               required
             />
           </div>
@@ -169,7 +169,7 @@ export function WebhookManager({ dashboardId }: { dashboardId: string }) {
             <label className="block text-sm text-muted mb-1">Subscribed events</label>
             <div className="flex gap-2">
               <label
-                className="flex items-center gap-2 rounded border px-3 py-1.5 text-caption text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+                className="flex items-center gap-2 rounded border px-3 py-1.5 text-caption text-foreground focus:outline-none focus:ring-2 focus:ring-accent"
               >
                 <input
                   type="checkbox"
@@ -194,7 +194,7 @@ export function WebhookManager({ dashboardId }: { dashboardId: string }) {
                 Widget click
               </label>
               <label
-                className="flex items-center gap-2 rounded border px-3 py-1.5 text-caption text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+                className="flex items-center gap-2 rounded border px-3 py-1.5 text-caption text-foreground focus:outline-none focus:ring-2 focus:ring-accent"
               >
                 <input
                   type="checkbox"
@@ -221,7 +221,7 @@ export function WebhookManager({ dashboardId }: { dashboardId: string }) {
             </div>
             <div className="flex items-center gap-2">
               <label
-                className="flex items-center gap-2 rounded border px-3 py-1.5 text-caption text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+                className="flex items-center gap-2 rounded border px-3 py-1.5 text-caption text-foreground focus:outline-none focus:ring-2 focus:ring-accent"
               >
                 <input
                   type="checkbox"
@@ -246,7 +246,7 @@ export function WebhookManager({ dashboardId }: { dashboardId: string }) {
                 Dashboard saved
               </label>
               <label
-                className="flex items-center gap-2 rounded border px-3 py-1.5 text-caption text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+                className="flex items-center gap-2 rounded border px-3 py-1.5 text-caption text-foreground focus:outline-none focus:ring-2 focus:ring-accent"
               >
                 <input
                   type="checkbox"
@@ -296,7 +296,7 @@ export function WebhookManager({ dashboardId }: { dashboardId: string }) {
               value={newUrl}
               onChange={(e) => setNewUrl(e.target.value)}
               placeholder="https://example.com/webhooks/ledgerly"
-              className="w-full rounded border px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary"
+              className="w-full rounded border px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent"
             />
           </div>
           <div className="flex gap-2">
@@ -315,7 +315,7 @@ export function WebhookManager({ dashboardId }: { dashboardId: string }) {
             </button>
             <button
               onClick={() => setEditingId(null)}
-              className="rounded border px-3 py-1.5 text-caption hover:text-red-600 transition-colors"
+              className="rounded border px-3 py-1.5 text-caption hover:text-danger-foreground transition-colors"
             >
               Cancel
             </button>
@@ -355,7 +355,7 @@ export function WebhookManager({ dashboardId }: { dashboardId: string }) {
               {sub.lastDelivery?.status === "failed" && (
                 <button
                   onClick={() => retryDelivery(sub)}
-                  className="ml-2 text-caption text-primary hover:underline"
+                  className="ml-2 text-caption text-accent-strong hover:underline"
                   aria-label={`Retry delivery for webhook ${sub.id}`}
                 >
                   Retry

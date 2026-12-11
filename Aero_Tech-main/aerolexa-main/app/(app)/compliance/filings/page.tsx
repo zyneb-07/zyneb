@@ -53,7 +53,7 @@ export default async function FilingRunsPage() {
             {certification.steps.map((step) => {
               const style = STATE_STYLE[step.state];
               return (
-                <li key={step.id} className="flex items-start gap-2 rounded-md border border-border px-3 py-2">
+                <li key={step.id} className="flex items-start gap-2 rounded-md border border-line px-3 py-2">
                   {step.state === "done" ? (
                     <CheckCircle2 aria-hidden className="mt-0.5 size-4 shrink-0 text-success" />
                   ) : step.state === "blocked" ? (

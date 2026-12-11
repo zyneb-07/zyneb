@@ -86,6 +86,14 @@ const PROTECTED_PREFIXES = [
   // carry engagement work in progress, so the shell must never render for an
   // anonymous visitor.
   "/reviews",
+  // These authenticated surfaces previously lived outside the (app) route
+  // group, so they rendered with no shell and never hit this list. They now
+  // inherit the workspace layout; the prefixes keep the redirect consistent
+  // even if middleware runs before the layout.
+  "/tasks",
+  "/coa",
+  "/engagement",
+  "/sql-lab",
 ];
 
 const PUBLIC_ONLY = ["/login", "/signup", "/forgot-password", "/reset-password", "/verify-email"];

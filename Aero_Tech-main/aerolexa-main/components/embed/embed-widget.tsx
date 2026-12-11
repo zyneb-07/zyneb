@@ -78,7 +78,7 @@ export function EmbedWidget(): ReactElement {
       <div
         role="region"
         aria-label="Dashboard embed loading…"
-        className="flex min-h-[300px] items-center justify-center rounded-border border-line p-4 text-caption text-muted"
+        className="flex min-h-[300px] items-center justify-center rounded-lg border-line p-4 text-caption text-muted"
         data-token={token.current ?? ""}
         data-workspace-id={workspaceId.current ?? ""}
       >
@@ -92,7 +92,7 @@ export function EmbedWidget(): ReactElement {
     <div
       role="region"
       aria-label={`Dashboard — ${workspaceId.current || "unknown"} workspace`}
-      className="rounded-border bg-surface-1 overflow-hidden"
+      className="rounded-lg bg-surface overflow-hidden"
       style={{
         height: ready ? "600px" : "300px",
         width: "100%",
@@ -114,7 +114,7 @@ export function EmbedWidget(): ReactElement {
            full ChoroplethMap component with read-only props */}
 
         <div
-          className="flex-1 rounded-border bg-surface-2 overflow-hidden"
+          className="flex-1 rounded-lg bg-surface-2 overflow-hidden"
           style={{ height: "400px", display: "flex", alignItems: "center", justifyContent: "center" }}
         >
           <p className="text-caption text-muted/60">

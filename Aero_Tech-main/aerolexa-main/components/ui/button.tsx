@@ -23,8 +23,8 @@ const variants: Record<Variant, string> = {
   // that carry text contrast stay exactly where the design system put them.
   primary:
     "mat-accent mat-raised bg-accent-strong text-on-accent hover:bg-accent-hover active:bg-accent-hover disabled:hover:bg-accent-strong font-medium",
-  secondary: "mat-raised border border-line bg-surface text-foreground hover:bg-surface-2 font-medium",
-  ghost: "mat-panel text-foreground hover:bg-surface-2 font-medium",
+  secondary: "mat-raised border border-line bg-surface text-foreground hover:border-line/70 hover:bg-surface-2 font-medium",
+  ghost: "mat-panel border border-transparent text-muted hover:border-line/60 hover:bg-surface-2 hover:text-foreground font-medium",
   // Destructive actions are solid, not tinted, in both themes: a 10% red wash
   // under a red label measured 1.64:1 in the light theme — the tint lifted the
   // background to nearly the label's own luminance. Solid fills also read as
@@ -40,14 +40,14 @@ const variants: Record<Variant, string> = {
 };
 
 const sizes: Record<Size, string> = {
-  xs: "h-7 px-2 text-xs gap-1.5",
-  sm: "h-8 px-2.5 text-sm gap-1.5",
-  md: "h-10 px-3.5 text-sm gap-2",
-  lg: "h-11 px-5 text-body gap-2",
+  xs: "h-7 gap-1.5 px-2 text-xs",
+  sm: "h-8 gap-1.5 px-2.5 text-[0.8125rem]",
+  md: "h-9 gap-2 px-3.5 text-[0.8125rem]",
+  lg: "h-10 gap-2 px-4 text-sm",
 };
 
 const baseClasses =
-  "inline-flex select-none items-center justify-center rounded-md transition-[background-color,box-shadow] duration-150 ease focus-visible:outline-2 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-line focus-visible:active:scale-95 focus-visible:active:bg-opacity-90";
+  "inline-flex select-none items-center justify-center rounded-lg font-medium transition-[background-color,box-shadow,transform,color,border-color] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background active:translate-y-px disabled:pointer-events-none disabled:opacity-50";
 
 /** Shared class composition so <Button> and <ButtonLink> never drift. */
 export function buttonClassnames({

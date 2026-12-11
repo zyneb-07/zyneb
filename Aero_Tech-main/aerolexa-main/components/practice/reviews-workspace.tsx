@@ -163,7 +163,7 @@ export function ReviewsWorkspace() {
   return (
     <div className="space-y-6">
       {note && (
-        <div className="rounded-md border border-border bg-muted/40 px-4 py-3 text-sm text-foreground">{note}</div>
+        <div className="rounded-md border border-line bg-muted/40 px-4 py-3 text-sm text-foreground">{note}</div>
       )}
 
       <div className="grid gap-4 sm:grid-cols-3">

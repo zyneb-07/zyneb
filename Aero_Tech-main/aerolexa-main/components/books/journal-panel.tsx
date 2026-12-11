@@ -67,8 +67,8 @@ function Banner({ tone, children }: { tone: "ok" | "warn"; children: React.React
     <div
       className={`rounded-md border px-3 py-2 text-[13px] ${
         tone === "ok"
-          ? "border-emerald-300 bg-emerald-50 text-emerald-800"
-          : "border-amber-300 bg-amber-50 text-amber-800"
+          ? "border-success/30 bg-success/12 text-success-foreground"
+          : "border-warning/40 bg-warning/12 text-warning-foreground"
       }`}
     >
       {children}
@@ -238,10 +238,10 @@ export function JournalPanel({
       {notice && <Banner tone="ok">{notice}</Banner>}
 
       {/* ---- Entry ---- */}
-      <section className="rounded-lg border border-neutral-200 bg-white">
-        <div className="border-b border-neutral-200 px-4 py-3">
+      <section className="rounded-lg border border-line bg-surface">
+        <div className="border-b border-line px-4 py-3">
           <h3 className="text-sm font-semibold">New voucher</h3>
-          <p className="text-xs text-neutral-500">
+          <p className="text-xs text-muted">
             Debits and credits must agree to the paise. The server rejects an unbalanced entry before writing it.
           </p>
         </div>
@@ -274,7 +274,7 @@ export function JournalPanel({
         <div className="overflow-x-auto px-4 pb-4">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-neutral-200 text-left text-xs uppercase tracking-wide text-neutral-500">
+              <tr className="border-b border-line text-left text-xs uppercase tracking-wide text-muted">
                 <th className="py-2">Account</th>
                 <th className="py-2">Dr / Cr</th>
                 <th className="py-2 text-right">Amount (₹)</th>
@@ -283,7 +283,7 @@ export function JournalPanel({
             </thead>
             <tbody>
               {lines.map((line) => (
-                <tr key={line.key} className="border-b border-neutral-100">
+                <tr key={line.key} className="border-b border-line">
                   <td className="py-1.5 pr-2">
                     <Select
                       aria-label="Account"
@@ -335,9 +335,9 @@ export function JournalPanel({
                 </td>
                 <td className="pt-2 text-right text-xs">
                   {balanced ? (
-                    <span className="text-emerald-700">Balanced</span>
+                    <span className="text-success-foreground">Balanced</span>
                   ) : (
-                    <span className="text-amber-700">Out by {formatInr(Math.abs(totals.difference))}</span>
+                    <span className="text-warning-foreground">Out by {formatInr(Math.abs(totals.difference))}</span>
                   )}
                 </td>
               </tr>
@@ -354,7 +354,7 @@ export function JournalPanel({
             >
               {saving ? "Posting…" : "Post voucher"}
             </Button>
-            <span className="text-xs text-neutral-500">
+            <span className="text-xs text-muted">
               {accounts.length === 0
                 ? "This book has no chart of accounts — create the book again to seed it."
                 : "Posting is date-locked: a closed period rejects the voucher."}
@@ -364,11 +364,11 @@ export function JournalPanel({
       </section>
 
       {/* ---- Day book ---- */}
-      <section className="rounded-lg border border-neutral-200 bg-white">
-        <div className="flex flex-wrap items-end justify-between gap-2 border-b border-neutral-200 px-4 py-3">
+      <section className="rounded-lg border border-line bg-surface">
+        <div className="flex flex-wrap items-end justify-between gap-2 border-b border-line px-4 py-3">
           <div>
             <h3 className="text-sm font-semibold">Day book</h3>
-            <p className="text-xs text-neutral-500">Every posted voucher in the range, straight from the journal.</p>
+            <p className="text-xs text-muted">Every posted voucher in the range, straight from the journal.</p>
           </div>
           <div className="flex items-end gap-2">
             <Input
@@ -390,13 +390,13 @@ export function JournalPanel({
         </div>
         <div className="overflow-x-auto p-4">
           {loading ? (
-            <p className="text-sm text-neutral-500">Loading…</p>
+            <p className="text-sm text-muted">Loading…</p>
           ) : dayBook.length === 0 ? (
-            <p className="text-sm text-neutral-500">No vouchers in this range yet.</p>
+            <p className="text-sm text-muted">No vouchers in this range yet.</p>
           ) : (
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-neutral-200 text-left text-xs uppercase tracking-wide text-neutral-500">
+                <tr className="border-b border-line text-left text-xs uppercase tracking-wide text-muted">
                   <th className="py-2">Date</th>
                   <th className="py-2">Voucher</th>
                   <th className="py-2">Narration</th>
@@ -406,12 +406,12 @@ export function JournalPanel({
               </thead>
               <tbody>
                 {dayBook.map((row) => (
-                  <tr key={row.id} className="border-b border-neutral-100">
+                  <tr key={row.id} className="border-b border-line">
                     <td className="py-1.5 whitespace-nowrap font-mono text-xs">{row.date}</td>
                     <td className="py-1.5 font-mono text-xs">{row.id}</td>
                     <td className="py-1.5">
                       {row.narration}
-                      {row.reference ? <span className="text-xs text-neutral-400"> · {row.reference}</span> : null}
+                      {row.reference ? <span className="text-xs text-muted"> · {row.reference}</span> : null}
                     </td>
                     <td className="py-1.5 text-right tabular-nums">{row.debit ? formatInr(row.debit) : "—"}</td>
                     <td className="py-1.5 text-right tabular-nums">{row.credit ? formatInr(row.credit) : "—"}</td>
@@ -424,11 +424,11 @@ export function JournalPanel({
       </section>
 
       {/* ---- Account ledger ---- */}
-      <section className="rounded-lg border border-neutral-200 bg-white">
-        <div className="flex flex-wrap items-end justify-between gap-2 border-b border-neutral-200 px-4 py-3">
+      <section className="rounded-lg border border-line bg-surface">
+        <div className="flex flex-wrap items-end justify-between gap-2 border-b border-line px-4 py-3">
           <div>
             <h3 className="text-sm font-semibold">Account ledger</h3>
-            <p className="text-xs text-neutral-500">
+            <p className="text-xs text-muted">
               Running balance on the account&apos;s natural side — what you tick against a voucher in vouching.
             </p>
           </div>
@@ -445,13 +445,13 @@ export function JournalPanel({
           {ledgerError ? (
             <Banner tone="warn">{ledgerError}</Banner>
           ) : !ledgerAccount ? (
-            <p className="text-sm text-neutral-500">Pick an account to sight its ledger.</p>
+            <p className="text-sm text-muted">Pick an account to sight its ledger.</p>
           ) : ledgerRows.length === 0 ? (
-            <p className="text-sm text-neutral-500">No postings on this account in the range.</p>
+            <p className="text-sm text-muted">No postings on this account in the range.</p>
           ) : (
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-neutral-200 text-left text-xs uppercase tracking-wide text-neutral-500">
+                <tr className="border-b border-line text-left text-xs uppercase tracking-wide text-muted">
                   <th className="py-2">Date</th>
                   <th className="py-2">Voucher</th>
                   <th className="py-2">Narration</th>
@@ -461,14 +461,14 @@ export function JournalPanel({
                 </tr>
               </thead>
               <tbody>
-                <tr className="border-b border-neutral-100 text-xs text-neutral-500">
+                <tr className="border-b border-line text-xs text-muted">
                   <td className="py-1.5" colSpan={5}>
                     Opening
                   </td>
                   <td className="py-1.5 text-right tabular-nums">{formatInr(ledgerOpening)}</td>
                 </tr>
                 {ledgerRows.map((row, index) => (
-                  <tr key={`${row.voucherId}-${index}`} className="border-b border-neutral-100">
+                  <tr key={`${row.voucherId}-${index}`} className="border-b border-line">
                     <td className="py-1.5 whitespace-nowrap font-mono text-xs">{row.date}</td>
                     <td className="py-1.5 font-mono text-xs">{row.voucherId}</td>
                     <td className="py-1.5">{row.narration}</td>

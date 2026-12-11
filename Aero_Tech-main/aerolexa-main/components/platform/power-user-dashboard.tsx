@@ -131,7 +131,7 @@ export function PowerUserDashboard({ dashboardId }: { dashboardId: string }) {
                     Scope: {w.mapScope ?? "us-states"} • {w.h}x{w.w} grid
                   </p>
                   {hasFilters && (
-                    <p className="text-caption text-primary mt-1">
+                    <p className="text-caption text-accent-strong mt-1">
                       • Filtering {activeFilters.filter(
                         (f) => f.widgetId === w.id
                       ).length} dimension(s)

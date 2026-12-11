@@ -24,7 +24,7 @@ export function DatasetUploader({ projects }: { projects: { id: string; name: st
 
   if (projects.length === 0) {
     return (
-      <div className="rounded-lg border border-neutral-200 bg-neutral-50 p-3 text-sm text-neutral-600">
+      <div className="rounded-lg border border-line bg-surface-2 p-3 text-sm text-muted">
         Create a project first — every dataset is stored against one.
       </div>
     );
@@ -57,7 +57,7 @@ export function DatasetUploader({ projects }: { projects: { id: string; name: st
   };
 
   return (
-    <div className="space-y-2 rounded-lg border border-neutral-200 bg-neutral-50 p-3">
+    <div className="space-y-2 rounded-lg border border-line bg-surface-2 p-3">
       <div className="flex flex-wrap items-end gap-3">
         <Select
           label="Store in project"
@@ -66,12 +66,12 @@ export function DatasetUploader({ projects }: { projects: { id: string; name: st
           options={projects.map((p) => ({ value: p.id, label: p.name }))}
         />
         <label className="flex flex-col gap-1 text-sm">
-          <span className="font-medium text-neutral-700">CSV / XLSX file</span>
+          <span className="font-medium text-foreground">CSV / XLSX file</span>
           <input
             ref={fileRef}
             type="file"
             accept=".csv,.xlsx,.pdf,text/csv,application/pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-            className="h-9 text-sm file:mr-2 file:rounded file:border-0 file:bg-neutral-900 file:px-3 file:py-1.5 file:text-white"
+            className="h-9 text-sm file:mr-2 file:rounded file:border-0 file:bg-accent-strong file:px-3 file:py-1.5 file:text-on-accent"
           />
         </label>
         <Button disabled={busy} onClick={() => void upload()}>

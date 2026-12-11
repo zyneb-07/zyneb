@@ -160,7 +160,7 @@ export function SSOLogin({ redirectPath, onAuthSuccess, onAuthLogout }: SSOLogin
   // Not logged in — show login form
   if (!user) {
     return (
-      <div className="p-8 rounded-border bg-surface-1 max-w-md mx-auto">
+      <div className="p-8 rounded-lg bg-surface max-w-md mx-auto">
         <h2 className="text-h3 text-foreground mb-4">Sign in</h2>
 
         <form
@@ -260,7 +260,7 @@ export function SSOLogin({ redirectPath, onAuthSuccess, onAuthLogout }: SSOLogin
         </div>
 
         <p className="mt-4 text-caption text-muted">
-          Don&apos;t have an account? <a href="#" className="underline text-primary">Sign up</a>
+          Don&apos;t have an account? <a href="/signup" className="underline text-accent-strong">Sign up</a>
         </p>
       </div>
     );

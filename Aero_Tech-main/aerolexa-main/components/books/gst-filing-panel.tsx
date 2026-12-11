@@ -115,10 +115,10 @@ function anyMoney(row: Record<MoneyKey, string>): boolean {
 function Row({ label, value, tone }: { label: string; value: number; tone?: "ok" | "warn" }) {
   return (
     <div className="flex items-baseline justify-between gap-4 rounded px-2 py-1 text-sm">
-      <span className="text-neutral-700">{label}</span>
+      <span className="text-foreground">{label}</span>
       <span
         className={`tabular-nums ${
-          tone === "ok" ? "text-emerald-700" : tone === "warn" ? "text-amber-700" : "font-medium text-neutral-900"
+          tone === "ok" ? "text-success-foreground" : tone === "warn" ? "text-warning-foreground" : "font-medium text-foreground"
         }`}
       >
         {formatInr(value)}
@@ -130,10 +130,10 @@ function Row({ label, value, tone }: { label: string; value: number; tone?: "ok"
 function Banner({ tone, children }: { tone: "ok" | "warn" | "info"; children: React.ReactNode }) {
   const cls =
     tone === "ok"
-      ? "border-emerald-300 bg-emerald-50 text-emerald-800"
+      ? "border-success/30 bg-success/12 text-success-foreground"
       : tone === "info"
         ? "border-sky-300 bg-sky-50 text-sky-800"
-        : "border-amber-300 bg-amber-50 text-amber-800";
+        : "border-warning/40 bg-warning/12 text-warning-foreground";
   return <div className={`rounded-md border px-3 py-2 text-[13px] ${cls}`}>{children}</div>;
 }
 
@@ -583,7 +583,7 @@ export function GstFilingPanel({ books, selectedBookId }: { books: GstFilingBook
           >
             {testingCredentials ? "Testing…" : "Test live credentials"}
           </Button>
-          <span className="text-xs text-neutral-500">Runs the portal auth handshake only — no document is filed.</span>
+          <span className="text-xs text-muted">Runs the portal auth handshake only — no document is filed.</span>
         </div>
       )}
 
@@ -594,7 +594,7 @@ export function GstFilingPanel({ books, selectedBookId }: { books: GstFilingBook
         </Banner>
       )}
 
-      {!book && <p className="text-sm text-neutral-500">Select a book on the left to prepare its GST returns.</p>}
+      {!book && <p className="text-sm text-muted">Select a book on the left to prepare its GST returns.</p>}
 
       {error && <Banner tone="warn">{error}</Banner>}
       {notice && <Banner tone="info">{notice}</Banner>}
@@ -604,7 +604,7 @@ export function GstFilingPanel({ books, selectedBookId }: { books: GstFilingBook
           <div className="flex items-center justify-between gap-2">
             <div>
               <div className="text-sm font-semibold">GST filing workspace</div>
-              <div className="text-xs text-neutral-500">
+              <div className="text-xs text-muted">
                 {book.name}
                 {book.gstin ? ` · GSTIN ${book.gstin}` : " · (no GSTIN set on the book)"}
               </div>
@@ -620,8 +620,8 @@ export function GstFilingPanel({ books, selectedBookId }: { books: GstFilingBook
                   }}
                   className={`rounded-md px-3 py-1.5 text-xs font-medium transition ${
                     activeTab === t
-                      ? "bg-neutral-900 text-white"
-                      : "bg-neutral-100 text-neutral-700 hover:bg-neutral-200"
+                      ? "bg-accent-strong text-on-accent"
+                      : "bg-surface-2 text-foreground hover:bg-surface-3"
                   }`}
                 >
                   {t === "3b"
@@ -643,7 +643,7 @@ export function GstFilingPanel({ books, selectedBookId }: { books: GstFilingBook
           {/* ------------------------------------------------ GSTR-3B */}
           {activeTab === "3b" && (
             <div className="space-y-4">
-              <p className="text-xs text-neutral-500">
+              <p className="text-xs text-muted">
                 Figures are computed from the book&apos;s validated/posted invoices for the period. The ITC rows are
                 caller-supplied (they are not derived from the book) and are entered in rupees.
               </p>
@@ -666,7 +666,7 @@ export function GstFilingPanel({ books, selectedBookId }: { books: GstFilingBook
                 </Button>
               </div>
 
-              <div className="grid grid-cols-2 gap-3 rounded border border-neutral-200 bg-neutral-50 p-3 md:grid-cols-5">
+              <div className="grid grid-cols-2 gap-3 rounded border border-line bg-surface-2 p-3 md:grid-cols-5">
                 <Input
                   label="Opening ITC (₹)"
                   value={itc.opening}
@@ -696,10 +696,10 @@ export function GstFilingPanel({ books, selectedBookId }: { books: GstFilingBook
 
               {g3b && (
                 <div className="space-y-3">
-                  <div className="text-xs font-semibold uppercase tracking-wide text-neutral-500">
+                  <div className="text-xs font-semibold uppercase tracking-wide text-muted">
                     Outward supplies · {g3b.period} · {g3b.outward.invoiceCount} invoice(s)
                   </div>
-                  <div className="rounded border border-neutral-200 bg-white p-2">
+                  <div className="rounded border border-line bg-surface p-2">
                     <Row label="Taxable value" value={g3b.outward.taxableValue} />
                     <Row label="IGST" value={g3b.outward.igst} />
                     <Row label="CGST" value={g3b.outward.cgst} />
@@ -707,8 +707,8 @@ export function GstFilingPanel({ books, selectedBookId }: { books: GstFilingBook
                     <Row label="Cess" value={g3b.outward.cess} />
                   </div>
 
-                  <div className="text-xs font-semibold uppercase tracking-wide text-neutral-500">Input tax credit</div>
-                  <div className="rounded border border-neutral-200 bg-white p-2">
+                  <div className="text-xs font-semibold uppercase tracking-wide text-muted">Input tax credit</div>
+                  <div className="rounded border border-line bg-surface p-2">
                     <Row label="Opening" value={g3b.itc.opening} />
                     <Row label="Availed" value={g3b.itc.availed} />
                     <Row label="Reversed" value={g3b.itc.reversed} />
@@ -717,7 +717,7 @@ export function GstFilingPanel({ books, selectedBookId }: { books: GstFilingBook
                     <Row label="Net ITC" value={g3b.itc.net} />
                   </div>
 
-                  <div className="rounded border border-neutral-200 bg-white p-2">
+                  <div className="rounded border border-line bg-surface p-2">
                     <Row
                       label="Net tax liability"
                       value={g3b.netLiability}
@@ -732,14 +732,14 @@ export function GstFilingPanel({ books, selectedBookId }: { books: GstFilingBook
                   ))}
 
                   {g3b.sampleEInvoice?.ValDtls && (
-                    <div className="rounded border border-neutral-200 bg-neutral-50 p-3 text-xs text-neutral-600">
-                      <div className="font-medium text-neutral-700">Sample e-invoice the IRP would accept</div>
+                    <div className="rounded border border-line bg-surface-2 p-3 text-xs text-muted">
+                      <div className="font-medium text-foreground">Sample e-invoice the IRP would accept</div>
                       <div className="mt-1">
                         {g3b.sampleEInvoice.DocDtls?.Typ} {g3b.sampleEInvoice.DocDtls?.No} ·{" "}
                         {g3b.sampleEInvoice.DocDtls?.Dt} · buyer {g3b.sampleEInvoice.BuyerDtls?.Gstin || "—"} · total{" "}
                         {formatInr(g3b.sampleEInvoice.ValDtls.TotInvVal ?? 0)}
                       </div>
-                      <div className="mt-1 text-neutral-500">
+                      <div className="mt-1 text-muted">
                         Preview only — no IRN is generated or transmitted here.
                       </div>
                     </div>
@@ -752,7 +752,7 @@ export function GstFilingPanel({ books, selectedBookId }: { books: GstFilingBook
           {/* ------------------------------------------------ GSTR-9 */}
           {activeTab === "9" && (
             <div className="space-y-4">
-              <p className="text-xs text-neutral-500">
+              <p className="text-xs text-muted">
                 Monthly outward is derived from the book&apos;s invoices (April→March). Annual ITC figures are
                 caller-supplied, entered once in rupees — the annual roll-up is a sum, so one row is exact.
               </p>
@@ -776,10 +776,10 @@ export function GstFilingPanel({ books, selectedBookId }: { books: GstFilingBook
               </div>
               {!book.gstin && <Banner tone="warn">This book has no GSTIN — set it on the book first.</Banner>}
 
-              <div className="overflow-x-auto rounded border border-neutral-200">
+              <div className="overflow-x-auto rounded border border-line">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b border-neutral-200 text-left text-xs uppercase tracking-wide text-neutral-500">
+                    <tr className="border-b border-line text-left text-xs uppercase tracking-wide text-muted">
                       <th className="px-3 py-2">Annual figure (₹)</th>
                       <th className="px-2 py-2">IGST</th>
                       <th className="px-2 py-2">CGST</th>
@@ -789,16 +789,16 @@ export function GstFilingPanel({ books, selectedBookId }: { books: GstFilingBook
                   </thead>
                   <tbody>
                     {NINE_ROWS.map((r) => (
-                      <tr key={r.key} className="border-b border-neutral-100">
+                      <tr key={r.key} className="border-b border-line">
                         <td className="px-3 py-2">
-                          <div className="font-medium text-neutral-700">{r.label}</div>
-                          <div className="text-xs text-neutral-400">{r.note}</div>
+                          <div className="font-medium text-foreground">{r.label}</div>
+                          <div className="text-xs text-muted">{r.note}</div>
                         </td>
                         {(["igst", "cgst", "sgst", "cess"] as MoneyKey[]).map((head) => (
                           <td key={head} className="px-2 py-2">
                             <input
                               type="number"
-                              className="h-8 w-24 rounded-md border border-neutral-300 px-2 text-sm"
+                              className="h-8 w-24 rounded-md border border-line px-2 text-sm"
                               value={nineMoney[r.key][head]}
                               onChange={(e) =>
                                 setNineMoney((prev) => ({
@@ -817,8 +817,8 @@ export function GstFilingPanel({ books, selectedBookId }: { books: GstFilingBook
 
               {g9 && (
                 <div className="space-y-3">
-                  <div className="rounded border border-neutral-200 bg-white p-2">
-                    <div className="px-2 py-1 text-xs font-semibold uppercase tracking-wide text-neutral-500">
+                  <div className="rounded border border-line bg-surface p-2">
+                    <div className="px-2 py-1 text-xs font-semibold uppercase tracking-wide text-muted">
                       Table 4 · ITC
                     </div>
                     <Row
@@ -846,8 +846,8 @@ export function GstFilingPanel({ books, selectedBookId }: { books: GstFilingBook
                     />
                   </div>
 
-                  <div className="rounded border border-neutral-200 bg-white p-2">
-                    <div className="px-2 py-1 text-xs font-semibold uppercase tracking-wide text-neutral-500">
+                  <div className="rounded border border-line bg-surface p-2">
+                    <div className="px-2 py-1 text-xs font-semibold uppercase tracking-wide text-muted">
                       Table 9 · Outward for FY {g9.fy}
                     </div>
                     <Row label="Taxable value" value={g9.table9Outward.taxableValue} />
@@ -861,9 +861,9 @@ export function GstFilingPanel({ books, selectedBookId }: { books: GstFilingBook
 
                   {g9.table8 && (
                     <div
-                      className={`rounded border p-3 ${g9.table8.reconciled ? "border-emerald-300 bg-emerald-50" : "border-amber-300 bg-amber-50"}`}
+                      className={`rounded border p-3 ${g9.table8.reconciled ? "border-success/30 bg-success/12" : "border-warning/40 bg-warning/12"}`}
                     >
-                      <div className="text-xs font-semibold uppercase tracking-wide text-neutral-600">
+                      <div className="text-xs font-semibold uppercase tracking-wide text-muted">
                         Table 8C · 2B vs 3B reconciliation{" "}
                         {g9.table8.reconciled ? "(within tolerance)" : "(a gap to explain)"}
                       </div>
@@ -876,14 +876,14 @@ export function GstFilingPanel({ books, selectedBookId }: { books: GstFilingBook
                   )}
 
                   {g9Outward.some((m) => m.taxableValue !== 0) && (
-                    <details className="rounded border border-neutral-200 bg-neutral-50 p-3 text-xs">
-                      <summary className="cursor-pointer font-medium text-neutral-700">
+                    <details className="rounded border border-line bg-surface-2 p-3 text-xs">
+                      <summary className="cursor-pointer font-medium text-foreground">
                         Monthly outward derived from invoices
                       </summary>
                       <div className="mt-2 space-y-1">
                         {g9Outward.map((m) => (
                           <div key={m.month} className="flex justify-between">
-                            <span className="text-neutral-600">{m.month}</span>
+                            <span className="text-muted">{m.month}</span>
                             <span className="tabular-nums">
                               {formatInr(m.taxableValue * 100)} taxable ·{" "}
                               {formatInr((m.igst + m.cgst + m.sgst + m.cess) * 100)} tax
@@ -900,7 +900,7 @@ export function GstFilingPanel({ books, selectedBookId }: { books: GstFilingBook
                     </Banner>
                   ))}
 
-                  <div className="rounded border border-neutral-200 bg-neutral-50 p-3 text-xs text-neutral-500">
+                  <div className="rounded border border-line bg-surface-2 p-3 text-xs text-muted">
                     {g9.methodology.map((m, i) => (
                       <div key={i}>{m}</div>
                     ))}
@@ -913,7 +913,7 @@ export function GstFilingPanel({ books, selectedBookId }: { books: GstFilingBook
           {/* ------------------------------------------------ Campaigns */}
           {activeTab === "campaigns" && (
             <div className="space-y-3">
-              <p className="text-xs text-neutral-500">
+              <p className="text-xs text-muted">
                 A campaign records the intent to file — and, on Submit, sends it through the active filing provider and
                 stores the acknowledgement / IRN returned. Submitting is irreversible for live providers; verify the
                 provider banner above first.
@@ -964,18 +964,18 @@ export function GstFilingPanel({ books, selectedBookId }: { books: GstFilingBook
               </div>
 
               {campaigns.length === 0 ? (
-                <p className="text-sm text-neutral-500">No filing campaigns yet for this book.</p>
+                <p className="text-sm text-muted">No filing campaigns yet for this book.</p>
               ) : (
                 <ul className="space-y-2">
                   {campaigns.map((c) => (
-                    <li key={c.id} className="rounded-lg border border-neutral-200 bg-white p-3">
+                    <li key={c.id} className="rounded-lg border border-line bg-surface p-3">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
                           <div className="text-sm font-medium">
                             {c.formType.toUpperCase()} · {c.period}
-                            <span className="ml-2 text-xs font-normal text-neutral-400">due {c.dueDate}</span>
+                            <span className="ml-2 text-xs font-normal text-muted">due {c.dueDate}</span>
                           </div>
-                          <div className="mt-0.5 text-xs text-neutral-500">
+                          <div className="mt-0.5 text-xs text-muted">
                             {c.signingMethod === "dsc" ? "DSC" : c.signingMethod === "etm" ? "ETM/eSign" : "EVC"}
                             {c.ackNumber ? ` · ACK ${c.ackNumber}` : ""}
                             {c.irn ? ` · IRN ${c.irn}` : ""}

@@ -58,8 +58,8 @@ function Banner({ tone, children }: { tone: "ok" | "warn"; children: React.React
     <div
       className={`rounded-md border px-3 py-2 text-[13px] ${
         tone === "ok"
-          ? "border-emerald-300 bg-emerald-50 text-emerald-800"
-          : "border-amber-300 bg-amber-50 text-amber-800"
+          ? "border-success/30 bg-success/12 text-success-foreground"
+          : "border-warning/40 bg-warning/12 text-warning-foreground"
       }`}
     >
       {children}
@@ -68,10 +68,10 @@ function Banner({ tone, children }: { tone: "ok" | "warn"; children: React.React
 }
 
 const STATUS_TONE: Record<string, string> = {
-  confirmed: "bg-emerald-100 text-emerald-800",
-  suggested: "bg-amber-100 text-amber-800",
-  unmatched: "bg-neutral-100 text-neutral-700",
-  ignored: "bg-neutral-100 text-neutral-500",
+  confirmed: "bg-success/12 text-success-foreground",
+  suggested: "bg-warning/12 text-warning-foreground",
+  unmatched: "bg-surface-2 text-foreground",
+  ignored: "bg-surface-2 text-muted",
 };
 
 /**
@@ -263,11 +263,11 @@ export function ReconciliationPanel({ bookId }: { bookId: string }) {
       {error && <Banner tone="warn">{error}</Banner>}
       {notice && <Banner tone="ok">{notice}</Banner>}
 
-      <section className="rounded-lg border border-neutral-200 bg-white">
-        <div className="flex flex-wrap items-end justify-between gap-2 border-b border-neutral-200 px-4 py-3">
+      <section className="rounded-lg border border-line bg-surface">
+        <div className="flex flex-wrap items-end justify-between gap-2 border-b border-line px-4 py-3">
           <div>
             <h3 className="text-sm font-semibold">Bank statement</h3>
-            <p className="text-xs text-neutral-500">
+            <p className="text-xs text-muted">
               Paste the statement, auto-match it against the journal, then close the feed only when nothing is left
               unmatched.
             </p>
@@ -294,7 +294,7 @@ export function ReconciliationPanel({ bookId }: { bookId: string }) {
         </div>
 
         {showCreate && (
-          <div className="grid gap-3 border-b border-neutral-200 bg-neutral-50 p-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-3 border-b border-line bg-surface-2 p-4 sm:grid-cols-2 lg:grid-cols-4">
             <Input
               label="Account name"
               value={feedForm.accountName}
@@ -360,8 +360,8 @@ export function ReconciliationPanel({ bookId }: { bookId: string }) {
 
         {selectedFeed ? (
           <div className="space-y-4 p-4">
-            <div className="flex flex-wrap items-center gap-3 text-xs text-neutral-600">
-              <span className="rounded bg-neutral-100 px-2 py-1 font-medium">{selectedFeed.bankName}</span>
+            <div className="flex flex-wrap items-center gap-3 text-xs text-muted">
+              <span className="rounded bg-surface-2 px-2 py-1 font-medium">{selectedFeed.bankName}</span>
               <span>A/c {selectedFeed.accountNumber}</span>
               <span>
                 {selectedFeed.statementFrom} → {selectedFeed.statementTo}
@@ -371,7 +371,7 @@ export function ReconciliationPanel({ bookId }: { bookId: string }) {
               </span>
               <span
                 className={`rounded px-2 py-1 font-medium ${
-                  selectedFeed.reconciled ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"
+                  selectedFeed.reconciled ? "bg-success/12 text-success-foreground" : "bg-warning/12 text-warning-foreground"
                 }`}
               >
                 {selectedFeed.reconciled ? "Reconciled" : "Open"}
@@ -400,7 +400,7 @@ export function ReconciliationPanel({ bookId }: { bookId: string }) {
                   helper="date, narration, amount[, reference]. A Dr marker (or brackets) is money out; a bare number is a credit."
                 />
                 <div className="mt-2 flex flex-wrap items-center gap-3 text-xs">
-                  <span className="text-neutral-600">
+                  <span className="text-muted">
                     {parsed.rows.length} line{parsed.rows.length === 1 ? "" : "s"} ready
                     {parsed.errors.length ? ` · ${parsed.errors.length} skipped` : ""}
                   </span>
@@ -409,7 +409,7 @@ export function ReconciliationPanel({ bookId }: { bookId: string }) {
                   </Button>
                 </div>
                 {parsed.errors.length > 0 && (
-                  <ul className="mt-2 max-h-24 overflow-y-auto text-xs text-amber-800">
+                  <ul className="mt-2 max-h-24 overflow-y-auto text-xs text-warning-foreground">
                     {parsed.errors.slice(0, 8).map((e) => (
                       <li key={e.line}>
                         Line {e.line}: {e.message}
@@ -419,10 +419,10 @@ export function ReconciliationPanel({ bookId }: { bookId: string }) {
                 )}
               </div>
 
-              <div className="max-h-64 overflow-auto rounded-md border border-neutral-200">
+              <div className="max-h-64 overflow-auto rounded-md border border-line">
                 <table className="w-full text-sm">
-                  <thead className="bg-neutral-50">
-                    <tr className="text-left text-xs uppercase tracking-wide text-neutral-500">
+                  <thead className="bg-surface-2">
+                    <tr className="text-left text-xs uppercase tracking-wide text-muted">
                       <th className="px-2 py-1.5">Date</th>
                       <th className="px-2 py-1.5">Narration</th>
                       <th className="px-2 py-1.5 text-right">Amount</th>
@@ -431,16 +431,16 @@ export function ReconciliationPanel({ bookId }: { bookId: string }) {
                   </thead>
                   <tbody>
                     {transactions.map((t) => (
-                      <tr key={t.id} className="border-t border-neutral-100">
+                      <tr key={t.id} className="border-t border-line">
                         <td className="whitespace-nowrap px-2 py-1 font-mono text-xs">{t.date}</td>
                         <td className="px-2 py-1">
                           {t.narration}
-                          {t.reference ? <span className="text-xs text-neutral-400"> · {t.reference}</span> : null}
+                          {t.reference ? <span className="text-xs text-muted"> · {t.reference}</span> : null}
                         </td>
                         <td className="px-2 py-1 text-right tabular-nums">{formatInr(t.amount)}</td>
                         <td className="px-2 py-1">
                           <span
-                            className={`rounded px-1.5 py-0.5 text-[11px] ${STATUS_TONE[t.matchStatus] ?? "bg-neutral-100"}`}
+                            className={`rounded px-1.5 py-0.5 text-[11px] ${STATUS_TONE[t.matchStatus] ?? "bg-surface-2"}`}
                           >
                             {t.matchStatus}
                             {t.matchScore ? ` ${t.matchScore}%` : ""}
@@ -450,7 +450,7 @@ export function ReconciliationPanel({ bookId }: { bookId: string }) {
                     ))}
                     {transactions.length === 0 && (
                       <tr>
-                        <td className="px-2 py-3 text-xs text-neutral-500" colSpan={4}>
+                        <td className="px-2 py-3 text-xs text-muted" colSpan={4}>
                           No statement lines imported yet.
                         </td>
                       </tr>
@@ -461,17 +461,17 @@ export function ReconciliationPanel({ bookId }: { bookId: string }) {
             </div>
           </div>
         ) : (
-          <p className="p-4 text-sm text-neutral-500">
+          <p className="p-4 text-sm text-muted">
             {loading ? "Loading…" : "Create the first bank feed to import a statement."}
           </p>
         )}
       </section>
 
-      <section className="rounded-lg border border-neutral-200 bg-white">
-        <div className="flex flex-wrap items-end justify-between gap-2 border-b border-neutral-200 px-4 py-3">
+      <section className="rounded-lg border border-line bg-surface">
+        <div className="flex flex-wrap items-end justify-between gap-2 border-b border-line px-4 py-3">
           <div>
             <h3 className="text-sm font-semibold">Registers ↔ ledger</h3>
-            <p className="text-xs text-neutral-500">
+            <p className="text-xs text-muted">
               Every GST invoice, stock movement, fixed asset, TDS challan and payroll run must have posted exactly once.
             </p>
           </div>
@@ -489,7 +489,7 @@ export function ReconciliationPanel({ bookId }: { bookId: string }) {
         </div>
         <div className="p-4 text-sm">
           {!gap ? (
-            <p className="text-neutral-500">Pick a period to reconcile the sub-ledgers against the journal.</p>
+            <p className="text-muted">Pick a period to reconcile the sub-ledgers against the journal.</p>
           ) : (
             <div className="space-y-3">
               <Banner tone={gap.reconciled ? "ok" : "warn"}>
@@ -499,7 +499,7 @@ export function ReconciliationPanel({ bookId }: { bookId: string }) {
               </Banner>
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-neutral-200 text-left text-xs uppercase tracking-wide text-neutral-500">
+                  <tr className="border-b border-line text-left text-xs uppercase tracking-wide text-muted">
                     <th className="py-2">Register</th>
                     <th className="py-2 text-right">Rows</th>
                     <th className="py-2 text-right">Posted</th>
@@ -509,11 +509,11 @@ export function ReconciliationPanel({ bookId }: { bookId: string }) {
                 </thead>
                 <tbody>
                   {gap.registers.map((r) => (
-                    <tr key={r.sourceType} className="border-b border-neutral-100">
+                    <tr key={r.sourceType} className="border-b border-line">
                       <td className="py-1.5">{r.label}</td>
                       <td className="py-1.5 text-right tabular-nums">{r.total}</td>
                       <td className="py-1.5 text-right tabular-nums">{r.posted}</td>
-                      <td className={`py-1.5 text-right tabular-nums ${r.unposted ? "font-medium text-amber-700" : ""}`}>
+                      <td className={`py-1.5 text-right tabular-nums ${r.unposted ? "font-medium text-warning-foreground" : ""}`}>
                         {r.unposted}
                       </td>
                       <td className="py-1.5 text-right tabular-nums">{formatInr(r.unpostedAmount)}</td>

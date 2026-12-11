@@ -170,7 +170,7 @@ export function PivotCell({
                     key={aggIdx}
                     className={cn(
                       "p-2 text-caption tabular-nums",
-                      onCellClick && "cursor-pointer hover:text-primary",
+                      onCellClick && "cursor-pointer hover:text-accent-strong",
                       usable ? "text-foreground" : "text-muted bg-surface/20",
                     )}
                     onClick={onCellClick ? () => handleCellClick(rowIdx, aggIdx) : undefined}

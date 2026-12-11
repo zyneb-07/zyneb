@@ -16,10 +16,11 @@
  * (instrumentation.ts) when SCHEDULER_ENABLED=true.
  * See README for the roadmap and demo-mode labelling policy.
  */
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { randomBytes } from "node:crypto";
 import { fileURLToPath } from "node:url";
+import net from "node:net";
 import path from "node:path";
 
 // Keep the in-browser SQL engine's wasm/worker assets in public/duckdb fresh.
@@ -118,6 +119,89 @@ function run(cmd, args) {
 
 ensureEnv();
 ensureDataDir();
+
+/** A value from .env, for variables this launcher reads before Next loads it. */
+function envValue(key) {
+  try {
+    const line = readFileSync(envFile, "utf8")
+      .split("\n")
+      .find((l) => l.trim().startsWith(`${key}=`));
+    if (!line) return undefined;
+    return line
+      .slice(line.indexOf("=") + 1)
+      .trim()
+      .replace(/^["']|["']$/g, "");
+  } catch {
+    return undefined;
+  }
+}
+
+/** Resolves true when a TCP connection succeeds before the timeout. */
+function probeTcp(host, port, timeoutMs = 1500) {
+  return new Promise((resolve) => {
+    const socket = net.connect({ host, port });
+    const finish = (ok) => {
+      socket.destroy();
+      resolve(ok);
+    };
+    socket.setTimeout(timeoutMs);
+    socket.once("connect", () => finish(true));
+    socket.once("timeout", () => finish(false));
+    socket.once("error", () => finish(false));
+  });
+}
+
+/**
+ * Database preflight.
+ *
+ * A local Postgres that was never started (fresh boot, `docker stop`, crash)
+ * used to surface as `prisma migrate deploy` failing at startup and — if the
+ * app was launched some other way — as `Invalid prisma.X.findMany() invocation`
+ * with `ECONNREFUSED`, naming neither the database nor the fix. Neither is a
+ * code bug, so: detect it, start the compose container this repo ships, and if
+ * that is not possible say exactly what to do. SQLite and unset URLs are left
+ * to Prisma, which reports them clearly already.
+ */
+async function ensureDatabaseReachable() {
+  const url = process.env.DATABASE_URL ?? envValue("DATABASE_URL") ?? "";
+  if (!/^postgres(ql)?:\/\//.test(url)) return;
+
+  let host = "localhost";
+  let port = 5432;
+  try {
+    const parsed = new URL(url);
+    host = parsed.hostname;
+    port = Number(parsed.port || 5432);
+  } catch {
+    return; // Malformed URL: Prisma's own error is more specific.
+  }
+
+  if (await probeTcp(host, port)) return;
+
+  console.log(`[dev] PostgreSQL is not reachable at ${host}:${port} — starting the local database…`);
+  // The compose service is container_name: aerolexa-pg (docker-compose.yml).
+  // Starting the existing container reuses its data volume, which `compose up`
+  // would not do reliably when the compose project name differs.
+  if (spawnSync("docker", ["--version"], { stdio: "ignore" }).status === 0) {
+    spawnSync("docker", ["start", "aerolexa-pg"], { stdio: "inherit", timeout: 60_000 });
+    for (let i = 0; i < 30; i++) {
+      if (await probeTcp(host, port, 500)) {
+        console.log("[dev] Database is ready.");
+        return;
+      }
+      await new Promise((r) => setTimeout(r, 1000));
+    }
+  }
+
+  console.error(
+    `[dev] Could not reach PostgreSQL at ${host}:${port}.\n` +
+      "      Start it:      docker compose --profile pg up -d pg   (or: docker start aerolexa-pg)\n" +
+      '      Or use SQLite: npm run switch:sqlite, then set DATABASE_URL="file:../data/aerolexa.db" in .env',
+  );
+  process.exit(1);
+}
+
+await ensureDatabaseReachable();
 
 try {
   console.log("[dev] Applying pending database migrations…");
