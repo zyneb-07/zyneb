@@ -13,6 +13,41 @@ import { GOAL_OPTIONS } from "@/lib/types";
 
 export const metadata = { title: "Settings" };
 
+// Skip link for keyboard navigation (WCAG 2.1 AA requirement)
+const skipLinkStyle = {
+  position: "absolute",
+  top: -1000,
+  left: -1000,
+  width: 1,
+  height: 1,
+  overflow: "hidden",
+};
+
+/** Visible skip link when focused */
+function SkipLink({ children }: { children: React.ReactNode }) {
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const handler = () => setVisible(true);
+    document.addEventListener("focusin", handler);
+    return () => {
+      document.removeEventListener("focusin", handler);
+    };
+  }, []);
+  return (
+    <a
+      href="#main-content"
+      style={{ ...skipLinkStyle }}
+      onFocus={() => setVisible(true)}
+      onBlur={() => setVisible(false)}
+      className="skip-link"
+    >
+      {visible ? children : <span className="sr-only">Skip to main content</span>}
+    </a>
+  );
+}
+
+export const metadata = { title: "Settings" };
+
 /**
  * tenancy-audit: global-operator — settings page shows workspace-wide
  * data preferences and reports. This is a deployment-wide aggregate rather
@@ -60,12 +95,14 @@ export default async function SettingsRoute(props: { searchParams: Promise<{ tab
 
   return (
     <div>
+      <SkipLink>Skip to main content</SkipLink>
       <PageHeader
         title="Settings"
         description="Your account, workspace, display and data preferences."
         actions={<FeedbackButton />}
       />
-      <SettingsPage
+      <section id="main-content">
+        <SettingsPage
         initialTab={initialTab}
         user={{
           id: ctx.user.id,

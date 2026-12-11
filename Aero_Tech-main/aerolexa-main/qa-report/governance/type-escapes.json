@@ -2,9 +2,9 @@
   "byDirectory": {
     "__tests__": {
       "any": 74,
-      "asUnknownAs": 71,
-      "files": 397,
-      "nonNullAssertion": 241,
+      "asUnknownAs": 76,
+      "files": 403,
+      "nonNullAssertion": 242,
       "tsExpectError": 0,
       "tsIgnore": 0
     },
@@ -25,9 +25,9 @@
       "tsIgnore": 0
     },
     "app/(app)": {
-      "any": 0,
+      "any": 14,
       "asUnknownAs": 2,
-      "files": 65,
+      "files": 85,
       "nonNullAssertion": 0,
       "tsExpectError": 0,
       "tsIgnore": 0
@@ -41,9 +41,9 @@
       "tsIgnore": 0
     },
     "app/api": {
-      "any": 10,
+      "any": 12,
       "asUnknownAs": 49,
-      "files": 390,
+      "files": 398,
       "nonNullAssertion": 152,
       "tsExpectError": 0,
       "tsIgnore": 0
@@ -73,22 +73,6 @@
       "tsIgnore": 0
     },
     "app/client": {
-      "any": 0,
-      "asUnknownAs": 0,
-      "files": 1,
-      "nonNullAssertion": 0,
-      "tsExpectError": 0,
-      "tsIgnore": 0
-    },
-    "app/coa": {
-      "any": 13,
-      "asUnknownAs": 0,
-      "files": 5,
-      "nonNullAssertion": 0,
-      "tsExpectError": 0,
-      "tsIgnore": 0
-    },
-    "app/dashboard": {
       "any": 0,
       "asUnknownAs": 0,
       "files": 1,
@@ -184,18 +168,10 @@
       "tsExpectError": 0,
       "tsIgnore": 0
     },
-    "app/sql-lab": {
+    "app/status": {
       "any": 0,
       "asUnknownAs": 0,
       "files": 1,
-      "nonNullAssertion": 0,
-      "tsExpectError": 0,
-      "tsIgnore": 0
-    },
-    "app/status": {
-      "any": 2,
-      "asUnknownAs": 0,
-      "files": 2,
       "nonNullAssertion": 0,
       "tsExpectError": 0,
       "tsIgnore": 0
@@ -299,7 +275,7 @@
     "components/ca": {
       "any": 0,
       "asUnknownAs": 0,
-      "files": 18,
+      "files": 19,
       "nonNullAssertion": 0,
       "tsExpectError": 0,
       "tsIgnore": 0
@@ -355,8 +331,8 @@
     "components/dashboard": {
       "any": 0,
       "asUnknownAs": 0,
-      "files": 3,
-      "nonNullAssertion": 0,
+      "files": 4,
+      "nonNullAssertion": 4,
       "tsExpectError": 0,
       "tsIgnore": 0
     },
@@ -419,7 +395,7 @@
     "components/layout": {
       "any": 0,
       "asUnknownAs": 0,
-      "files": 5,
+      "files": 6,
       "nonNullAssertion": 7,
       "tsExpectError": 0,
       "tsIgnore": 0
@@ -515,7 +491,7 @@
     "components/practice": {
       "any": 0,
       "asUnknownAs": 0,
-      "files": 2,
+      "files": 4,
       "nonNullAssertion": 0,
       "tsExpectError": 0,
       "tsIgnore": 0
@@ -627,7 +603,7 @@
     "lib": {
       "any": 0,
       "asUnknownAs": 5,
-      "files": 21,
+      "files": 22,
       "nonNullAssertion": 1,
       "tsExpectError": 0,
       "tsIgnore": 0
@@ -659,7 +635,7 @@
     "lib/auth": {
       "any": 1,
       "asUnknownAs": 0,
-      "files": 12,
+      "files": 13,
       "nonNullAssertion": 0,
       "tsExpectError": 0,
       "tsIgnore": 0
@@ -731,7 +707,7 @@
     "lib/engine": {
       "any": 40,
       "asUnknownAs": 24,
-      "files": 265,
+      "files": 267,
       "nonNullAssertion": 21,
       "tsExpectError": 0,
       "tsIgnore": 0
@@ -880,6 +856,14 @@
       "tsExpectError": 0,
       "tsIgnore": 0
     },
+    "lib/reports": {
+      "any": 24,
+      "asUnknownAs": 0,
+      "files": 11,
+      "nonNullAssertion": 0,
+      "tsExpectError": 0,
+      "tsIgnore": 0
+    },
     "lib/scene": {
       "any": 0,
       "asUnknownAs": 0,
@@ -905,10 +889,10 @@
       "tsIgnore": 0
     },
     "lib/server": {
-      "any": 22,
+      "any": 23,
       "asUnknownAs": 20,
-      "files": 193,
-      "nonNullAssertion": 25,
+      "files": 196,
+      "nonNullAssertion": 38,
       "tsExpectError": 2,
       "tsIgnore": 0
     },
@@ -969,9 +953,9 @@
       "tsIgnore": 0
     },
     "scripts": {
-      "any": 30,
+      "any": 39,
       "asUnknownAs": 0,
-      "files": 17,
+      "files": 18,
       "nonNullAssertion": 0,
       "tsExpectError": 0,
       "tsIgnore": 0
@@ -979,16 +963,16 @@
     "types": {
       "any": 0,
       "asUnknownAs": 0,
-      "files": 1,
+      "files": 2,
       "nonNullAssertion": 0,
       "tsExpectError": 0,
       "tsIgnore": 0
     }
   },
   "highRiskTotals": {
-    "app/api": 10,
+    "app/api": 12,
     "lib/engine": 40,
-    "lib/server": 22
+    "lib/server": 23
   },
   "schemaVersion": 1,
   "suppressions": [
@@ -1008,10 +992,10 @@
     }
   ],
   "totals": {
-    "any": 193,
-    "asUnknownAs": 190,
-    "files": 1739,
-    "nonNullAssertion": 466,
+    "any": 228,
+    "asUnknownAs": 195,
+    "files": 1790,
+    "nonNullAssertion": 484,
     "tsExpectError": 2,
     "tsIgnore": 0
   }

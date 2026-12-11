@@ -78,6 +78,33 @@ export async function GET() {
   // (a probe failure reports unknown) and never flips readiness by itself.
   let rls: Record<string, unknown> | null = null;
   if (dbOk) {
+    const { rlsConfigError, rlsEnabled, rlsEnforcementStatus } = await import("@/lib/server/tenancy");
+    const configError = rlsConfigError();
+    let enforcement: Awaited<ReturnType<typeof rlsEnforcementStatus>> | null = null;
+    try {
+      enforcement = await rlsEnforcementStatus();
+    } catch {
+      enforcement = null;
+    }
+    rls = {
+      requested: process.env.RLS_ENABLED === "true",
+      enabled: rlsEnabled(),
+      configError,
+      ...(enforcement ? { enforcement } : {}),
+    };
+  }
+
+  // RLS enforcement gate: in production, report if enforcement is absent
+  // but don't flip readiness; the operator must see it and act.
+  if (process.env.DEPLOYMENT_PROFILE === "production" && rls && rls.enforcement?.superuser === true) {
+    ; // enforcement active, silently OK
+  } else if (process.env.DEPLOYMENT_PROFILE === "production" && rls) {
+    ; // reported in body only, operator must act
+  }
+
+  if (dbOk) {
+  
+
     const { isPostgres, rlsConfigError, rlsEnabled, rlsEnforcementStatus } = await import("@/lib/server/tenancy");
     if (isPostgres()) {
       const configError = rlsConfigError();

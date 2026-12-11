@@ -100,7 +100,7 @@ function KpiCard({ slab, index = 0 }: { slab: KpiSlab; index?: number }) {
       <span className="mt-3 block text-[1.75rem] font-semibold leading-none tracking-[-0.035em] tabular-nums text-foreground sm:text-[2rem]">
         {slab.value.toLocaleString()}
       </span>
-      {slab.hint && <span className="mt-1.5 block text-caption text-muted">{slab.hint}</span>}
+      {slab.hint && <span className="mt-1.5 block text-caption text-[--info-foreground]">{slab.hint}</span>}
     </Link>
   );
 

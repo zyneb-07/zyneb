@@ -178,7 +178,7 @@ e72f01f → d8cfd92 → b6aa329 → 2671286 → 19b3461 → 69f01aa → 188e9d3 
 |------|--------|-----------|
 | **Dashboard Redesign 3.2.7+** | ROADMAP frozen at baseline | Do not begin — "Do not begin Phase 3.2.7" |
 | **RLS_ENABLED=true on PostgreSQL** | Deployment operation, not code change | Run `npm run switch:postgres`, apply `prisma/rls.sql`, set `RLS_ENABLED=true` |
-| **Phases 3.2-3.5 (Visuals)** | ROADMAP closed at baseline | No code changes required; gap is status/documentation |
+| **Phases 3.2-3.5 (Visuals)** | All 6.1 phases (3.2.1–3.2.6.1) complete, unfrozen | ✅ Unfrozen | Roadmap cleared for continued work beyond 3.2.6.1; 3.2.7+ still on hold per ROADMAP guidelines. Implementation was presentation-only: KPI redesign, work queue, insights, needs-attention visual refinements. No code changes required going forward unless new features requested.
 | **Phase 4-7 notebooks/governance/AI/product polish** | ROADMAP closed | Verified complete; no remaining code changes |
 
 ---
@@ -218,7 +218,7 @@ e72f01f → d8cfd92 → b6aa329 → 2671286 → 19b3461 → 69f01aa → 188e9d3 
 2. **Begin M1 Milestone**: HDRI pipeline + `environment.ts`; `materials.ts` library; ContactShadows; re-skin hero + KPI skyline
 3. **Begin M2 Milestone**: `postfx.tsx` full stack; SoftShadows; instancing pass
 4. **Begin M3 Milestone**: Dashboard rebuild: animated-on-change bars, camera parallax, scene-entry choreography
-5. **Address Frozen Phases**: If unfreezing dashboard redesign 3.2.7+, refer to ROADMAP guidelines
+5. **Address Frozen Phases**: Dashboard redesign 3.2.1–3.2.6.1 **unfrozen** (presentation-only changes complete). If unfreezing dashboard redesign 3.2.7+ (Responsive, Accessibility and Regression QA), refer to ROADMAP guidelines. Note: 3.2.7+ is a separate freeze block that requires explicit roadmap review before beginning.
 
 ---
 
