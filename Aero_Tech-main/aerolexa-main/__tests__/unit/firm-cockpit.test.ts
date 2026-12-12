@@ -31,9 +31,7 @@ describe("firm cockpit", () => {
   it("puts an overdue filing at the top as critical", () => {
     const summary = buildCockpit({
       ...base(),
-      filings: [
-        { id: "f1", title: "GSTR-3B", engagementName: "Acme", dueDate: "2026-11-05", stage: "reviewed" },
-      ],
+      filings: [{ id: "f1", title: "GSTR-3B", engagementName: "Acme", dueDate: "2026-11-05", stage: "reviewed" }],
     });
     expect(summary.total).toBe(1);
     expect(summary.items[0]!.severity).toBe("critical");
@@ -44,9 +42,7 @@ describe("firm cockpit", () => {
   it("does not surface a filing beyond the 30-day horizon", () => {
     const summary = buildCockpit({
       ...base(),
-      filings: [
-        { id: "f1", title: "ITR", engagementName: "Acme", dueDate: "2027-03-31", stage: "computed" },
-      ],
+      filings: [{ id: "f1", title: "ITR", engagementName: "Acme", dueDate: "2027-03-31", stage: "computed" }],
     });
     expect(summary.total).toBe(0);
   });
@@ -73,7 +69,14 @@ describe("firm cockpit", () => {
     const overdue = buildCockpit({
       ...base(),
       invoices: [
-        { id: "i1", number: "INV-1", engagementName: "Acme", dueDate: "2026-11-01", totalMinor: 500000, status: "issued" },
+        {
+          id: "i1",
+          number: "INV-1",
+          engagementName: "Acme",
+          dueDate: "2026-11-01",
+          totalMinor: 500000,
+          status: "issued",
+        },
       ],
     });
     expect(overdue.items[0]!.severity).toBe("critical");
@@ -82,7 +85,14 @@ describe("firm cockpit", () => {
     const future = buildCockpit({
       ...base(),
       invoices: [
-        { id: "i1", number: "INV-1", engagementName: "Acme", dueDate: "2026-11-20", totalMinor: 500000, status: "issued" },
+        {
+          id: "i1",
+          number: "INV-1",
+          engagementName: "Acme",
+          dueDate: "2026-11-20",
+          totalMinor: 500000,
+          status: "issued",
+        },
       ],
     });
     expect(future.total).toBe(0);
@@ -120,6 +130,27 @@ describe("firm cockpit", () => {
     });
     expect(summary.items.map((item) => item.id)).toEqual(["filing:late", "filing:later", "gst:unmatched"]);
     expect(summary.counts).toEqual({ critical: 1, warning: 1, info: 1 });
+  });
+
+  it("surfaces an open exception with its owner as work", () => {
+    const summary = buildCockpit({
+      ...base(),
+      exceptions: [
+        {
+          id: "e1",
+          title: "GSTR-2B invoice missing in books",
+          source: "gstr2b",
+          dueDate: "2026-11-10",
+          severity: "critical",
+          ownerName: "Riya",
+        },
+      ],
+    });
+    expect(summary.items[0]!.kind).toBe("exception");
+    expect(summary.items[0]!.severity).toBe("critical");
+    expect(summary.items[0]!.detail).toContain("GSTR2B exception · Riya");
+    expect(summary.items[0]!.detail).toContain("overdue by 1 day");
+    expect(summary.items[0]!.href).toBe("/gst-recon");
   });
 
   it("returns an empty queue when there is nothing stored", () => {

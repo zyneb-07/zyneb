@@ -3,6 +3,7 @@
 import { AlertTriangle, Play, RotateCcw } from "lucide-react";
 import { useState } from "react";
 
+import { ExceptionQueue } from "@/components/ca/exception-queue";
 import { Button } from "@/components/ui/button";
 import { Input, Textarea } from "@/components/ui/form";
 import { Badge, Card, CardContent } from "@/components/ui/primitives";
@@ -18,6 +19,8 @@ import { cn } from "@/lib/utils";
  *
  * Confidentiality: inputs are NOT persisted (no localStorage, no server row).
  * A refresh clears the form, which is the correct default for client tax data.
+ * Only the exception rows the reviewer explicitly tracks are written, as a
+ * source reference and evidence — never the raw register.
  */
 
 const TWO_B_COLUMNS = [
@@ -248,6 +251,7 @@ export function GstReconWorkspace() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<Reconciliation | null>(null);
+  const [queueVersion, setQueueVersion] = useState(0);
 
   const runReconciliation = async () => {
     setError(null);
@@ -370,7 +374,9 @@ export function GstReconWorkspace() {
             <Button type="button" variant="ghost" onClick={reset} icon={<RotateCcw aria-hidden className="size-4" />}>
               Clear
             </Button>
-            <span className="text-caption text-muted">Compute only — inputs are not saved anywhere.</span>
+            <span className="text-caption text-muted">
+              Compute only — inputs are not saved. Exceptions you choose to track go to the review queue.
+            </span>
           </div>
 
           <div aria-live="polite" role="status">
@@ -384,12 +390,17 @@ export function GstReconWorkspace() {
         </CardContent>
       </Card>
 
-      {result && <ReconciliationResult result={result} />}
+      {result && <ReconciliationResult result={result} onSaved={() => setQueueVersion((current) => current + 1)} />}
+
+      <ExceptionQueue version={queueVersion} />
     </div>
   );
 }
 
-function ReconciliationResult({ result }: { result: Reconciliation }) {
+function ReconciliationResult({ result, onSaved }: { result: Reconciliation; onSaved: () => void }) {
+  const [tracking, setTracking] = useState(false);
+  const [trackMessage, setTrackMessage] = useState<string | null>(null);
+  const [trackError, setTrackError] = useState<string | null>(null);
   const counts = result.counts;
   const matchedEligible = counts["matched-eligible"] ?? 0;
   const mismatch = counts["amount-mismatch"] ?? 0;
@@ -398,6 +409,39 @@ function ReconciliationResult({ result }: { result: Reconciliation }) {
   const exceptions = result.invoices.filter(
     (invoice) => invoice.verdict !== "matched-eligible" && invoice.verdict !== "matched-eligible-rcm",
   );
+
+  const trackExceptions = async () => {
+    setTracking(true);
+    setTrackError(null);
+    setTrackMessage(null);
+    try {
+      const items = exceptions.map((invoice) => ({
+        sourceRef: invoice.key,
+        title: `${invoice.invoiceNumber} — ${invoice.supplierName ?? invoice.gstin}`,
+        detail: `Verdict: ${VERDICT_LABEL[invoice.verdict] ?? invoice.verdict}. ${invoice.reasons.join(" ")}`,
+        amountMinor: Math.max(0, Math.round(invoice.taxDifference)),
+        severity:
+          invoice.verdict === "amount-mismatch" ||
+          invoice.verdict === "in-books-only" ||
+          invoice.verdict === "matched-expired-s16"
+            ? "critical"
+            : "warning",
+        evidence: invoice.reasons.length > 0 ? invoice.reasons : [VERDICT_LABEL[invoice.verdict] ?? invoice.verdict],
+      }));
+      const saved = await api<{ created: number; updated: number; reopened: number }>("/api/organization/exceptions", {
+        method: "POST",
+        body: JSON.stringify({ source: "gst", items }),
+      });
+      setTrackMessage(
+        `Tracked ${items.length} exception${items.length === 1 ? "" : "s"} (${saved.created} new, ${saved.updated} refreshed${saved.reopened > 0 ? `, ${saved.reopened} reopened` : ""}).`,
+      );
+      onSaved();
+    } catch (err) {
+      setTrackError(errorMessage(err));
+    } finally {
+      setTracking(false);
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -466,7 +510,30 @@ function ReconciliationResult({ result }: { result: Reconciliation }) {
 
       <Card>
         <CardContent>
-          <h2 className="text-h3 text-foreground">Exceptions ({exceptions.length})</h2>
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <h2 className="text-h3 text-foreground">Exceptions ({exceptions.length})</h2>
+            {exceptions.length > 0 ? (
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                loading={tracking}
+                onClick={() => void trackExceptions()}
+              >
+                Track {exceptions.length} in review queue
+              </Button>
+            ) : null}
+          </div>
+          {trackMessage ? (
+            <p className="mt-2 rounded-md border border-success/30 bg-success/10 px-3 py-2 text-sm text-success-foreground">
+              {trackMessage} Assign an owner and close them in the queue below.
+            </p>
+          ) : null}
+          {trackError ? (
+            <p className="mt-2 rounded-md border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-foreground">
+              {trackError}
+            </p>
+          ) : null}
           {exceptions.length === 0 ? (
             <p className="mt-2 text-sm text-muted">Every invoice matched and is eligible. Nothing needs review.</p>
           ) : (

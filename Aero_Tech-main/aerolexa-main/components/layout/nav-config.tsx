@@ -24,6 +24,7 @@ import {
   Scale,
   Settings,
   Shield,
+  ShieldCheck,
   TrendingUp,
   type LucideIcon,
 } from "lucide-react";
@@ -108,7 +109,8 @@ export const NAV_GROUPS: ShellNavGroup[] = [
     id: "ca-practice",
     label: "CA Practice",
     items: [
-        { href: "/engagements",
+      {
+        href: "/engagements",
         label: "Engagements",
         icon: Building2,
         keywords: "clients partner dashboard review team retention",
@@ -140,6 +142,12 @@ export const NAV_GROUPS: ShellNavGroup[] = [
         label: "Working Papers",
         icon: ClipboardCheck,
         keywords: "audit sa 230 vouching ticking sampling file",
+      },
+      {
+        href: "/assurance",
+        label: "Assurance Checks",
+        icon: ShieldCheck,
+        keywords: "debtor creditor intercompany reconciliation statement verification document checklist",
       },
       {
         href: "/deliverables",

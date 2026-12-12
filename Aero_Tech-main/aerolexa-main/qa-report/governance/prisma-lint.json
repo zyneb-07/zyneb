@@ -1,14 +1,14 @@
 {
   "byRule": {
     "field-naming": 1,
-    "fk-unindexed": 171,
+    "fk-unindexed": 181,
     "money-string": 13,
-    "tenant-key-nullable": 30,
+    "tenant-key-nullable": 31,
     "tenant-key-unindexed": 21
   },
-  "models": 151,
+  "models": 158,
   "schemaVersion": 1,
-  "violationCount": 236,
+  "violationCount": 247,
   "violations": [
     {
       "detail": "Field is not camelCase",
@@ -661,6 +661,16 @@
       "target": "2027-03-31"
     },
     {
+      "detail": "Foreign key clientId has no supporting index",
+      "field": "clientId",
+      "id": "fk-unindexed:Engagement:clientId",
+      "model": "Engagement",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
       "detail": "Foreign key retainedById has no supporting index",
       "field": "retainedById",
       "id": "fk-unindexed:Engagement:retainedById",
@@ -1081,9 +1091,9 @@
       "target": "2027-03-31"
     },
     {
-      "detail": "Foreign key bookId has no supporting index",
-      "field": "bookId",
-      "id": "fk-unindexed:GstRegistration:bookId",
+      "detail": "Foreign key gstEntityId has no supporting index",
+      "field": "gstEntityId",
+      "id": "fk-unindexed:GstRegistration:gstEntityId",
       "model": "GstRegistration",
       "owner": "data-platform",
       "rule": "fk-unindexed",
@@ -1471,6 +1481,56 @@
       "target": "2027-03-31"
     },
     {
+      "detail": "Foreign key organizationId has no supporting index",
+      "field": "organizationId",
+      "id": "fk-unindexed:ReviewComment:organizationId",
+      "model": "ReviewComment",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key artifactId has no supporting index",
+      "field": "artifactId",
+      "id": "fk-unindexed:ReviewRequest:artifactId",
+      "model": "ReviewRequest",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key assignedPartnerId has no supporting index",
+      "field": "assignedPartnerId",
+      "id": "fk-unindexed:ReviewRequest:assignedPartnerId",
+      "model": "ReviewRequest",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key assignedReviewerId has no supporting index",
+      "field": "assignedReviewerId",
+      "id": "fk-unindexed:ReviewRequest:assignedReviewerId",
+      "model": "ReviewRequest",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key clientId has no supporting index",
+      "field": "clientId",
+      "id": "fk-unindexed:ReviewRequest:clientId",
+      "model": "ReviewRequest",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
       "detail": "Foreign key notebookId has no supporting index",
       "field": "notebookId",
       "id": "fk-unindexed:ScheduledNotebook:notebookId",
@@ -1615,6 +1675,46 @@
       "field": "providerSubscriptionId",
       "id": "fk-unindexed:Subscription:providerSubscriptionId",
       "model": "Subscription",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key archivedById has no supporting index",
+      "field": "archivedById",
+      "id": "fk-unindexed:Task:archivedById",
+      "model": "Task",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key cancelledById has no supporting index",
+      "field": "cancelledById",
+      "id": "fk-unindexed:Task:cancelledById",
+      "model": "Task",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key completedById has no supporting index",
+      "field": "completedById",
+      "id": "fk-unindexed:Task:completedById",
+      "model": "Task",
+      "owner": "data-platform",
+      "rule": "fk-unindexed",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Foreign key createdById has no supporting index",
+      "field": "createdById",
+      "id": "fk-unindexed:Task:createdById",
+      "model": "Task",
       "owner": "data-platform",
       "rule": "fk-unindexed",
       "severity": "medium",
@@ -2083,16 +2183,6 @@
     {
       "detail": "Tenant key bookId is optional",
       "field": "bookId",
-      "id": "tenant-key-nullable:GstRegistration:bookId",
-      "model": "GstRegistration",
-      "owner": "data-platform",
-      "rule": "tenant-key-nullable",
-      "severity": "medium",
-      "target": "2027-03-31"
-    },
-    {
-      "detail": "Tenant key bookId is optional",
-      "field": "bookId",
       "id": "tenant-key-nullable:GstSupplier:bookId",
       "model": "GstSupplier",
       "owner": "data-platform",
@@ -2123,6 +2213,16 @@
     {
       "detail": "Tenant key engagementId is optional",
       "field": "engagementId",
+      "id": "tenant-key-nullable:PracticeException:engagementId",
+      "model": "PracticeException",
+      "owner": "data-platform",
+      "rule": "tenant-key-nullable",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Tenant key engagementId is optional",
+      "field": "engagementId",
       "id": "tenant-key-nullable:Project:engagementId",
       "model": "Project",
       "owner": "data-platform",
@@ -2135,6 +2235,16 @@
       "field": "organizationId",
       "id": "tenant-key-nullable:Project:organizationId",
       "model": "Project",
+      "owner": "data-platform",
+      "rule": "tenant-key-nullable",
+      "severity": "medium",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Tenant key engagementId is optional",
+      "field": "engagementId",
+      "id": "tenant-key-nullable:Task:engagementId",
+      "model": "Task",
       "owner": "data-platform",
       "rule": "tenant-key-nullable",
       "severity": "medium",
@@ -2313,16 +2423,6 @@
     {
       "detail": "Tenant key bookId has no index/unique",
       "field": "bookId",
-      "id": "tenant-key-unindexed:GstRegistration:bookId",
-      "model": "GstRegistration",
-      "owner": "data-platform",
-      "rule": "tenant-key-unindexed",
-      "severity": "high",
-      "target": "2027-03-31"
-    },
-    {
-      "detail": "Tenant key bookId has no index/unique",
-      "field": "bookId",
       "id": "tenant-key-unindexed:GstSupplier:bookId",
       "model": "GstSupplier",
       "owner": "data-platform",
@@ -2365,6 +2465,16 @@
       "field": "organizationId",
       "id": "tenant-key-unindexed:Project:organizationId",
       "model": "Project",
+      "owner": "data-platform",
+      "rule": "tenant-key-unindexed",
+      "severity": "high",
+      "target": "2027-03-31"
+    },
+    {
+      "detail": "Tenant key organizationId has no index/unique",
+      "field": "organizationId",
+      "id": "tenant-key-unindexed:ReviewComment:organizationId",
+      "model": "ReviewComment",
       "owner": "data-platform",
       "rule": "tenant-key-unindexed",
       "severity": "high",

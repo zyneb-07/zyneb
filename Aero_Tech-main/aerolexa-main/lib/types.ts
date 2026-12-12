@@ -1889,6 +1889,12 @@ export interface OrganizationSettings {
   auditRetentionDays?: number;
   /** Firm-wide privacy / retention posture (see OrganizationPrivacySettings). */
   privacy?: Partial<OrganizationPrivacySettings>;
+  /**
+   * Cost of one hour of each member's time, in paise, keyed by user id.
+   * Profitability uses this to compute margin; a missing key means "unpriced"
+   * and the minutes are reported, never assumed to cost nothing.
+   */
+  practiceCostRatesMinor?: Record<string, number>;
 }
 
 export type NumberFormatSetting = "comma" | "dot" | "plain";

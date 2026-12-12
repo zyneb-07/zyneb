@@ -1,8 +1,11 @@
 import dynamic from "next/dynamic";
 
-const GstReconWorkspace = dynamic(() => import("@/components/ca/gst-recon-workspace").then((m) => m.GstReconWorkspace), {
-  loading: () => <p className="text-muted">Loading GST reconciliation…</p>,
-});
+const GstReconWorkspace = dynamic(
+  () => import("@/components/ca/gst-recon-workspace").then((m) => m.GstReconWorkspace),
+  {
+    loading: () => <p className="text-muted">Loading GST reconciliation…</p>,
+  },
+);
 
 import { PageHeader } from "@/components/layout/page-header";
 import { requirePageAuth } from "@/lib/auth/guard";
@@ -13,8 +16,9 @@ import { requirePageAuth } from "@/lib/auth/guard";
  *
  * The page is a compute surface, not a portal integration: the caller supplies
  * both sides (the 2B rows are mapped from the portal export), and the response
- * carries the engine's methodology. Nothing is persisted — client tax data is
- * deliberately not written to localStorage or the server.
+ * carries the engine's methodology. The registers are not persisted. Only the
+ * exceptions the reviewer chooses to track are written to the shared queue, as
+ * a source reference and the engine's evidence — never the raw rows.
  */
 export default async function GstReconPage() {
   await requirePageAuth();

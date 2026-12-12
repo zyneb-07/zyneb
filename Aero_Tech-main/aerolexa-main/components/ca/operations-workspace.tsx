@@ -3,6 +3,7 @@
 import { AlertTriangle, Clock3, FileSearch, Loader2, RefreshCw, Users } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
+import { FirmProfitabilityPanel } from "@/components/ca/firm-profitability-panel";
 import { PartnerDashboardPanel } from "@/components/ca/partner-dashboard-panel";
 import { PracticeEconomicsPanel } from "@/components/ca/practice-economics-panel";
 import { Button } from "@/components/ui/button";
@@ -17,7 +18,17 @@ function fmtDate(iso: string): string {
   return Number.isFinite(date.getTime()) ? dateFmt.format(date) : iso;
 }
 
-function Stat({ label, value, hint, tone }: { label: string; value: number; hint: string; tone?: "critical" | "warning" }) {
+function Stat({
+  label,
+  value,
+  hint,
+  tone,
+}: {
+  label: string;
+  value: number;
+  hint: string;
+  tone?: "critical" | "warning";
+}) {
   return (
     <Card>
       <CardContent className="p-4">
@@ -240,7 +251,9 @@ export function OperationsWorkspace() {
                           <p className="text-xs text-muted-foreground">{member.role}</p>
                         </td>
                         <td className="px-3 py-2">{member.openRuns}</td>
-                        <td className={member.overdueRuns > 0 ? "px-3 py-2 font-semibold text-destructive" : "px-3 py-2"}>
+                        <td
+                          className={member.overdueRuns > 0 ? "px-3 py-2 font-semibold text-destructive" : "px-3 py-2"}
+                        >
                           {member.overdueRuns}
                         </td>
                         <td className="px-3 py-2">{member.openDocumentRequests}</td>
@@ -254,6 +267,7 @@ export function OperationsWorkspace() {
 
           <PartnerDashboardPanel />
           <PracticeEconomicsPanel />
+          <FirmProfitabilityPanel />
         </>
       ) : null}
     </div>

@@ -20,7 +20,7 @@ import { prisma } from "@/lib/db";
 
 export type CockpitSeverity = "critical" | "warning" | "info";
 
-export type CockpitKind = "filing" | "deliverable" | "invoice" | "document-request" | "gst";
+export type CockpitKind = "filing" | "deliverable" | "invoice" | "document-request" | "gst" | "exception";
 
 export interface CockpitItem {
   id: string;
@@ -72,6 +72,15 @@ export interface CockpitDocumentRequest {
   dueDate: string;
 }
 
+export interface CockpitException {
+  id: string;
+  title: string;
+  source: string;
+  dueDate: string;
+  severity: "critical" | "warning" | "info";
+  ownerName: string | null;
+}
+
 export interface CockpitInput {
   /** ISO yyyy-mm-dd. Injected so the ranking is testable without a clock. */
   today: string;
@@ -81,6 +90,8 @@ export interface CockpitInput {
   requests: CockpitDocumentRequest[];
   /** GST invoices in the workspace not yet matched to GSTR-2A/2B. */
   unmatchedGstInvoices: number;
+  /** Open reconciliation exceptions with a due date in the horizon. */
+  exceptions?: CockpitException[];
 }
 
 const SEVERITY_ORDER: Record<CockpitSeverity, number> = { critical: 0, warning: 1, info: 2 };
@@ -97,7 +108,11 @@ function money(minor: number): string {
   return `₹${(minor / 100).toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
 }
 
-function dueDetail(label: string, dueDate: string, today: string): { severity: CockpitSeverity; detail: string; ageDays: number } {
+function dueDetail(
+  label: string,
+  dueDate: string,
+  today: string,
+): { severity: CockpitSeverity; detail: string; ageDays: number } {
   const age = daysBetween(dueDate, today) ?? 0;
   if (age > 0) {
     return { severity: "critical", detail: `${label} · overdue by ${age} day${age === 1 ? "" : "s"}`, ageDays: age };
@@ -105,7 +120,11 @@ function dueDetail(label: string, dueDate: string, today: string): { severity: C
   if (age === 0) {
     return { severity: "critical", detail: `${label} · due today`, ageDays: 0 };
   }
-  return { severity: age >= -7 ? "warning" : "info", detail: `${label} · due in ${Math.abs(age)} day${age === -1 ? "" : "s"}`, ageDays: age };
+  return {
+    severity: age >= -7 ? "warning" : "info",
+    detail: `${label} · due in ${Math.abs(age)} day${age === -1 ? "" : "s"}`,
+    ageDays: age,
+  };
 }
 
 /**
@@ -195,6 +214,24 @@ export function buildCockpit(input: CockpitInput): CockpitSummary {
     });
   }
 
+  for (const exception of input.exceptions ?? []) {
+    const ranked = dueDetail(
+      `${exception.source.toUpperCase()} exception · ${exception.ownerName ?? "unassigned"}`,
+      exception.dueDate,
+      input.today,
+    );
+    items.push({
+      id: `exception:${exception.id}`,
+      kind: "exception",
+      title: exception.title,
+      detail: ranked.detail,
+      dueDate: exception.dueDate,
+      href: "/gst-recon",
+      severity: exception.severity === "critical" ? "critical" : ranked.severity,
+      ageDays: ranked.ageDays,
+    });
+  }
+
   if (input.unmatchedGstInvoices > 0) {
     items.push({
       id: "gst:unmatched",
@@ -241,7 +278,7 @@ export async function getFirmCockpit(ctx: AuthContext): Promise<CockpitSummary> 
   const today = new Date().toISOString().slice(0, 10);
   const horizon = new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10);
 
-  const [filings, deliverables, invoices, requests, unmatchedGstInvoices] = await Promise.all([
+  const [filings, deliverables, invoices, requests, unmatchedGstInvoices, exceptions] = await Promise.all([
     organizationId
       ? prisma.complianceFilingRun.findMany({
           where: {
@@ -307,6 +344,18 @@ export async function getFirmCockpit(ctx: AuthContext): Promise<CockpitSummary> 
     prisma.gstInvoice.count({
       where: { book: { workspaceId: ctx.workspace.id }, matched2a2b: false },
     }),
+    organizationId
+      ? prisma.practiceException.findMany({
+          where: {
+            organizationId,
+            status: { in: ["open", "assigned"] },
+            dueDate: { not: null, lte: horizon },
+          },
+          select: { id: true, title: true, source: true, dueDate: true, severity: true, ownerName: true },
+          orderBy: { dueDate: "asc" },
+          take: 50,
+        })
+      : Promise.resolve([]),
   ]);
 
   return buildCockpit({
@@ -335,5 +384,13 @@ export async function getFirmCockpit(ctx: AuthContext): Promise<CockpitSummary> 
     })),
     requests,
     unmatchedGstInvoices,
+    exceptions: exceptions.map((row) => ({
+      id: row.id,
+      title: row.title,
+      source: row.source,
+      dueDate: row.dueDate!,
+      severity: row.severity === "critical" ? "critical" : row.severity === "warning" ? "warning" : "info",
+      ownerName: row.ownerName,
+    })),
   });
 }
