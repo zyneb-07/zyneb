@@ -140,9 +140,9 @@ export default async function DashboardHome() {
   const exceptionCount = errorRunCount + sourceErrorCount;
 
   const kpis: KpiSlab[] = [
-    { label: "Clients", value: bookCount, href: "/books", hint: "client books" },
-    { label: "Filings due", value: filingCount, href: "/books", hint: "not yet filed" },
-    { label: "Client sources", value: sourceCount, href: "/ca-sources", hint: "imports recorded" },
+    { label: "Clients", value: bookCount, href: "/books", hint: "client books", ariaLabel: "Number of client books in this workspace" },
+    { label: "Filings due", value: filingCount, href: "/books", hint: "not yet filed", ariaLabel: "Number of unfiled GST returns, including overdue filings" },
+    { label: "Client sources", value: sourceCount, href: "/ca-sources", hint: "imports recorded", ariaLabel: "Number of client sources (imports) recorded for this workspace" },
     {
       label: "Open exceptions",
       value: exceptionCount,
@@ -181,7 +181,7 @@ export default async function DashboardHome() {
 
       {/* Work queue — the single ranked list of everything that needs a human.
           Counts are shown once, as a legend, instead of a duplicate card grid. */}
-      <section aria-labelledby="work-queue" className="mt-8">
+      <section aria-labelledby="work-queue" className="mt-8" id="main-content">
         <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 id="work-queue" className="text-h3 text-foreground">
@@ -245,7 +245,7 @@ export default async function DashboardHome() {
           }
         />
 
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+        <div className="grid gap-4 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-4">
           <Card className="lift flex flex-col p-5">
             <div className="flex items-start justify-between gap-2">
               <div className="flex items-center gap-2.5">
@@ -456,7 +456,7 @@ export default async function DashboardHome() {
         </Card>
       )}
 
-      <div className="mt-10 grid grid-cols-1 gap-6 xl:grid-cols-3">
+      <div className="mt-10 grid grid-cols-1 gap-6 xl:grid-cols-4">
         <section aria-labelledby="recents" className="xl:col-span-2">
           <SectionHeading
             id="recents"
@@ -478,7 +478,7 @@ export default async function DashboardHome() {
               />
             </Card>
           ) : (
-            <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
               {projects.map((p) => (
                 <li key={p.id}>
                   <Link
@@ -526,7 +526,7 @@ export default async function DashboardHome() {
                 />
               </Card>
             ) : (
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
                 {insights.map((i) => (
                   <InsightCardView key={i.id} insight={insightCard(i)} />
                 ))}

@@ -8,13 +8,11 @@
  * Usage: npx tsx scripts/setup-pilot-program.mts <num-firms> [duration-days]
  */
 
-import { PrismaClient } from "@prisma/client";
 import fs from "fs";
 import path from "path";
 
+import { prisma } from "../lib/db";
 import { importFromTallyXML, generateReconciliationReport } from "./import-tally.mts";
-
-const prisma = new PrismaClient();
 
 const DEFAULT_NUM_FIRMS = 5;
 const DEFAULT_DURATION_DAYS = 30;
@@ -48,9 +46,10 @@ interface PilotProgram {
 
 // Create pilot program
 function createPilotProgram(programName: string, numFirms: number, durationDays: number): PilotProgram {
-  const startDate = new Date().toISOString().split("T")[0];
-  const endDate = new Date();
-  endDate.setDate(endDate.getDate() + durationDays);
+  const startDate = new Date().toISOString().slice(0, 10);
+  const endDateValue = new Date();
+  endDateValue.setDate(endDateValue.getDate() + durationDays);
+  const endDate = endDateValue.toISOString().slice(0, 10);
   
   // Generate firm data (in production, this would come from outreach lists)
   const firms: PilotFirm[] = [];
@@ -66,8 +65,8 @@ function createPilotProgram(programName: string, numFirms: number, durationDays:
   ];
   
   for (let i = 0; i < numFirms; i++) {
-    const firmType = firmTypes[i % firmTypes.length];
-    const priorities = prioritiesList[i % prioritiesList.length];
+    const firmType = firmTypes[i % firmTypes.length] ?? "sole-proprietor";
+    const priorities = prioritiesList[i % prioritiesList.length] ?? ["DSC"];
     
     // Generate realistic firm data
     const firm: PilotFirm = {
@@ -129,7 +128,7 @@ async function onboardFirm(firm: PilotFirm, programId: string): Promise<void> {
   // 1. Create engagement in database
   const engagement = await prisma.engagement.create({
     data: {
-      workspaceId: firm.id,
+      organizationId: firm.id,
       name: `${firm.name} - Pilot`,
       gstin: firm.gstin,
       // In production, would add organization creation here
@@ -190,8 +189,8 @@ async function runPilotProgram() {
   
   // Get parameters
   const args = process.argv.slice(2);
-  const numFirms = parseInt(args[0]) || DEFAULT_NUM_FIRMS;
-  const durationDays = parseInt(args[1]) || DEFAULT_DURATION_DAYS;
+  const numFirms = parseInt(args[0] ?? "") || DEFAULT_NUM_FIRMS;
+  const durationDays = parseInt(args[1] ?? "") || DEFAULT_DURATION_DAYS;
   
   console.log(`📋 Program Configuration:`);
   console.log(`   Number of Firms: ${numFirms}`);
@@ -212,7 +211,7 @@ async function runPilotProgram() {
   
   console.log("");
   console.log("--- Firm Onboarding Example ---");
-  await onboardFirm(firstFirm, program.programId);
+  if (firstFirm) await onboardFirm(firstFirm, program.programId);
   
   console.log("");
   console.log("--- Pilot Program Timeline ---");
@@ -247,6 +246,7 @@ if (require.main === module) {
   });
 }
 
-export { createPilotProgram, PilotProgram, PilotFirm, onboardFirm, collectFeedback, saveProgram };
+export { createPilotProgram, onboardFirm, collectFeedback, saveProgram };
+export type { PilotProgram, PilotFirm };
 
 // no default export needed

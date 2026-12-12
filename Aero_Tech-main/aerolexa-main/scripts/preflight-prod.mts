@@ -152,6 +152,16 @@ async function main(): Promise<number> {
         "Apply prisma/rls.sql, connect as a non-owner role, then set RLS_ENABLED=true and confirm /api/health reports enforcement.",
       variables: ["RLS_ENABLED"],
     });
+  } else if (rls.database === "postgres" && rls.requested && !rls.enforced) {
+    push(checks, {
+      id: "rls",
+      level: production ? "error" : "warn",
+      summary: "RLS_ENABLED=true but runtime role does not enforce RLS. Check that the connection role has FORCE ROW LEVEL SECURITY and the query layer is wrapping tenant context.",
+      remedy: production
+        ? "Promote the runtime role to have FORCE ROW LEVEL SECURITY; verify prisma/rls.sql is applied with a non-owner role."
+        : "Run the tenancy audit to verify wrap status, then confirm the runtime role posture.",
+      variables: ["DATABASE_URL", "RLS_ENABLED", "role_name"],
+    });
   } else {
     push(checks, { id: "rls", level: "ok", summary: rls.summary });
   }

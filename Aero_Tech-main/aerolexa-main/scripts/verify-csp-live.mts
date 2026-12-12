@@ -117,7 +117,7 @@ try {
   check("template page emits JSON-LD", scripts.length > 0, `${scripts.length} block(s)`);
 
   for (const [, raw] of scripts.slice(0, 3)) {
-    const digest = `sha256-${createHash("sha256").update(raw, "utf8").digest("base64")}`;
+    const digest = `sha256-${createHash("sha256").update(raw ?? "", "utf8").digest("base64")}`;
     check(
       `hash ${digest.slice(0, 20)}… is QUOTED in script-src`,
       directive(detailCsp, "script-src").includes(`'${digest}'`),
@@ -133,7 +133,7 @@ try {
     "every emitted JSON-LD block is covered by the policy",
     scripts.every(([, raw]) =>
       directive(detailCsp, "script-src").includes(
-        `'sha256-${createHash("sha256").update(raw, "utf8").digest("base64")}'`,
+        `'sha256-${createHash("sha256").update(raw ?? "", "utf8").digest("base64")}'`,
       ),
     ),
   );

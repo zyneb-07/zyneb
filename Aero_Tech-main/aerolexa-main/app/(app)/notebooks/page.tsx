@@ -18,8 +18,11 @@ export default async function NotebooksPage() {
     where: { workspaceId: ctx.workspace.id },
     orderBy: { updatedAt: "desc" },
     include: { project: { select: { id: true, name: true } } },
-    take: 200,
+    take: 50,
   });
+
+  const createHref = "/projects/new?tab=notebook";
+  const createLabel = "Create new notebook";
 
   return (
     <div>
@@ -28,14 +31,16 @@ export default async function NotebooksPage() {
         <ArtifactGrid
           icon={Notebook}
           emptyTitle="No notebooks yet"
-          emptyDescription="Notebooks are created inside the notebook tab of a project — head to a project and open the Notebook tab."
+          emptyDescription="Notebooks are created inside the notebook tab of a project. Create one to get started."
           items={notebooks.map((n) => ({
             id: n.id,
             title: n.title,
             sub: n.project?.name ?? "No project",
-            href: n.projectId ? `/projects/${n.projectId}?tab=notebook` : "#",
+            href: n.projectId ? `/projects/${n.projectId}?tab=notebook` : createHref,
             updatedAt: n.updatedAt,
           }))}
+          createHref={createHref}
+          createLabel={createLabel}
         />
       </div>
     </div>

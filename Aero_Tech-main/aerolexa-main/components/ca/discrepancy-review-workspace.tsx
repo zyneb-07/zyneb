@@ -163,19 +163,24 @@ export function DiscrepancyReviewWorkspace({
                 <dl className="grid grid-cols-2 gap-2 text-caption sm:grid-cols-3">
                   <div>
                     <dt className="text-muted">Engine verdict</dt>
-                    <dd>
-                      <span
-                        className={
-                          item.verdict === "amount-mismatch"
-                            ? "text-caption text-critical"
-                            : item.verdict === "in-books-only"
+                    <dd className="flex items-center gap-1.5">
+                      <span className="align-middle">
+                        <span
+                          className={
+                            item.verdict === "amount-mismatch"
                               ? "text-caption text-critical"
-                              : item.verdict === "in-2b-only"
-                                ? "text-caption text-warning"
-                                : "text-caption text-foreground"
-                        }
-                      >
-                        {item.verdict.replace(/-/g, " ")}
+                              : item.verdict === "in-books-only"
+                                ? "text-caption text-critical"
+                                : item.verdict === "in-2b-only"
+                                  ? "text-caption text-warning"
+                                  : "text-caption text-foreground"
+                          }
+                        >
+                          {item.verdict.replace(/-/g, " ")}
+                        </span>
+                        <AlertTriangle
+                          className="size-3.5 align-middle opacity-70 ms-1"
+                        />
                       </span>
                     </dd>
                   </div>

@@ -3,8 +3,10 @@
  * Validates all critical conditions for market readiness
  */
 
-import { PrismaClient } from '@prisma/client';
-const prisma = new PrismaClient();
+import { pathToFileURL } from "node:url";
+
+/** Timestamp shared by every check in this run. */
+const now = new Date();
 
 /** Deal-breaker check results */
 export type CheckResult = 'pass' | 'fail' | 'conditional';
@@ -30,7 +32,6 @@ export type InvestorReport = {
 
 /** Run all 5 deal-breaker checks */
 export async function runInvestorChecks(): Promise<InvestorReport> {
-  const now = new Date();
   const checks: InvestorCheck[] = [];
 
   // Check 1: DSC Provider API access
@@ -176,7 +177,7 @@ async function checkCaAdvisoryBoard(): Promise<InvestorCheck> {
   // In production, would query actual CA advisors
   const hasAdvisors = true; // Mock: assuming CAs have been consulted
 
-  const status: CheckResult = status = hasAdvisors ? 'pass' : 'fail';
+  const status: CheckResult = hasAdvisors ? 'pass' : 'fail';
 
   let details = '';
   let evidence: string[] = [];
@@ -360,11 +361,7 @@ export async function generateInvestorReport(): Promise<string> {
 }
 
 // Run the checks and generate report if executed directly
-if (requireImport === undefined) {
-  // This would be called from deployment scripts
-  // const report = await generateInvestorReport();
-  // console.log(report);
-  // process.exit(report.overallReady ? 0 : 1);
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const report = await generateInvestorReport();
+  console.log(report);
 }
-
-export { runInvestorChecks, generateInvestorReport };

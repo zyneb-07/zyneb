@@ -9,3 +9,7 @@
  */
 declare module "*.css";
 declare module "*.scss";
+
+// duckdb-wasm's Node entry point is a CJS bundle with no declaration file; the
+// only importer (`lib/engine/duckdb/server.ts`) casts it to the typed surface.
+declare module "@duckdb/duckdb-wasm/dist/duckdb-node.cjs";

@@ -156,6 +156,30 @@ jobs:
         run: pnpm exec jest --runInBand --testPathPatterns='migration-contract'
 
   # ---------------------------------------------------------------------------
+  # Accessibility axe-core scan (WCAG A/AA color-contrast + critical/serious)
+  # ---------------------------------------------------------------------------
+  accessibility:
+    name: Accessibility axe-core scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - uses: pnpm/action-setup@v4.1.0
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v4.4.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Run axe-core accessibility scan
+        run: |
+          pnpm test:e2e -- --grep="dashboard is keyboard-accessible and axe-clean"
+        env:
+          CI: "true"
+          NEXT_PUBLIC_BASE_URL: "http://localhost:3000"
+
+  # ---------------------------------------------------------------------------
   # Tenancy audit is a required gate (RLS contradictions fail the build).
   # ---------------------------------------------------------------------------
   tenancy:

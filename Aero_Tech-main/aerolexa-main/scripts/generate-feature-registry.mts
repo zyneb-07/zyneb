@@ -86,7 +86,7 @@ const payload: GeneratedRegistry = {
   schemaVersion: 1,
   generatedAt: GENERATED_AT,
   source: "app/**/page.tsx + app/api/**/route.ts + lib/features/registry.ts",
-  features: FEATURE_REGISTRY,
+  features: [...FEATURE_REGISTRY],
   surfaces: mapped,
   excluded: [...EXCLUDED_SURFACES],
   summary: {

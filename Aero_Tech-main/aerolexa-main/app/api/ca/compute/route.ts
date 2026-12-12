@@ -527,7 +527,7 @@ const salaryHeadInput = z.object({
         .max(500)
         .optional(),
     })
-    .prefault({}),
+    .default({}),
   allowances: z
     .object({
       hraExempt: rupees.default(0),
@@ -535,7 +535,7 @@ const salaryHeadInput = z.object({
       otherExempt: rupees.default(0),
       professionalTax: rupees.default(0),
     })
-    .prefault({}),
+    .default({}),
   relief: z
     .object({
       arrearsReceived: rupees,
@@ -647,7 +647,7 @@ const capitalGainsHead = z.object({
   ay: ayLabel,
   regimeLabel: z.string().min(1).default("individual"),
   transactions: z.array(cgTransaction).min(1).max(10_000),
-  lossBroughtForward: z.object({ shortTerm: rupees.default(0), longTerm: rupees.default(0) }).prefault({}),
+  lossBroughtForward: z.object({ shortTerm: rupees.default(0), longTerm: rupees.default(0) }).default({}),
   foreignAssetReporting: z.boolean().default(false),
 });
 
@@ -661,7 +661,7 @@ const incomeHeadsSchema = z
     otherSources: rupees.default(0),
     agricultural: rupees.default(0),
   })
-  .prefault({});
+  .default({});
 
 const itrDeductions = z
   .object({
@@ -675,7 +675,7 @@ const itrDeductions = z
     nopNorm: rupees.default(0),
     otherDeductions: rupees.default(0),
   })
-  .prefault({});
+  .default({});
 
 const lossSetOffSchema = z
   .object({
@@ -684,7 +684,7 @@ const lossSetOffSchema = z
     cglBroughtFwd: rupees.default(0),
     cglSetOff: rupees.default(0),
   })
-  .prefault({});
+  .default({});
 
 const itrInput = z.object({
   kind: z.literal("itr"),
@@ -701,9 +701,9 @@ const itrInput = z.object({
       metro: z.boolean().default(false),
       actualRent: rupees.default(0),
     })
-    .prefault({}),
+    .default({}),
   losses: lossSetOffSchema,
-  scheduleAi: z.object({ interestPaid: rupees.default(0), interestReceived: rupees.default(0) }).prefault({}),
+  scheduleAi: z.object({ interestPaid: rupees.default(0), interestReceived: rupees.default(0) }).default({}),
   prepaidTax: z
     .object({
       tds: rupees.default(0),
@@ -712,9 +712,9 @@ const itrInput = z.object({
       selfAssessment: rupees.default(0),
       demands: rupees.default(0),
     })
-    .prefault({}),
+    .default({}),
   formType: z.enum(["ITR-1", "ITR-2", "ITR-3", "ITR-4", "ITR-5", "ITR-6", "ITR-7"]).default("ITR-1"),
-  surcharges: z.object({ hvilag: z.boolean().default(false), healthcare: z.boolean().default(false) }).prefault({}),
+  surcharges: z.object({ hvilag: z.boolean().default(false), healthcare: z.boolean().default(false) }).default({}),
 });
 
 const advanceTaxDeductions = z
@@ -731,7 +731,7 @@ const advanceTaxDeductions = z
     section80TTB: rupees.default(0),
     otherDeductions: rupees.default(0),
   })
-  .prefault({});
+  .default({});
 
 const advanceTaxInput = z.object({
   kind: z.literal("advance-tax"),
@@ -749,7 +749,7 @@ const advanceTaxInput = z.object({
   incomeByInstalment: z.array(z.object({ dueDate: date, incomeUpToDate: rupees })).optional(),
   prepaidTax: z
     .object({ advanceTaxPaid: rupees.default(0), tds: rupees.default(0), tcs: rupees.default(0) })
-    .prefault({}),
+    .default({}),
   delayedFilingDays: z.number().int().min(0).default(0),
   liabilityExceedsThreshold: z.boolean().default(true),
   computeRegimeComparison: z.boolean().default(true),
@@ -1152,10 +1152,10 @@ const itrSchedules = z.object({
   kind: z.literal("itr-schedules"),
   formType: z.enum(["ITR-3", "ITR-4", "ITR-5", "ITR-6", "ITR-7"]),
   assessmentYear: ayLabel,
-  general: z.record(z.string(), z.unknown()).prefault({}),
-  schedules: z.record(z.string(), itrScheduleBlock).prefault({}),
-  income: z.record(z.string(), rupees).prefault({}),
-  tax: z.record(z.string(), rupees).prefault({}),
+  general: z.record(z.string(), z.unknown()).default({}),
+  schedules: z.record(z.string(), itrScheduleBlock).default({}),
+  income: z.record(z.string(), rupees).default({}),
+  tax: z.record(z.string(), rupees).default({}),
 });
 
 const form3cd = z.object({

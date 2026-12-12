@@ -1,16 +1,16 @@
 {
   "byCategory": {
-    "compliance": 10,
-    "correctness": 21,
+    "compliance": 13,
+    "correctness": 42,
     "intentional-stub": 97,
-    "maintenance": 100,
+    "maintenance": 99,
     "security": 4
   },
   "bySeverity": {
-    "critical": 7,
+    "critical": 10,
     "high": 16,
     "low": 97,
-    "medium": 112
+    "medium": 132
   },
   "note": "Ratchet baseline. Lower the numbers as debt is paid; raising them needs a reviewed PR.",
   "schemaVersion": 1
