@@ -31,13 +31,11 @@ export default async function CaSourcesPage() {
 
   return (
     <div>
-      <SkipLink>Skip to main content</SkipLink>
       <PageHeader
         title="CA Sources"
         description="Ingest a client's source systems into a canonical, traceable document set. Save a mapping profile once — “column X means canonical field Y” — and reuse it on every repeat sync, deduping by identity rather than row index."
       />
-      <section id="main-content">
-        <div className="mt-6">
+      <div className="mt-6">
         <CaSourcesWorkspace initialSources={sources} kinds={CA_SOURCE_KINDS} engagements={engagements} />
       </div>
     </div>

@@ -146,8 +146,8 @@ export async function startTrial(
 
     return {
       success: true,
-      trialUrl: session.url,
-      trialEndsAt: session.trialEndsAt,
+      trialUrl: session.url ?? '',
+      trialEndsAt: session.trialEndsAt ?? '',
       error: undefined,
     };
   } catch (error: any) {
@@ -264,5 +264,3 @@ export async function getBetaStats(): Promise<BetaProgramStats> {
   }
 }
 
-/** Export types */
-export type { BetaFirm, BetaProgramStats };

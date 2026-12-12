@@ -10,39 +10,6 @@ import { withTenantDb } from "@/lib/server/tenant-db";
 
 export const metadata = { title: "Audit Log" };
 
-// Skip link for keyboard navigation (WCAG 2.1 AA requirement)
-const skipLinkStyle = {
-  position: "absolute",
-  top: -1000,
-  left: -1000,
-  width: 1,
-  height: 1,
-  overflow: "hidden",
-};
-
-/** Visible skip link when focused */
-function SkipLink({ children }: { children: React.ReactNode }) {
-  const [visible, setVisible] = useState(false);
-  useEffect(() => {
-    const handler = () => setVisible(true);
-    document.addEventListener("focusin", handler);
-    return () => {
-      document.removeEventListener("focusin", handler);
-    };
-  }, []);
-  return (
-    <a
-      href="#main-content"
-      style={{ ...skipLinkStyle }}
-      onFocus={() => setVisible(true)}
-      onBlur={() => setVisible(false)}
-      className="skip-link"
-    >
-      {visible ? children : <span className="sr-only">Skip to main content</span>}
-    </a>
-  );
-}
-
 const PAGE_SIZE = 50;
 
 const NULL_DATE = "0001-01-01";
@@ -161,13 +128,12 @@ export default async function AuditLogPage(props: { searchParams: Promise<AuditS
 
   return (
     <div>
-      <SkipLink>Skip to main content</SkipLink>
       <PageHeader
         title="Audit Log"
         description="Read-only audit trail of sign-ins, dataset uploads, analysis creation, insight generation, report exports, model training, scheduled report triggers, and SSO login events."
       />
 
-      <section id="main-content">
+      <div className="mt-6">
         <h2 className="text-h3 text-foreground mb-3">Activity Feed</h2>
         <p className="text-caption text-muted mb-4">
           The audit log records all significant workspace events. No sensitive data (passwords, API keys) is logged.

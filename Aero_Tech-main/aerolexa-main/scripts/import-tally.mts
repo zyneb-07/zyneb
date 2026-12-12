@@ -17,12 +17,11 @@
  * - Rollback/recovery strategy
  */
 
-import { PrismaClient } from "@prisma/client";
 import fs from "fs";
 import path from "path";
 import { parse } from "csv-parse/sync";
 
-const prisma = new PrismaClient();
+import { prisma } from "../lib/db";
 
 // ============================================================================
 // Tally XML Namespace Constants
@@ -79,7 +78,6 @@ export type ImportResult = {
   voucherCount: number;     // Total vouchers processed
   imported: number;         // Successfully imported
   duplicates: number;       // Skipped as duplicates
-  errors: number;           // Lines with errors
   mappingCoverage: MappingCoverage;
   reconciliation: {
     totalDebit: number;     // Total debit from Tally
@@ -90,7 +88,7 @@ export type ImportResult = {
     unmatchedCredit: number; // In Tally but not destination
   };
   skipped: Array<{ voucherId: string; reason: string }>;
-  errors: Array<{ voucherId: string; line: number; message: string }>;
+  errors: Array<{ voucherId: string; line: number; message: string }>; // Lines with errors
 };
 
 /** Single voucher import result */
@@ -370,7 +368,6 @@ export async function importFromTallyXML(
       voucherCount: 0,
       imported: 0,
       duplicates: 0,
-      errors: 0,
       mappingCoverage: { total: 0, mapped: 0, skipped: 0, coverage: 0 },
       reconciliation: {
         totalDebit: 0, totalCredit: 0, matchedDebit: 0, matchedCredit: 0,
@@ -383,7 +380,7 @@ export async function importFromTallyXML(
 
   // 2. Get existing vouchers for duplicate detection
   const existingVouchers = await prisma.engagementDeliverableVersion.findMany({
-    where: { workspaceId: organizationId },
+    where: { organizationId },
     select: { id: true, content: true },
   });
 
@@ -467,7 +464,6 @@ export async function importFromTallyXML(
     voucherCount: vouchers.length,
     imported,
     duplicates: duplicates.length,
-    errors: errorCount,
     mappingCoverage: {
       total: vouchers.length,
       mapped: imported,
@@ -506,7 +502,6 @@ export async function importFromTallyCSV(
       voucherCount: 0,
       imported: 0,
       duplicates: 0,
-      errors: 0,
       mappingCoverage: { total: 0, mapped: 0, skipped: 0, coverage: 0 },
       reconciliation: {
         totalDebit: 0, totalCredit: 0, matchedDebit: 0, matchedCredit: 0,
@@ -519,7 +514,7 @@ export async function importFromTallyCSV(
 
   // 2. Get existing vouchers for duplicate detection
   const existingVouchers = await prisma.engagementDeliverableVersion.findMany({
-    where: { workspaceId: organizationId },
+    where: { organizationId },
     select: { id: true, content: true },
   });
 
@@ -602,7 +597,6 @@ export async function importFromTallyCSV(
     voucherCount: vouchers.length,
     imported,
     duplicates: duplicates.length,
-    errors: errorCount,
     mappingCoverage: {
       total: vouchers.length,
       mapped: imported,
@@ -679,12 +673,13 @@ async function main() {
   const args = process.argv.slice(2);
   const filePath = args[0];
   const organizationId = args[1] || "test-org-123";
-  const fileExt = path.extname(filePath).toLowerCase();
 
   if (!filePath) {
     console.error("Usage: npx tsx scripts/import-tally.mts <path-to-tally-file> [organizationId]");
     process.exit(1);
+    return; // satisfy tsc: process.exit is typed as never, but keep the guard explicit
   }
+  const fileExt = path.extname(filePath).toLowerCase();
 
   console.log(`📥 Starting Tally Import`);
   console.log(`   File: ${filePath}`);
@@ -714,7 +709,7 @@ async function main() {
     console.log(`  ✅ Import ${result.success ? "completed" : "completed with errors"}`);
     console.log(`  📊 Vouchers: ${result.voucherCount} total, ${result.imported} imported`);
     console.log(`  📈 Coverage: ${result.mappingCoverage.coverage}%`);
-    console.log(`  💰 Financial: ₹${reconciliation.totalDebit.toLocaleString()} debit, ₹${reconciliation.totalCredit.toLocaleString()} credit`);
+    console.log(`  💰 Financial: ₹${result.reconciliation.totalDebit.toLocaleString()} debit, ₹${result.reconciliation.totalCredit.toLocaleString()} credit`);
 
     if (result.errors.length > 0) {
       console.log(`  ⚠️  ${result.errors.length} errors occurred (see above)`);
@@ -739,9 +734,6 @@ if (require.main === module) {
     process.exit(1);
   });
 }
-
-// Export for module usage
-export { importFromTallyXML, importFromTallyCSV, generateReconciliationReport, mapTallyVoucherToPrisma, detectDuplicates, parseTallyXML, parseTallyCSV };
 
 // Export for CLI usage
 // no default export needed

@@ -46,39 +46,6 @@ function todayLabel(): string {
   });
 }
 
-// Skip link for keyboard navigation (WCAG 2.1 AA requirement)
-const skipLinkStyle = {
-  position: "absolute",
-  top: -1000,
-  left: -1000,
-  width: 1,
-  height: 1,
-  overflow: "hidden",
-};
-
-/** Visible skip link when focused */
-function SkipLink({ children }: { children: React.ReactNode }) {
-  const [visible, setVisible] = useState(false);
-  useEffect(() => {
-    const handler = () => setVisible(true);
-    document.addEventListener("focusin", handler);
-    return () => {
-      document.removeEventListener("focusin", handler);
-    };
-  }, []);
-  return (
-    <a
-      href="#main-content"
-      style={{ ...skipLinkStyle }}
-      onFocus={() => setVisible(true)}
-      onBlur={() => setVisible(false)}
-      className="skip-link"
-    >
-      {visible ? children : <span className="sr-only">Skip to main content</span>}
-    </a>
-  );
-}
-
 export default async function DashboardHome() {
   const ctx = await requirePageAuth();
 
@@ -194,7 +161,6 @@ export default async function DashboardHome() {
 
   return (
     <div>
-      <SkipLink>Skip to main content</SkipLink>
       <PageHeader
         eyebrow={todayLabel()}
         title={`Welcome back, ${ctx.user.name.split(" ")[0]}`}
@@ -266,7 +232,7 @@ export default async function DashboardHome() {
           id="practice"
           eyebrow="Practice"
           title="Practice snapshot"
-          description="Client books, unfiled returns, source imports and exceptions recorded in this workspace. Grids responsive: 1 col <640px, 2 cols 640-1024px, 3+ cols 1024px+"
+          description="Client books, unfiled returns, source imports and exceptions recorded in this workspace."
           actions={
             <>
               <ButtonLink href="/books" variant="secondary" size="sm" icon={<BookOpen aria-hidden className="size-4" />}>
@@ -583,9 +549,6 @@ export default async function DashboardHome() {
               <ol
                 tabIndex={0}
                 className="thin-scroll max-h-[460px] overflow-y-auto px-2 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/60"
-    // Phase 3.2.7: focus ring meets 3:1 contrast ratio per WCAG AA; keyboard navigable
-    // Phase 3.2.7: focus ring meets 3:1 contrast ratio per WCAG AA; keyboard navigable
-    // keyboard-accessible focus ring already present from Phase 3.1; maintains contrast on focus
               >
                 {activity.map((a) => {
                   const meta = activityMeta(a.type);

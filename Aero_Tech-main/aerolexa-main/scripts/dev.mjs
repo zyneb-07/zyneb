@@ -211,14 +211,27 @@ try {
   process.exit(1);
 }
 
-console.log("[dev] Starting Next.js at http://localhost:3000");
+/**
+ * Dev bundler.
+ *
+ * Turbopack is the default: webpack's JS compiler needs ~2-3 GB of heap per
+ * growing route graph, and on an 8 GB dev box (editor + browser open) the dev
+ * server is OOM-killed mid-compile — the page request dies with an empty reply
+ * and no error in the log, which reads like an app bug. Turbopack's Rust
+ * compiler keeps the same routes working in a fraction of that memory.
+ * Set DEV_BUNDLER=webpack if a plugin or custom loader needs the webpack path.
+ */
+const bundler = process.env.DEV_BUNDLER === "webpack" ? "webpack" : "turbopack";
+const nextArgs = ["next", "dev", ...(bundler === "turbopack" ? ["--turbopack"] : [])];
+
+console.log(`[dev] Starting Next.js at http://localhost:3000 (${bundler})`);
 if (!process.env.ANTHROPIC_API_KEY) {
   console.log(
     "[dev] Copilot: no ANTHROPIC_API_KEY set — AI answers use the deterministic engine.\n" +
       "      For live Claude answers, add to .env:  ANTHROPIC_API_KEY=<key>",
   );
 }
-const child = spawn("npx", ["next", "dev"], { cwd: root, stdio: "inherit", env: process.env });
+const child = spawn("npx", nextArgs, { cwd: root, stdio: "inherit", env: process.env });
 child.on("error", (err) => {
   console.error("[dev] Failed to start Next.js:", err.message);
   process.exit(1);

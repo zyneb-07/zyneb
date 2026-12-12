@@ -79,15 +79,16 @@ export function generateInsights(slabs: { label: string; value: number; period: 
 
   // Outliers: values more than 1.5 * IQR from the quartiles
   const sorted = [...values].sort((a, b) => a - b);
-  const q1 = sorted[Math.floor(sorted.length * 0.25)];
-  const q3 = sorted[Math.floor(sorted.length * 0.75)];
+  const q1 = sorted[Math.floor(sorted.length * 0.25)] ?? 0;
+  const q3 = sorted[Math.floor(sorted.length * 0.75)] ?? 0;
   const iqr = q3 - q1;
   const lowerBound = q1 - 1.5 * iqr;
   const upperBound = q3 + 1.5 * iqr;
 
-  const outliers = labels.filter(
-    (_, i) => values[i] < lowerBound || values[i] > upperBound,
-  );
+  const outliers = labels.filter((_, i) => {
+    const value = values[i] ?? 0;
+    return value < lowerBound || value > upperBound;
+  });
 
   const summary =
     `${slabs.length} KPIs reported — trend: ${trend}. ` +
@@ -148,5 +149,3 @@ export function workspaceReport(
 
   return { csv, insights, pdf };
 }
-
-export type { exportKpiCsv, exportLedgerCsv, generatePdfReport, generateInsights, downloadCsv, downloadPdfReport, workspaceReport };
