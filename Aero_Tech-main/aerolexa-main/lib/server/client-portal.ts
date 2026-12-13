@@ -105,19 +105,56 @@ export function sanitizeUploadFilename(name: string): string {
 }
 
 function hasMagic(ext: string, bytes: Buffer): boolean {
+  // PDF header: %PDF-
   if (ext === "pdf") return bytes.subarray(0, 5).toString("latin1") === "%PDF-";
+  // PNG: 89 50 4E 47 0D 0A 1A 0A
   if (ext === "png") {
     return bytes.length >= 8 && bytes.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
   }
+  // JPEG: FF D8 FF
   if (ext === "jpg" || ext === "jpeg") return bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+  // XLSX/DOCX: ZIP container PK header
   if (ext === "xlsx" || ext === "docx") {
     return bytes.length >= 4 && bytes.subarray(0, 4).equals(Buffer.from([0x50, 0x4b, 0x03, 0x04]));
+  }
+  // DOC (Word 97-2003): D0 CF 11 E0 A1 B1 1A E1
+  if (ext === "doc") {
+    return bytes.length >= 4 && bytes.subarray(0, 4).equals(Buffer.from([0xd0, 0xcf, 0x11, 0xe0]));
   }
   // CSV: text by definition — reject binary content rather than pretending to
   // sniff a schema.
   if (ext === "csv") return !bytes.includes(0);
   return false;
 }
+
+/** Improved error messages for unsupported file types. */
+export function getFileTypeMessage(extension: string): string {
+  const messages: Record<string, string> = {
+    pdf: "PDF document",
+    png: "PNG image",
+    jpg: "JPEG image",
+    jpeg: "JPEG image",
+    xlsx: "Excel spreadsheet (.xlsx)",
+    docx: "Word document (.docx)",
+    doc: "Word 97-2003 document (.doc)",
+    csv: "CSV file",
+  };
+  return messages[extension] ?? "file";
+}
+
+/** Validate upload filename sanitization result. */
+export function sanitizeUploadFilenameSafe(name: string): string {
+  const base = name.split(/[\\/]/).pop() ?? "";
+  const cleaned = base
+    // Remove control characters
+    .replace(/[\u0000-\u001f\u007f]/g, "")
+    // Collapse multiple spaces
+    .replace(/\s+/g, " ")
+    .trim();
+  const limited = cleaned.slice(0, 180);
+  return limited || "upload";
+}
+
 
 export interface PortalUploadCandidate {
   filename: string;
@@ -137,14 +174,14 @@ export interface PortalUploadAccepted {
  * route returns the same envelope as every other API failure.
  */
 export function validatePortalUpload(candidate: PortalUploadCandidate): PortalUploadAccepted {
-  const filename = sanitizeUploadFilename(candidate.filename);
+  const filename = sanitizeUploadFilenameSafe(candidate.filename);
   const extension = filename.split(".").pop()?.toLowerCase() ?? "";
   const expectedMime = EXTENSION_MIME[extension];
   if (!expectedMime) {
     throw new ApiError(
       400,
       "UNSUPPORTED_FILE",
-      "Upload a PDF, PNG, JPEG, CSV, XLSX or DOCX file.",
+      `Unsupported file type. Upload a ${getFileTypeMessage(extension)}.`,
     );
   }
   if (candidate.sizeBytes <= 0 || candidate.bytes.length === 0) {
