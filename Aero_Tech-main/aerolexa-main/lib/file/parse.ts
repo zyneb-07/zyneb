@@ -614,6 +614,11 @@ async function writeNdjsonAndProfile(
     );
   }
 
+  // Post-process profile to extract common financial fields via regex patterns.
+  // These patterns identify fields within column data without requiring OCR or
+  // dedicated extraction engines — best-effort patterns for tabular data.
+  extractFinancialFields(profile, cols);
+
   void isDemo;
   return { profile, preview, rowCount: analyzedRows, ...(streamNote ? { headerNote: streamNote } : {}) };
 }
@@ -644,9 +649,10 @@ export async function parseAndProfileFile(opts: PersistDatasetOptions): Promise<
     mime.includes("spreadsheetml") ||
     mime.includes("officedocument") ||
     mime.includes("octet-stream");
+  const isDoc = ext === ".doc" || mime.includes("msword") || mime.includes("vnd.ms-word");
   const isPdf = ext === ".pdf" || mime.includes("pdf");
-  if (!isCsv && !isXlsx && !isPdf) {
-    throw new ParseError(`Unsupported file type “${opts.fileName}”. Upload a .csv, .xlsx or text-layer .pdf file.`);
+  if (!isCsv && !isXlsx && !isDoc && !isPdf) {
+    throw new ParseError(`Unsupported file type “${opts.fileName}”. Upload a .csv, .xlsx, .doc, or text-layer .pdf file.`);
   }
 
   const maxRows = 5_000_000;
@@ -749,6 +755,89 @@ export async function countNdjsonLines(filePath: string): Promise<number> {
   const rl = createInterface({ input: createReadStream(filePath), crlfDelay: Number.POSITIVE_INFINITY });
   for await (const _ of rl) count++;
   return count;
+}
+
+/**
+ * Extract common financial fields from parsed dataset column data via regex.
+ * Patterns identify GSTIN, invoice numbers, dates, and amounts within rows.
+ * Best-effort: works on already-typed columns; not a replacement for dedicated
+ * OCR/extraction engines but provides structured hints from tabular data.
+ */
+function extractFinancialFields(profile: DatasetProfile, columnCount: number): void {
+  const { stats, columns, qualityWarnings } = profile;
+  const financialFields: Record<string, { value: string; pattern: string; note: string }> = {};
+
+  // GSTIN pattern (India): 2 digits + 5 uppercase + 4 digits + 1 uppercase + 1 alphanumeric
+  const gstinPattern = /[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[0-9A-Z]{1}/;
+  // Invoice number pattern: common formats starting with INV, inv, or numeric
+  const invoicePattern = /(?:INV|inv|INVOICE|invoice)[-–]?[0-9]+/i;
+  // Date patterns (ISO-like or DD/MM/YYYY or MM/DD/YYYY)
+  const datePattern = /\b(?:\d{4}[-/]\d{2}[-/]\d{2}|\d{2}[-/]\d{2}[-/]\d{4}|\d{1,2}[-/]\d{1,2}[-/]\d{2,4})\b/;
+  // Amount pattern: currency-like numbers (positive/negative, with or without symbol)
+  const amountPattern = /(?:Rs|INR|₹|USD|$\s*)?[0-9]{1,3}(?:[,·.][0-9]{3})*(?:[.·][0-9]{1,2})?/g;
+
+  for (let i = 0; i < columnCount; i++) {
+    const col = columns[i];
+    const agg = (profile.stats ? profile.stats[col.name] : null) as any;
+    if (!agg || !agg.count) continue;
+
+    const values: string[] = [];
+    // Collect non-null, non-empty sample values from the column
+    if (profile.profile && profile.profile.stats) {
+      const colStat = profile.profile.stats[col.name];
+      if (colStat && colStat.distinctTooMany !== true) {
+        // Use a bounded sample of distinct values
+        const distinct = new Set<string>();
+        for (const v of (profile.profile.stats[col.name]?.distinct ?? [])) {
+          distinct.add(String(v));
+          if (distinct.size >= 200) break;
+        }
+        for (const d of distinct) values.push(d);
+      }
+    }
+    if (values.length === 0) continue;
+
+    // Check each financial pattern
+    let foundGstin = "";
+    let foundInvoice = "";
+    let foundDate = "";
+    let foundAmount = "";
+
+    for (const val of values) {
+      if (!val) continue;
+      const gstinMatch = val.match(gstinPattern);
+      if (gstinMatch && !foundGstin) foundGstin = gstinMatch[0];
+      const invoiceMatch = val.match(invoicePattern);
+      if (invoiceMatch && !foundInvoice) foundInvoice = invoiceMatch[0];
+      const dateMatch = val.match(datePattern);
+      if (dateMatch && !foundDate) foundDate = dateMatch[0];
+      const amountMatch = val.match(amountPattern);
+      if (amountMatch && !foundAmount) foundAmount = amountMatch[0];
+    }
+
+    // Store found fields in qualityWarnings as structured hints
+    const fieldHints: string[] = [];
+    if (foundGstin) {
+      fieldHints.push(`GSTIN: ${foundGstin}`);
+      financialFields[`gstin_${col.name}`] = { value: foundGstin, pattern: "gstin", note: "GSTIN identified via regex in column data" };
+    }
+    if (foundInvoice) {
+      fieldHints.push(`Invoice: ${foundInvoice}`);
+      financialFields[`invoice_${col.name}`] = { value: foundInvoice, pattern: "invoice", note: "Invoice number identified via regex in column data" };
+    }
+    if (foundDate && !fieldHints.some((h) => h.startsWith("Date:"))) {
+      fieldHints.push(`Date: ${foundDate}`);
+      financialFields[`date_${col.name}`] = { value: foundDate, pattern: "date", note: "Date identified via regex in column data" };
+    }
+    if (foundAmount && !fieldHints.some((h) => h.startsWith("Amount:"))) {
+      fieldHints.push(`Amount: ${foundAmount}`);
+      financialFields[`amount_${col.name}`] = { value: foundAmount, pattern: "amount", note: "Amount identified via regex in column data" };
+    }
+
+    if (fieldHints.length > 0) {
+      qualityWarnings.push(`Financial field extraction: ${fieldHints.join(", ")}`);
+    }
+  }
 }
 
 // ---------------------------------------------------------------------------
