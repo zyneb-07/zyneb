@@ -498,12 +498,84 @@ model ClientPortalUpload {
   sizeBytes      Int
   storageKey     String
   sha256         String
+  contentHash    String? // SHA-256 for duplicate protection across uploads
   note           String?
   category       String             @default("client-upload")
+  /// Current version number. Every revision appends a DocumentVersion row.
+  version        Int                @default(1)
+  /// Best-effort extracted text used by document search. Never authoritative.
+  extractedText  String?
+  /// Earliest instant a routine purge may remove this document.
+  retentionUntil DateTime?
+  /// Legal hold suspends purge regardless of the retention window.
+  legalHold      Boolean            @default(false)
+  /// Soft-delete marker. The row and its audit trail stay for evidence.
+  deletedAt      DateTime?
+  /// Set only when the stored bytes were removed by a retention sweep.
+  purgedAt       DateTime?
   uploadedAt     DateTime           @default(now())
+
+  versions DocumentVersion[]
 
   @@index([engagementId, uploadedAt])
   @@index([organizationId])
+  @@index([contentHash])
+  @@index([engagementId, retentionUntil])
+  @@index([engagementId, legalHold])
+}
+
+/// Immutable snapshot of one revision of a client document. The parent
+/// ClientPortalUpload row always points at the newest revision; older revisions
+/// keep their own stored bytes and metadata so they stay retrievable.
+model DocumentVersion {
+  id             String            @id @default(cuid())
+  organizationId String
+  engagementId   String
+  documentId     String
+  document       ClientPortalUpload @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  version        Int
+  filename       String
+  mimeType       String
+  sizeBytes      Int
+  storageKey     String
+  sha256         String
+  note           String?
+  /// user id, "portal:<tokenId>" or "system".
+  uploadedById   String?
+  createdAt      DateTime          @default(now())
+
+  @@unique([documentId, version])
+  @@index([engagementId, createdAt])
+  @@index([organizationId, engagementId])
+}
+
+/// Append-only document-processing audit trail. Every receipt, scan, version,
+/// retention change, download and purge writes one row. Rows are never updated
+/// or deleted, and each row carries the hash of the previous row for the same
+/// engagement so a removed or edited row is detectable.
+model DocumentAuditEvent {
+  id             String   @id @default(cuid())
+  organizationId String
+  engagementId   String?
+  documentId     String?
+  /// user id, "portal:<tokenId>", "client:<accountId>" or "system".
+  actorId        String?
+  /// RECEIVED | MALWARE_BLOCKED | SCANNED_CLEAN | SCAN_UNAVAILABLE | DUPLICATE
+  /// | VERSION_CREATED | VERSION_RESTORED | RETENTION_SET | LEGAL_HOLD_SET
+  /// | LEGAL_HOLD_RELEASED | DOWNLOADED | PURGED | PURGE_FAILED | TEXT_EXTRACTED
+  action         String
+  /// success | blocked | failed.
+  outcome        String   @default("success")
+  /// JSON object with the facts of the event (no document content).
+  detail         String   @default("{}")
+  contentHash    String?
+  previousHash   String?
+  entryHash      String
+  createdAt      DateTime @default(now())
+
+  @@index([organizationId, engagementId, createdAt])
+  @@index([documentId, createdAt])
+  @@index([action, createdAt])
 }
 
 /// Per-client registration profile that drives the statutory compliance
@@ -1428,6 +1500,7 @@ model Dataset {
   filePath   String? // raw uploaded file on disk
   ndjsonPath String // normalized row-stream
   error      String?
+  contentHash String? // SHA-256 of raw file bytes — duplicate protection (workspace-scoped)
 
   profile            String? // JSON DatasetProfile
   columns            String // JSON ColumnDef[]

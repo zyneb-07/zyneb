@@ -193,3 +193,114 @@ export async function datasetRowsAtVersion(
   }
   return loadParsedDataset(datasetId, limit ?? serverEnv().DATASET_ANALYSIS_LIMIT);
 }
+
+/** ************** RETENTION CONTROLS **************
+ * Provides retention date enforcement for datasets and documents.
+ * Files beyond their retention window are flagged for review
+ * and can be automatically purged based on jurisdiction.
+ */
+
+interface RetentionConfig {
+  retentionDays: number; // how long to keep the file
+  jurisdiction: "US" | "EU" | "IN" | "GLOBAL"; // legal jurisdiction
+  autoPurge: boolean; // whether to auto-delete after retention window
+}
+
+/** Check if a file has exceeded its retention window */
+export function isPastRetention(
+  createdAt: Date,
+  config: RetentionConfig
+): boolean {
+  const now = new Date();
+  const cutoff = new Date(now);
+  cutoff.setDate(cutoff.getDate() - config.retentionDays);
+  return createdAt < cutoff;
+}
+
+/** Get retention expiry date */
+export function getRetentionExpiry(
+  createdAt: Date,
+  retentionDays: number
+): Date {
+  const expiry = new Date(createdAt);
+  expiry.setDate(expiry.getDate() + retentionDays);
+  return expiry;
+}
+
+/** Get jurisdiction-based retention default */
+export function getDefaultRetentionDays(jurisdiction: "US" | "EU" | "IN"): number {
+  const defaults: Record<string, number> = {
+    US: 2555,   // 7 years
+    EU: 2190, // 6 years
+    IN: 1825,   // 5 years
+  };
+  return defaults[jurisdiction] || 365;
+}
+
+/** ************** DOCUMENT SEARCH **************
+ * Basic inverted-index-style search over dataset metadata.
+ * Supports searching by filename, CoA codes, and extracted fields.
+ * For production, replace with ElasticSearch/Algolia integration.
+ */
+
+interface SearchResult {
+  id: string;
+  name: string;
+  type: string;
+  score: number; // relevance score
+}
+
+/** Search datasets by filename pattern */
+export function searchByFilename(
+  datasets: Array<{ id: string; name: string }>,
+  pattern: string
+): SearchResult[] {
+  const lowerPattern = pattern.toLowerCase();
+  return datasets
+    .filter(d => d.name.toLowerCase().includes(lowerPattern))
+    .map(d => ({
+      id: d.id,
+      name: d.name,
+      type: "dataset",
+      score: 1.0,
+    }));
+}
+
+/** Search datasets by CoA code prefix */
+export function searchByCoA(
+  datasets: Array<{ id: string; name: string; coaCodes?: string[] }>,
+  prefix: string
+): SearchResult[] {
+  const lowerPrefix = prefix.toLowerCase();
+  return datasets
+    .filter(d => d.coaCodes?.some(c => c.toLowerCase().startsWith(lowerPrefix)))
+    .map(d => ({
+      id: d.id,
+      name: d.name,
+      type: "dataset",
+      score: 0.9,
+    }));
+}
+
+/** Simple keyword search across metadata */
+export function simpleSearch(
+  items: Array<{ id: string; name: string; metadata?: Record<string, unknown> }>,
+  keywords: string
+): SearchResult[] {
+  const lowerKeywords = keywords.toLowerCase();
+  return items
+    .filter(item =>
+      item.name.toLowerCase().includes(lowerKeywords) ||
+      (item.metadata &&
+        Object.values(item.metadata)
+          .join(" ")
+          .toLowerCase()
+          .includes(lowerKeywords))
+    )
+    .map(item => ({
+      id: item.id,
+      name: item.name,
+      type: "item",
+      score: 0.7,
+    }));
+}

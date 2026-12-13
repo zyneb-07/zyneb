@@ -320,3 +320,16 @@ export function logStorageConfig(): void {
     JSON.stringify({ level: "info", msg: "storage configured", driver: kind, detail, ts: new Date().toISOString() }),
   );
 }
+
+/** Stream-hash a File without buffering it whole in memory. */
+export async function hashFileStream(file: File): Promise<string> {
+  const { createHash } = await import("node:crypto");
+  const hash = createHash("sha256");
+  const stream = file.stream().getReader();
+  for (;;) {
+    const { done, value } = await stream.read();
+    if (done) break;
+    if (value) hash.update(value);
+  }
+  return hash.digest("hex");
+}

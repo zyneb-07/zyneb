@@ -99,6 +99,16 @@ const serverSchemaBase = z.object({
     .min(1024)
     .max(500 * 1024 * 1024)
     .default(100 * 1024 * 1024),
+  /** Run ClamAV on every uploaded document. */
+  MALWARE_SCAN_ENABLED: bool(true),
+  /**
+   * Refuse an upload when ClamAV is unavailable. Default false: the file is
+   * accepted and the audit trail records SCAN_UNAVAILABLE, so a deployment
+   * without the ClamAV package still works while the gap stays visible.
+   */
+  MALWARE_SCAN_REQUIRED: bool(false),
+  /** ClamAV binary name or absolute path. */
+  CLAMAV_BIN: z.string().default("clamscan"),
   /**
    * Hard cap on a JSON request body (bytes). JSON requests carry config and
    * parameters — never file uploads (those are multipart and bounded by

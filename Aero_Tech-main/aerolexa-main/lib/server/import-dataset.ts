@@ -5,6 +5,7 @@ import { prisma } from "@/lib/db";
 import { cleanupRaw, parseAndProfileFile, saveUploadToDisk } from "@/lib/file/parse";
 import { stringifyJson } from "@/lib/json";
 import { logActivity } from "@/lib/server/activity";
+import { hashFileStream } from "@/lib/server/storage";
 import { createDatasetVersion } from "@/lib/server/versioning";
 
 /**
@@ -51,12 +52,21 @@ export async function importFileAsDataset(
     throw new ApiError(400, "PROJECT_ARCHIVED", "Archived projects are read-only.");
   }
 
-  const id = randomUUID();
-  const { filePath } = await saveUploadToDisk(file as unknown as File, id);
+  // Stream-hash the file so duplicate protection does not buffer it in memory.
+  const contentHash = await hashFileStream(file as unknown as File);
+  const duplicate = await prisma.dataset.findFirst({
+    where: { workspaceId: ctx.workspace.id, contentHash },
+  });
+  if (duplicate) {
+    throw new ApiError(409, "DUPLICATE", "This document content already exists for this workspace.");
+  }
+
+  const datasetId = randomUUID();
+  const { filePath } = await saveUploadToDisk(file as unknown as File, datasetId);
 
   try {
     const parsed = await parseAndProfileFile({
-      id,
+      id: datasetId,
       filePath,
       fileName: file.name,
       mimeType: file.type,
@@ -64,7 +74,7 @@ export async function importFileAsDataset(
 
     const dataset = await prisma.dataset.create({
       data: {
-        id,
+        id: datasetId,
         workspaceId: ctx.workspace.id,
         projectId: opts.projectId,
         name: file.name
@@ -77,7 +87,8 @@ export async function importFileAsDataset(
         rowCount: parsed.rowCount,
         columnCount: parsed.columnCount,
         filePath,
-        ndjsonPath: `${id}.ndjson`,
+        ndjsonPath: `${datasetId}.ndjson`,
+        contentHash,
         profile: stringifyJson(parsed.profile),
         columns: stringifyJson(parsed.columns),
         preview: stringifyJson(parsed.preview),
@@ -113,7 +124,7 @@ export async function importFileAsDataset(
       profileWarnings: parsed.qualityWarnings,
     };
   } catch (err) {
-    cleanupRaw(id);
+    cleanupRaw(datasetId);
     throw err;
   }
 }

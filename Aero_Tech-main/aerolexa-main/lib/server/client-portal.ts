@@ -34,7 +34,12 @@ import {
 } from "@/lib/engine/compliance-calendar";
 import { serverEnv } from "@/lib/env";
 import { renderDeliverableVersion } from "@/lib/server/deliverable-render";
+import { recordDocumentAudit } from "@/lib/server/document-audit";
+import { extractSearchableText } from "@/lib/server/document-text";
+import { appendDocumentVersion } from "@/lib/server/document-versions";
 import { canManageAccess, requireEngagementRole } from "@/lib/server/engagement";
+import { retentionUntilFor } from "@/lib/server/jurisdiction";
+import { malwareScanPolicy, scanBufferForMalware } from "@/lib/server/malware-scan";
 import { readFile, saveFile } from "@/lib/server/storage";
 import { withOrganization, withTenantDb } from "@/lib/server/tenant-db";
 import type { PracticeRole } from "@/lib/types";
@@ -235,6 +240,8 @@ export interface PortalUploadView {
   sizeBytes: number;
   sha256: string;
   note: string | null;
+  /** Current version number; older revisions live in DocumentVersion. */
+  version: number;
   uploadedAt: string;
 }
 
@@ -357,6 +364,7 @@ export async function listPortalUploads(ctx: AuthContext, engagementId: string):
     sizeBytes: row.sizeBytes,
     sha256: row.sha256,
     note: row.note,
+    version: row.version,
     uploadedAt: row.uploadedAt.toISOString(),
   }));
 }
@@ -385,10 +393,23 @@ export async function readPortalUpload(
     }),
   );
   if (!row) throw new ApiError(404, "NOT_FOUND", "Upload not found.");
+  const bytes = await readFile(row.storageKey);
+
+  // Download evidence is best-effort: a failed audit write must not block the
+  // firm from reading a file it is entitled to.
+  await recordDocumentAudit({
+    organizationId: engagement.organizationId,
+    engagementId: engagement.id,
+    documentId: uploadId,
+    actorId: ctx.user.id,
+    action: "DOWNLOADED",
+    detail: { filename: row.filename, sizeBytes: bytes.length },
+  }).catch(() => undefined);
+
   return {
     filename: row.filename,
     mimeType: row.mimeType,
-    bytes: await readFile(row.storageKey),
+    bytes,
   };
 }
 
@@ -398,7 +419,7 @@ export async function readPortalUpload(
 
 export interface PortalTokenContext {
   token: TokenRow;
-  engagement: { id: string; name: string; code: string | null; organizationId: string; status: string };
+      engagement: { id: string; name: string; code: string | null; organizationId: string; status: string; jurisdiction: string };
 }
 
 function invalidLink(): ApiError {
@@ -417,7 +438,7 @@ export async function resolvePortalToken(raw: string): Promise<PortalTokenContex
     where: { tokenHash: hashPortalToken(raw) },
     include: {
       engagement: {
-        select: { id: true, name: true, code: true, organizationId: true, status: true },
+        select: { id: true, name: true, code: true, organizationId: true, status: true, jurisdiction: true },
       },
     },
   });
@@ -1170,6 +1191,59 @@ export async function savePortalUpload(
     bytes: input.bytes,
   });
 
+  const sha256 = createHash("sha256").update(input.bytes).digest("hex");
+
+  // Malware scan runs before any byte is written. An infected file is never
+  // stored; an unavailable scanner is recorded so the gap stays visible.
+  const scanPolicy = malwareScanPolicy();
+  const scan = scanPolicy.enabled ? await scanBufferForMalware(input.bytes, accepted.filename) : null;
+  if (scan?.infected) {
+    await recordDocumentAudit({
+      organizationId: token.organizationId,
+      engagementId: engagement.id,
+      actorId: `portal:${token.id}`,
+      action: "MALWARE_BLOCKED",
+      outcome: "blocked",
+      detail: { filename: accepted.filename, virusName: scan.virusName },
+      contentHash: sha256,
+    });
+    throw new ApiError(
+      400,
+      "MALWARE_DETECTED",
+      `Virus detected (${scan.virusName ?? "unknown"}). The file was rejected.`,
+    );
+  }
+  if (scan?.status === "unavailable" && scanPolicy.required) {
+    await recordDocumentAudit({
+      organizationId: token.organizationId,
+      engagementId: engagement.id,
+      actorId: `portal:${token.id}`,
+      action: "SCAN_UNAVAILABLE",
+      outcome: "blocked",
+      detail: { filename: accepted.filename, scanner: scan.rawOutput.slice(0, 300) },
+      contentHash: sha256,
+    });
+    throw new ApiError(
+      503,
+      "MALWARE_SCAN_UNAVAILABLE",
+      "The file could not be scanned and this deployment requires a scan. Try again later.",
+    );
+  }
+  if (scan) {
+    await recordDocumentAudit({
+      organizationId: token.organizationId,
+      engagementId: engagement.id,
+      actorId: `portal:${token.id}`,
+      action: scan.status === "clean" ? "SCANNED_CLEAN" : "SCAN_UNAVAILABLE",
+      detail: {
+        filename: accepted.filename,
+        status: scan.status,
+        ...(scan.status === "error" ? { scannerError: scan.rawOutput.slice(0, 300) } : {}),
+      },
+      contentHash: sha256,
+    });
+  }
+
   const requestId = input.requestId?.trim() || null;
   if (requestId) {
     const open = await withOrganization(token.organizationId, (db) =>
@@ -1181,10 +1255,16 @@ export async function savePortalUpload(
     if (!open) throw new ApiError(404, "NOT_FOUND", "That document request is no longer open.");
   }
 
-  // Content-hash duplicate protection — check if same content already uploaded
+  // Content-hash duplicate protection — check if same content already uploaded.
   const duplicate = await withOrganization(token.organizationId, (db) =>
     db.clientPortalUpload.findFirst({
-      where: { contentHash: sha256, engagementId: engagement.id },
+      where: {
+        contentHash: sha256,
+        engagementId: engagement.id,
+        deletedAt: null,
+        purgedAt: null,
+      },
+      orderBy: { uploadedAt: "desc" },
     }),
   );
   if (duplicate) {
@@ -1195,6 +1275,15 @@ export async function savePortalUpload(
         data: { status: "received", receivedAt: new Date(), fulfilledByUploadId: duplicate.id },
       }),
     );
+    await recordDocumentAudit({
+      organizationId: token.organizationId,
+      engagementId: engagement.id,
+      documentId: duplicate.id,
+      actorId: `portal:${token.id}`,
+      action: "DUPLICATE",
+      detail: { filename: accepted.filename, existingVersion: duplicate.version },
+      contentHash: sha256,
+    });
     return {
       id: duplicate.id,
       filename: duplicate.filename,
@@ -1202,30 +1291,94 @@ export async function savePortalUpload(
       sizeBytes: duplicate.sizeBytes,
       sha256: duplicate.sha256,
       note: duplicate.note,
+      version: duplicate.version,
       uploadedAt: duplicate.uploadedAt.toISOString(),
       fulfilledRequestId: input.requestId,
     };
   }
 
+  // A different file with the same name is a new revision of that document,
+  // not a second document. Earlier bytes stay retrievable in DocumentVersion.
+  const existing = await withOrganization(token.organizationId, (db) =>
+    db.clientPortalUpload.findFirst({
+      where: {
+        engagementId: engagement.id,
+        filename: accepted.filename,
+        deletedAt: null,
+        purgedAt: null,
+      },
+      orderBy: { version: "desc" },
+    }),
+  );
+
+  const note = input.note?.trim().slice(0, 1000) || null;
+  const uploadedAt = new Date();
+  const retentionUntil = retentionUntilFor(engagement.jurisdiction, uploadedAt);
+  const extraction = await extractSearchableText({
+    bytes: input.bytes,
+    filename: accepted.filename,
+    mimeType: accepted.mimeType,
+  });
+
   const key = `portal/${token.organizationId}/${engagement.id}/${Date.now()}-${sha256.slice(0, 12)}.${accepted.extension}`;
   await saveFile(key, input.bytes);
 
-  const note = input.note?.trim().slice(0, 1000) || null;
+  const version = existing ? existing.version + 1 : 1;
   const row = await withOrganization(token.organizationId, (db) =>
     db.$transaction(async (tx) => {
-      const upload = await tx.clientPortalUpload.create({
+      const upload = existing
+        ? await tx.clientPortalUpload.update({
+            where: { id: existing.id },
+            data: {
+              tokenId: token.id,
+              filename: accepted.filename,
+              mimeType: accepted.mimeType,
+              sizeBytes: input.bytes.length,
+              storageKey: key,
+              sha256,
+              contentHash: sha256,
+              note,
+              version,
+              extractedText: extraction.text || null,
+              retentionUntil: existing.retentionUntil ?? retentionUntil,
+              uploadedAt,
+            },
+          })
+        : await tx.clientPortalUpload.create({
+            data: {
+              organizationId: token.organizationId,
+              engagementId: engagement.id,
+              tokenId: token.id,
+              filename: accepted.filename,
+              mimeType: accepted.mimeType,
+              sizeBytes: input.bytes.length,
+              storageKey: key,
+              sha256,
+              contentHash: sha256, // Enable duplicate protection across uploads
+              note,
+              version: 1,
+              extractedText: extraction.text || null,
+              retentionUntil,
+              uploadedAt,
+            },
+          });
+
+      await tx.documentVersion.create({
         data: {
           organizationId: token.organizationId,
           engagementId: engagement.id,
-          tokenId: token.id,
+          documentId: upload.id,
+          version,
           filename: accepted.filename,
           mimeType: accepted.mimeType,
           sizeBytes: input.bytes.length,
           storageKey: key,
           sha256,
-          contentHash: sha256,  // Enable duplicate protection across uploads
+          note,
+          uploadedById: `portal:${token.id}`,
         },
       });
+
       if (requestId) {
         await tx.clientDocumentRequest.updateMany({
           where: { id: requestId, engagementId: engagement.id, status: "requested" },
@@ -1236,6 +1389,39 @@ export async function savePortalUpload(
     }),
   );
 
+  await recordDocumentAudit({
+    organizationId: token.organizationId,
+    engagementId: engagement.id,
+    documentId: row.id,
+    actorId: `portal:${token.id}`,
+    action: existing ? "VERSION_CREATED" : "RECEIVED",
+    detail: {
+      filename: row.filename,
+      sizeBytes: row.sizeBytes,
+      version,
+      retentionUntil: row.retentionUntil ? row.retentionUntil.toISOString() : null,
+      textExtraction: extraction.source,
+      textExtractionError: extraction.error,
+      requestId,
+    },
+    contentHash: sha256,
+  });
+
+  if (extraction.text) {
+    await recordDocumentAudit({
+      organizationId: token.organizationId,
+      engagementId: engagement.id,
+      documentId: row.id,
+      actorId: "system",
+      action: "TEXT_EXTRACTED",
+      detail: {
+        source: extraction.source,
+        characters: extraction.text.length,
+        truncated: extraction.truncated,
+      },
+    }).catch(() => undefined);
+  }
+
   return {
     id: row.id,
     filename: row.filename,
@@ -1243,6 +1429,7 @@ export async function savePortalUpload(
     sizeBytes: row.sizeBytes,
     sha256: row.sha256,
     note: row.note,
+    version: row.version,
     uploadedAt: row.uploadedAt.toISOString(),
     fulfilledRequestId: requestId,
   };
