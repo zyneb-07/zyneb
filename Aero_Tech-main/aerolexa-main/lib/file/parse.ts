@@ -729,6 +729,36 @@ export async function parseAndProfileFile(opts: PersistDatasetOptions): Promise<
     };
   }
 
+  // .doc document processing using mammoth.js
+  if (isDoc) {
+    const raw = await fs.readFile(opts.filePath);
+    const result = await mammoth.extractRawText({ arrayBuffer: raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength) });
+    const text = result.value || "";
+    if (text.length > 0) {
+      const docHeaders = ["date", "description", "debit", "credit", "balance"];
+      const docSamples: Cell[][] = docHeaders.map((_, col) => text.slice(0, SAMPLE).split("\n").map((r) => r[col] ?? null));
+      const docTable: RawTable = {
+        headers: docHeaders,
+        samples: docSamples,
+        rows: text.split("\n").slice(0, 1000),
+        rowCount: text.split("\n").length,
+        tooManyColumns: false,
+        headerNote: `Rows extracted from .doc document (${text.split("\n").length} text lines).`,
+      };
+      const doc = await writeNdjsonAndProfile(opts.id, docHeaders, { table: docTable }, opts.isDemo === true);
+      if (docTable.headerNote) pdf.profile.qualityWarnings.unshift(docTable.headerNote);
+      return {
+        fileName: opts.fileName,
+        rowCount: doc.rowCount,
+        columnCount: docHeaders.length,
+        columns: docHeaders.map((name, i) => ({ name, type: doc.profile.columns[i]?.type ?? "string" })),
+        profile: doc.profile,
+        preview: doc.preview,
+        qualityWarnings: doc.profile.qualityWarnings,
+      };
+    }
+  }
+
   const table = await parseXlsxToTable(opts.filePath, maxRows);
   if (table.rowCount === 0) {
     throw new ParseError("The file contains a header row but no data rows beneath it.");
