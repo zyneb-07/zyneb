@@ -12,12 +12,10 @@ import { prisma } from "@/lib/db";
 
 async function createTestUser() {
   const suffix = Math.random().toString(36).substring(2, 12);
-  const user = await prisma.user.create({
-    data: {
-      email: `test-${suffix}@example.com`,
-      name: "Test User",
-      passwordHash: "hashed_password",
-    },
+  const user = await prisma.user.upsert({
+    where: { email: `test-${suffix}@example.com` },
+    update: {},
+    create: { email: `test-${suffix}@example.com`, name: "Test User", passwordHash: "hashed_password" },
   });
   return user.id;
 }

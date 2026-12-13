@@ -14,10 +14,15 @@ beforeAll(async () => {
   // Activity rows have a required Workspace FK; seed the workspace the
   // fixtures below reference so inserts resolve (and stays idempotent across
   // repeated runs against the same dev database).
+  const testUser = await prisma.user.upsert({
+    where: { email: "test@example.com" },
+    update: {},
+    create: { email: "test@example.com", name: "Test User", passwordHash: "hashed_password" },
+  });
   await prisma.workspace.upsert({
     where: { id: "test-workspace" },
     update: {},
-    create: { id: "test-workspace", name: "Test Workspace" },
+    create: { id: "test-workspace", name: "Test Workspace", user: { connect: { id: testUser.id } } },
   });
 });
 
