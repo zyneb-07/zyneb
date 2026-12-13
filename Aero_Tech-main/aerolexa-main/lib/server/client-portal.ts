@@ -1144,7 +1144,32 @@ export async function savePortalUpload(
     if (!open) throw new ApiError(404, "NOT_FOUND", "That document request is no longer open.");
   }
 
-  const sha256 = createHash("sha256").update(input.bytes).digest("hex");
+  // Content-hash duplicate protection — check if same content already uploaded
+  const duplicate = await withOrganization(token.organizationId, (db) =>
+    db.clientPortalUpload.findFirst({
+      where: { contentHash: sha256, engagementId: engagement.id },
+    }),
+  );
+  if (duplicate) {
+    // Already ingested — still save audit entry and return the existing record.
+    await withOrganization(token.organizationId, (db) =>
+      db.clientDocumentRequest.updateMany({
+        where: { id: input.requestId?.trim() || null, engagementId: engagement.id, status: "requested" },
+        data: { status: "received", receivedAt: new Date(), fulfilledByUploadId: duplicate.id },
+      }),
+    );
+    return {
+      id: duplicate.id,
+      filename: duplicate.filename,
+      mimeType: duplicate.mimeType,
+      sizeBytes: duplicate.sizeBytes,
+      sha256: duplicate.sha256,
+      note: duplicate.note,
+      uploadedAt: duplicate.uploadedAt.toISOString(),
+      fulfilledRequestId: input.requestId,
+    };
+  }
+
   const key = `portal/${token.organizationId}/${engagement.id}/${Date.now()}-${sha256.slice(0, 12)}.${accepted.extension}`;
   await saveFile(key, input.bytes);
 
@@ -1161,7 +1186,7 @@ export async function savePortalUpload(
           sizeBytes: input.bytes.length,
           storageKey: key,
           sha256,
-          note,
+          contentHash: sha256,  // Enable duplicate protection across uploads
         },
       });
       if (requestId) {
