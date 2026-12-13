@@ -82,10 +82,11 @@ export async function documentRetentionOverview(
     take: 2000,
   });
   const rows = documents.map(toRow);
-  const floor = retentionUntilFor(engagement.jurisdiction, new Date());
+  const jurisdiction = engagement.jurisdiction ?? "IN";
+  const floor = retentionUntilFor(jurisdiction, new Date());
   return {
     engagementId: engagement.id,
-    jurisdiction: engagement.jurisdiction,
+    jurisdiction,
     retentionFloorDays: Math.max(0, Math.round((floor.getTime() - Date.now()) / 86_400_000)),
     counts: {
       total: rows.length,

@@ -36,7 +36,7 @@ export function parseClamScanOutput(exitCode: number | null, output: string): Ma
     return {
       status: "infected",
       infected: true,
-      virusName: found ? found[1].trim() : "unknown virus",
+      virusName: found?.[1]?.trim() || "unknown virus",
       exitCode,
       rawOutput: text,
     };

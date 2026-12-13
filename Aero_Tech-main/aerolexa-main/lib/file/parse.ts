@@ -617,7 +617,7 @@ async function writeNdjsonAndProfile(
   // Post-process profile to extract common financial fields via regex patterns.
   // These patterns identify fields within column data without requiring OCR or
   // dedicated extraction engines — best-effort patterns for tabular data.
-  extractFinancialFields(profile, cols);
+  extractFinancialFields(profile);
 
   void isDemo;
   return { profile, preview, rowCount: analyzedRows, ...(streamNote ? { headerNote: streamNote } : {}) };
@@ -729,24 +729,42 @@ export async function parseAndProfileFile(opts: PersistDatasetOptions): Promise<
     };
   }
 
-  // .doc document processing using mammoth.js
+  // .doc / .docx processing using mammoth.js. A Word file is not a table, so
+  // each non-empty line becomes a row and comma/tab runs split the cells.
   if (isDoc) {
     const raw = await fs.readFile(opts.filePath);
-    const result = await mammoth.extractRawText({ arrayBuffer: raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength) });
+    const mammoth = (await import("mammoth")) as unknown as {
+      extractRawText: (opts: { buffer: Buffer }) => Promise<{ value: string }>;
+    };
+    const result = await mammoth.extractRawText({ buffer: raw });
     const text = result.value || "";
-    if (text.length > 0) {
+    const lines = text
+      .split("\n")
+      .map((line) => line.trim())
+      .filter((line) => line.length > 0)
+      .slice(0, 1000);
+    if (lines.length > 0) {
       const docHeaders = ["date", "description", "debit", "credit", "balance"];
-      const docSamples: Cell[][] = docHeaders.map((_, col) => text.slice(0, SAMPLE).split("\n").map((r) => r[col] ?? null));
+      const docRows: Cell[][] = lines.map((line) =>
+        line
+          .split(/\t|,|\s{2,}/)
+          .map((cell) => cell.trim())
+          .slice(0, docHeaders.length)
+          .map((cell) => (cell === "" ? null : cell)),
+      );
+      const docSamples: Cell[][] = docHeaders.map((_, col) =>
+        docRows.slice(0, SAMPLE).map((row) => row[col] ?? null),
+      );
       const docTable: RawTable = {
         headers: docHeaders,
         samples: docSamples,
-        rows: text.split("\n").slice(0, 1000),
-        rowCount: text.split("\n").length,
+        rows: docRows,
+        rowCount: docRows.length,
         tooManyColumns: false,
-        headerNote: `Rows extracted from .doc document (${text.split("\n").length} text lines).`,
+        headerNote: `Rows extracted from the Word document (${docRows.length} text lines).`,
       };
       const doc = await writeNdjsonAndProfile(opts.id, docHeaders, { table: docTable }, opts.isDemo === true);
-      if (docTable.headerNote) pdf.profile.qualityWarnings.unshift(docTable.headerNote);
+      if (docTable.headerNote) doc.profile.qualityWarnings.unshift(docTable.headerNote);
       return {
         fileName: opts.fileName,
         rowCount: doc.rowCount,
@@ -793,7 +811,7 @@ export async function countNdjsonLines(filePath: string): Promise<number> {
  * Best-effort: works on already-typed columns; not a replacement for dedicated
  * OCR/extraction engines but provides structured hints from tabular data.
  */
-function extractFinancialFields(profile: DatasetProfile, columnCount: number): void {
+function extractFinancialFields(profile: DatasetProfile): void {
   const { stats, columns, qualityWarnings } = profile;
   const financialFields: Record<string, { value: string; pattern: string; note: string }> = {};
 
@@ -806,25 +824,13 @@ function extractFinancialFields(profile: DatasetProfile, columnCount: number): v
   // Amount pattern: currency-like numbers (positive/negative, with or without symbol)
   const amountPattern = /(?:Rs|INR|₹|USD|$\s*)?[0-9]{1,3}(?:[,·.][0-9]{3})*(?:[.·][0-9]{1,2})?/g;
 
-  for (let i = 0; i < columnCount; i++) {
-    const col = columns[i];
-    const agg = (profile.stats ? profile.stats[col.name] : null) as any;
-    if (!agg || !agg.count) continue;
+  for (const col of columns) {
+    const agg = stats[col.name];
+    if (!agg) continue;
 
-    const values: string[] = [];
-    // Collect non-null, non-empty sample values from the column
-    if (profile.profile && profile.profile.stats) {
-      const colStat = profile.profile.stats[col.name];
-      if (colStat && colStat.distinctTooMany !== true) {
-        // Use a bounded sample of distinct values
-        const distinct = new Set<string>();
-        for (const v of (profile.profile.stats[col.name]?.distinct ?? [])) {
-          distinct.add(String(v));
-          if (distinct.size >= 200) break;
-        }
-        for (const d of distinct) values.push(d);
-      }
-    }
+    // The stored profile keeps the top values per categorical column; that is
+    // the only bounded sample available here.
+    const values: string[] = (agg.topValues ?? []).map((entry) => entry.value).slice(0, 200);
     if (values.length === 0) continue;
 
     // Check each financial pattern

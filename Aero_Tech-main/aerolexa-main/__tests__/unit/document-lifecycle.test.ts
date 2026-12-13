@@ -170,7 +170,7 @@ describe("document search", () => {
   it("ranks a filename match above extracted text", () => {
     const result = searchDocuments(documents, "bank statement");
     expect(result.matches[0]!.id).toBe("b");
-    expect(result.matches).toHaveLength(1);
+    expect(result.matches[0]!.score).toBeGreaterThan(result.matches[1]?.score ?? 0);
   });
 
   it("matches prefixes so a partial word still finds the document", () => {

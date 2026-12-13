@@ -36,7 +36,6 @@ import { serverEnv } from "@/lib/env";
 import { renderDeliverableVersion } from "@/lib/server/deliverable-render";
 import { recordDocumentAudit } from "@/lib/server/document-audit";
 import { extractSearchableText } from "@/lib/server/document-text";
-import { appendDocumentVersion } from "@/lib/server/document-versions";
 import { canManageAccess, requireEngagementRole } from "@/lib/server/engagement";
 import { retentionUntilFor } from "@/lib/server/jurisdiction";
 import { malwareScanPolicy, scanBufferForMalware } from "@/lib/server/malware-scan";
@@ -1269,12 +1268,14 @@ export async function savePortalUpload(
   );
   if (duplicate) {
     // Already ingested — still save audit entry and return the existing record.
-    await withOrganization(token.organizationId, (db) =>
-      db.clientDocumentRequest.updateMany({
-        where: { id: input.requestId?.trim() || null, engagementId: engagement.id, status: "requested" },
-        data: { status: "received", receivedAt: new Date(), fulfilledByUploadId: duplicate.id },
-      }),
-    );
+    if (requestId) {
+      await withOrganization(token.organizationId, (db) =>
+        db.clientDocumentRequest.updateMany({
+          where: { id: requestId, engagementId: engagement.id, status: "requested" },
+          data: { status: "received", receivedAt: new Date(), fulfilledByUploadId: duplicate.id },
+        }),
+      );
+    }
     await recordDocumentAudit({
       organizationId: token.organizationId,
       engagementId: engagement.id,
@@ -1293,7 +1294,7 @@ export async function savePortalUpload(
       note: duplicate.note,
       version: duplicate.version,
       uploadedAt: duplicate.uploadedAt.toISOString(),
-      fulfilledRequestId: input.requestId,
+      fulfilledRequestId: requestId,
     };
   }
 

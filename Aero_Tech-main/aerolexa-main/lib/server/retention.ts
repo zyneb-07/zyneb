@@ -254,6 +254,20 @@ export async function runScheduledDisposal(
     }
   }
 
+  // Client-document retention is its own sweep: every document carries its own
+  // window and legal hold, so it cannot be expressed as one deleteMany. It is
+  // still part of the same daily disposal job, and a dry run only counts.
+  try {
+    const { runDocumentRetentionSweep } = await import("@/lib/server/document-retention");
+    const docs = await runDocumentRetentionSweep(now, { dryRun });
+    deleted["document-retention"] = dryRun ? docs.due : docs.purged;
+    if (docs.failed > 0) {
+      failures.push({ id: "document-retention", error: `${docs.failed} document(s) could not be purged.` });
+    }
+  } catch (err) {
+    failures.push({ id: "document-retention", error: err instanceof Error ? err.message : String(err) });
+  }
+
   return {
     ranAt: now.toISOString(),
     deleted,
