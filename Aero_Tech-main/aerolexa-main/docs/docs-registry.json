@@ -84,6 +84,30 @@
       "evidence": null,
       "lastReviewed": "2026-11-23",
       "owner": "platform-architecture",
+      "path": "docs/architecture/README.md",
+      "reviewIntervalDays": 180,
+      "status": "current"
+    },
+    {
+      "evidence": null,
+      "lastReviewed": "2026-11-23",
+      "owner": "platform-architecture",
+      "path": "docs/architecture/app-structure.md",
+      "reviewIntervalDays": 180,
+      "status": "current"
+    },
+    {
+      "evidence": null,
+      "lastReviewed": "2026-11-23",
+      "owner": "platform-architecture",
+      "path": "docs/architecture/control-flow.md",
+      "reviewIntervalDays": 180,
+      "status": "current"
+    },
+    {
+      "evidence": null,
+      "lastReviewed": "2026-11-23",
+      "owner": "platform-architecture",
       "path": "docs/architecture/import-graph.md",
       "reviewIntervalDays": 180,
       "status": "current"
@@ -339,6 +363,22 @@
     {
       "evidence": null,
       "lastReviewed": "2026-11-23",
+      "owner": "documentation",
+      "path": "docs/legal/soc2-type-i-readiness.md",
+      "reviewIntervalDays": 180,
+      "status": "current"
+    },
+    {
+      "evidence": null,
+      "lastReviewed": "2026-11-23",
+      "owner": "documentation",
+      "path": "docs/legal/subprocessors.md",
+      "reviewIntervalDays": 180,
+      "status": "current"
+    },
+    {
+      "evidence": null,
+      "lastReviewed": "2026-11-23",
       "owner": "developer-experience",
       "path": "docs/onboarding-videos/video1-script.md",
       "reviewIntervalDays": 180,
@@ -412,6 +452,22 @@
       "evidence": null,
       "lastReviewed": "2026-11-23",
       "owner": "documentation",
+      "path": "docs/phase-7-wcag-audit.md",
+      "reviewIntervalDays": 180,
+      "status": "current"
+    },
+    {
+      "evidence": null,
+      "lastReviewed": "2026-11-23",
+      "owner": "documentation",
+      "path": "docs/phase-summary.md",
+      "reviewIntervalDays": 180,
+      "status": "current"
+    },
+    {
+      "evidence": null,
+      "lastReviewed": "2026-11-23",
+      "owner": "documentation",
       "path": "docs/pilot-runbook.md",
       "reviewIntervalDays": 180,
       "status": "current"
@@ -437,6 +493,14 @@
       "lastReviewed": "2026-11-23",
       "owner": "documentation",
       "path": "docs/rls-default-on.md",
+      "reviewIntervalDays": 180,
+      "status": "current"
+    },
+    {
+      "evidence": null,
+      "lastReviewed": "2026-11-23",
+      "owner": "documentation",
+      "path": "docs/section-9-gaps.md",
       "reviewIntervalDays": 180,
       "status": "current"
     },

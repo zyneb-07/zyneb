@@ -62,7 +62,7 @@ naming each blocker). The OWASP ZAP baseline workflow lives at the repository ro
 | Auth & security                 | `lib/auth/`, `middleware.ts`, `lib/auth/guard.ts` (workspace authorization), `lib/server/members.ts` (project roles)                                                                                          |
 | Practice workflow               | `lib/server/books.ts`, `lib/server/compliance*.ts`, `lib/server/client-portal.ts`, `lib/server/practice-funnel.ts`                                                                                            |
 | Data model                      | `prisma/schema.prisma` + provider-scoped migrations (SQLite default; PostgreSQL via provider switch)                                                                                                          |
-| Docs                            | `docs/design-system.md`, `docs/security-and-data.md`, `docs/getting-started.md`, `docs/deploy-postgres.md`, `docs/quality-baseline.md`, `docs/pilot-runbook.md`                                               |
+| Docs                            | `docs/design-system.md`, `docs/security-and-data.md`, `docs/getting-started.md`, `docs/deploy-postgres.md`, `docs/quality-baseline.md`, `docs/pilot-runbook.md`; structured architecture: `docs/architecture/README.md`, `control-flow.md`, `app-structure.md` |
 
 ## Analysis engines, notebooks and ML
 

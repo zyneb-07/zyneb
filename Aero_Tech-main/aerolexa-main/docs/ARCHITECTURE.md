@@ -1,5 +1,9 @@
 # Architecture Overview — Ledgerly / Aerolexa
 
+> **Structured guides:** [Architecture docs index](architecture/README.md) ·
+> [Control flow](architecture/control-flow.md) ·
+> [App structure](architecture/app-structure.md)
+
 ## 1. Application Layout
 - **Framework:** Next.js 15 (app‑router) with TypeScript.
 - **Pages/UI:** `app/` directory contains route groups (`/(app)`), dashboards, GST filing UI, bank‑match UI, audit exports.
