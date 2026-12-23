@@ -5,7 +5,8 @@
  * POST /api/dsc/validate - validate a supplied PEM certificate before storing it
  *
  * The private key never reaches this route: only the certificate (public) is
- * validated. Revocation is not checked offline; the response says so.
+ * validated. Revocation is checked only when DSC_REVOCATION_URL is configured;
+ * otherwise the response says it was not checked.
  */
 
 import type { NextApiRequest, NextApiResponse } from "next";
@@ -13,7 +14,12 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import { ApiError, requireAuth } from "@/lib/auth/guard";
 import { dscCapability } from "@/lib/compliance/capability";
 import { legacyRoute } from "@/lib/server/app-route-adapter";
-import { buildDscStatus, dscConfigFromEnv, getDscStatus } from "@/lib/server/dsc-status";
+import {
+  applyDscRevocation,
+  buildDscStatus,
+  checkDscRevocation,
+  dscConfigFromEnv,
+} from "@/lib/server/dsc-status";
 
 
 async function handler(req: NextApiRequest, res: NextApiResponse) {
@@ -22,7 +28,10 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
     await requireAuth();
 
     if (req.method === "GET") {
-      const status = getDscStatus();
+      const config = dscConfigFromEnv();
+      const base = buildDscStatus(config);
+      const revocation = await checkDscRevocation(config);
+      const status = applyDscRevocation(base, revocation);
       return res.status(200).json({
         ok: true,
         data: status,
@@ -40,7 +49,10 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
         });
       }
 
-      const status = buildDscStatus({ ...dscConfigFromEnv(), certPem: pem });
+      const config = { ...dscConfigFromEnv(), certPem: pem };
+      const base = buildDscStatus(config);
+      const revocation = await checkDscRevocation(config);
+      const status = applyDscRevocation(base, revocation);
       return res.status(200).json({
         ok: true,
         data: status,

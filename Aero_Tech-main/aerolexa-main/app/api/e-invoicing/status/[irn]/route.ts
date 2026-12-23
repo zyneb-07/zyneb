@@ -28,9 +28,7 @@ export async function GET(_request: Request, props: { params: Promise<{ irn: str
     return ok(
       { status },
       {
-        capability: eInvoiceCapability(
-          invoice.ackNumber ? "irp-acknowledgement" : "internal-sha256-reference",
-        ),
+        capability: eInvoiceCapability(status.referenceKind ?? "internal-sha256-reference"),
       },
     );
   } catch (err) {

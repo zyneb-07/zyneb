@@ -2,16 +2,13 @@ import { z } from "zod";
 
 import { requireAuth } from "@/lib/auth/guard";
 import { prisma } from "@/lib/db";
-import {
-  buildClientComplianceCalendar,
-  ENTITY_KINDS,
-  financialYearFor,
-  type ClientComplianceProfileInput,
-  type EntityKind,
-  type GstFrequency,
-} from "@/lib/engine/compliance-calendar";
+import { buildClientComplianceCalendar } from "@/lib/engine/compliance-calendar";
 import { ok, readJsonBody, toErrorResponse } from "@/lib/server/api";
-import { queueComplianceNudge } from "@/lib/server/compliance-nudges";
+import {
+  defaultProfileSeed,
+  parseProfileSeed,
+  queueComplianceNudge,
+} from "@/lib/server/compliance-nudges";
 import { requireEngagementRole } from "@/lib/server/engagement";
 import { withTenantDb } from "@/lib/server/tenant-db";
 
@@ -27,32 +24,6 @@ const schema = z.object({
   to: z.string().trim().email(),
   horizonDays: z.number().int().min(0).max(90).optional(),
 });
-
-type ProfileSeed = Omit<ClientComplianceProfileInput, "clientId" | "clientName">;
-
-function readSeed(raw: string | undefined): ProfileSeed | null {
-  if (!raw) return null;
-  try {
-    const parsed = JSON.parse(raw) as Record<string, unknown>;
-    if (typeof parsed.financialYear !== "string") return null;
-    if (!ENTITY_KINDS.includes(parsed.entityKind as EntityKind)) return null;
-    const frequency: GstFrequency = parsed.gstFrequency === "quarterly" ? "quarterly" : "monthly";
-    return {
-      entityKind: parsed.entityKind as EntityKind,
-      financialYear: parsed.financialYear,
-      gstRegistered: Boolean(parsed.gstRegistered),
-      gstFrequency: frequency,
-      tdsDeductor: Boolean(parsed.tdsDeductor),
-      taxAuditApplicable: Boolean(parsed.taxAuditApplicable),
-      transferPricingApplicable: Boolean(parsed.transferPricingApplicable),
-      listedCompany: Boolean(parsed.listedCompany),
-      state: typeof parsed.state === "string" ? parsed.state : null,
-      employsStaff: Boolean(parsed.employsStaff),
-    };
-  } catch {
-    return null;
-  }
-}
 
 /**
  * POST — queue one compliance nudge for a client.
@@ -80,18 +51,7 @@ export async function POST(request: Request) {
         select: { profile: true },
       }),
   );
-    const seed: ProfileSeed = readSeed(stored?.profile) ?? {
-      entityKind: "company",
-      financialYear: financialYearFor(today),
-      gstRegistered: Boolean(detail.gstin),
-      gstFrequency: "monthly",
-      tdsDeductor: true,
-      taxAuditApplicable: false,
-      transferPricingApplicable: false,
-      listedCompany: false,
-      state: null,
-      employsStaff: false,
-    };
+    const seed = parseProfileSeed(stored?.profile) ?? defaultProfileSeed(today, detail.gstin);
 
     const tasks = buildClientComplianceCalendar({
       ...seed,

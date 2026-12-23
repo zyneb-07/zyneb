@@ -12,6 +12,7 @@ import * as path from "node:path";
 import { inflateRawSync, inflateSync } from "node:zlib";
 import * as XLSX from "xlsx";
 
+import { ocrPdfText } from "@/lib/engine/ocr/adapters";
 import type { ColType, SqlValue } from "@/lib/types";
 
 import type { BankStatementConfig } from "./config";
@@ -163,8 +164,9 @@ function parseBankExcel(filePath: string, config: BankStatementConfig): BankTran
  * FlateDecode-compressed, and text operators are ASCII/UTF-16 fragments in
  * `Tj` / `TJ` arrays. This parser decompresses every stream, harvests those
  * strings, then reconstructs rows by grouping tokens that start with a date.
- * Scanned statements (no text layer, image-only) are detected and reported
- * honestly — OCR is attempted as a fallback before rejecting.
+ * Scanned statements (no text layer, image-only) are passed to server OCR only
+ * when an OCR provider that can read PDFs is configured (the HTTP adapter);
+ * otherwise they are rejected honestly with an actionable message.
  *
  * Column detection reuses the shared `normalizeBankRecords` heuristics by
  * mapping the reconstructed rows through a synthetic header, so CSV / Excel
@@ -192,21 +194,17 @@ async function parseBankPdf(filePath: string, config: BankStatementConfig): Prom
       return normalizeBankRecords(records, config);
     }
   }
-  // Text layer empty or missing: attempt OCR fallback via tesseract.js
+  // Text layer empty or missing: a scanned PDF. Server OCR reads it when OCR
+  // is enabled: local tesseract renders the pages first, and the HTTP adapter
+  // sends the PDF directly. Otherwise reject honestly — never guess at a bank
+  // statement.
   try {
-    const { createWorker } = require('tesseract.js');
-    const worker = createWorker({ langs: ['eng'], oem: 3, psm: 6 });
-    await worker.load();
-    await worker.loadData();
-    const { data: ocrResult } = await worker.recognize(data);
-    await worker.terminate();
-    const ocrText = ocrResult.text || "";
-    if (ocrText.length > 0) {
+    const ocrText = await ocrPdfText(data);
+    if (ocrText) {
       const rows = pdfTextToRows(ocrText);
       if (rows.length > 0) {
         // Reuse the exact CSV normalization path: rows become records under a
         // synthetic header, then the bank-pattern auto-detection does the mapping.
-        const header: Record<string, string> = { date: "", description: "", debit: "", credit: "", balance: "" };
         const records = rows.map((r) => ({
           date: r[0] ?? "",
           description: r[1] ?? "",
@@ -214,16 +212,14 @@ async function parseBankPdf(filePath: string, config: BankStatementConfig): Prom
           credit: r[3] ?? "",
           balance: r[4] ?? "",
         }));
-        const first = records[0] ?? header;
-        void first;
         return normalizeBankRecords(records, config);
       }
     }
-  } catch (ocrError) {
-    // OCR not available or failed; fall through to error below
+  } catch {
+    // OCR not configured, unavailable or failed; fall through to the error below.
   }
   throw new ConnectorError(
-    "The PDF has no extractable text layer and OCR failed. What happened: this is a scanned statement (images only). How to fix: export the statement as CSV/Excel from your bank's portal, or run it through an OCR tool first.",
+    "The PDF has no extractable text layer and OCR did not produce readable rows. What happened: this is a scanned statement (images only). How to fix: export the statement as CSV/Excel from your bank's portal, or enable server OCR (OCR_ENABLED=true; local tesseract reads scanned PDFs, or use OCR_PROVIDER=http).",
     { status: 400, code: "BANK_PDF_NO_TEXT" },
   );
 }

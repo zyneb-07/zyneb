@@ -283,6 +283,23 @@
       "lastVerified": "2026-11-21"
     },
     {
+      "id": "assurance-checks",
+      "name": "Assurance checks",
+      "domain": "Firm operations",
+      "surface": "page",
+      "path": "/assurance",
+      "status": "beta",
+      "evidence": {
+        "test": "__tests__/unit/statement-verification.test.ts",
+        "route": "/api/ca/statement-verification",
+        "ui": "/assurance"
+      },
+      "owner": "audit-practice",
+      "since": "2026-11-21",
+      "lastVerified": "2026-11-21",
+      "notes": "Party and intercompany reconciliation, statement identities, and client document classification. Results are arithmetic on supplied rows."
+    },
+    {
       "id": "working-papers",
       "name": "Audit working papers",
       "domain": "DSC and evidence",
@@ -1139,6 +1156,18 @@
       "status": "beta"
     },
     {
+      "path": "/api/ca/document-checklist",
+      "kind": "api",
+      "featureId": "ca-compute",
+      "status": "beta"
+    },
+    {
+      "path": "/api/ca/ledger-anomaly",
+      "kind": "api",
+      "featureId": "ca-compute",
+      "status": "beta"
+    },
+    {
       "path": "/api/ca/mapping-profiles",
       "kind": "api",
       "featureId": "ca-compute",
@@ -1146,6 +1175,12 @@
     },
     {
       "path": "/api/ca/mapping-profiles/[id]",
+      "kind": "api",
+      "featureId": "ca-compute",
+      "status": "beta"
+    },
+    {
+      "path": "/api/ca/party-recon",
       "kind": "api",
       "featureId": "ca-compute",
       "status": "beta"
@@ -1187,6 +1222,12 @@
       "status": "beta"
     },
     {
+      "path": "/api/ca/statement-verification",
+      "kind": "api",
+      "featureId": "ca-compute",
+      "status": "beta"
+    },
+    {
       "path": "/api/ca/tds-credit-recon",
       "kind": "api",
       "featureId": "ca-compute",
@@ -1221,6 +1262,18 @@
       "kind": "api",
       "featureId": "client-portal",
       "status": "beta"
+    },
+    {
+      "path": "/api/coa/accounts",
+      "kind": "api",
+      "featureId": "coa",
+      "status": "internal"
+    },
+    {
+      "path": "/api/coa/accounts/[id]",
+      "kind": "api",
+      "featureId": "coa",
+      "status": "internal"
     },
     {
       "path": "/api/coa/tree",
@@ -1788,6 +1841,12 @@
     },
     {
       "path": "/api/gst/notices/link-reconciliation",
+      "kind": "api",
+      "featureId": "notices",
+      "status": "beta"
+    },
+    {
+      "path": "/api/gst/notices/sync",
       "kind": "api",
       "featureId": "notices",
       "status": "beta"
@@ -2393,6 +2452,54 @@
       "status": "beta"
     },
     {
+      "path": "/api/organization/engagements/[id]/documents",
+      "kind": "api",
+      "featureId": "firm-collaboration",
+      "status": "beta"
+    },
+    {
+      "path": "/api/organization/engagements/[id]/documents/[documentId]",
+      "kind": "api",
+      "featureId": "firm-collaboration",
+      "status": "beta"
+    },
+    {
+      "path": "/api/organization/engagements/[id]/documents/[documentId]/reprocess",
+      "kind": "api",
+      "featureId": "firm-collaboration",
+      "status": "beta"
+    },
+    {
+      "path": "/api/organization/engagements/[id]/documents/[documentId]/versions",
+      "kind": "api",
+      "featureId": "firm-collaboration",
+      "status": "beta"
+    },
+    {
+      "path": "/api/organization/engagements/[id]/documents/[documentId]/versions/[versionId]",
+      "kind": "api",
+      "featureId": "firm-collaboration",
+      "status": "beta"
+    },
+    {
+      "path": "/api/organization/engagements/[id]/documents/audit",
+      "kind": "api",
+      "featureId": "firm-collaboration",
+      "status": "beta"
+    },
+    {
+      "path": "/api/organization/engagements/[id]/documents/processing",
+      "kind": "api",
+      "featureId": "firm-collaboration",
+      "status": "beta"
+    },
+    {
+      "path": "/api/organization/engagements/[id]/documents/purge",
+      "kind": "api",
+      "featureId": "firm-collaboration",
+      "status": "beta"
+    },
+    {
       "path": "/api/organization/engagements/[id]/erasure",
       "kind": "api",
       "featureId": "firm-collaboration",
@@ -2501,6 +2608,18 @@
       "status": "beta"
     },
     {
+      "path": "/api/organization/exceptions",
+      "kind": "api",
+      "featureId": "firm-collaboration",
+      "status": "beta"
+    },
+    {
+      "path": "/api/organization/exceptions/[id]",
+      "kind": "api",
+      "featureId": "firm-collaboration",
+      "status": "beta"
+    },
+    {
       "path": "/api/organization/firm",
       "kind": "api",
       "featureId": "firm-collaboration",
@@ -2549,6 +2668,12 @@
       "status": "beta"
     },
     {
+      "path": "/api/organization/practice/expenses",
+      "kind": "api",
+      "featureId": "firm-collaboration",
+      "status": "beta"
+    },
+    {
       "path": "/api/organization/practice/invoices",
       "kind": "api",
       "featureId": "firm-collaboration",
@@ -2556,6 +2681,12 @@
     },
     {
       "path": "/api/organization/practice/invoices/[id]",
+      "kind": "api",
+      "featureId": "firm-collaboration",
+      "status": "beta"
+    },
+    {
+      "path": "/api/organization/practice/profitability",
       "kind": "api",
       "featureId": "firm-collaboration",
       "status": "beta"
@@ -2658,6 +2789,30 @@
     },
     {
       "path": "/api/portal/[token]/uploads",
+      "kind": "api",
+      "featureId": "client-portal",
+      "status": "beta"
+    },
+    {
+      "path": "/api/portal/[token]/uploads/sessions",
+      "kind": "api",
+      "featureId": "client-portal",
+      "status": "beta"
+    },
+    {
+      "path": "/api/portal/[token]/uploads/sessions/[sessionId]",
+      "kind": "api",
+      "featureId": "client-portal",
+      "status": "beta"
+    },
+    {
+      "path": "/api/portal/[token]/uploads/sessions/[sessionId]/chunks",
+      "kind": "api",
+      "featureId": "client-portal",
+      "status": "beta"
+    },
+    {
+      "path": "/api/portal/[token]/uploads/sessions/[sessionId]/complete",
       "kind": "api",
       "featureId": "client-portal",
       "status": "beta"
@@ -3165,6 +3320,12 @@
       "kind": "page",
       "featureId": "apps",
       "status": "internal"
+    },
+    {
+      "path": "/assurance",
+      "kind": "page",
+      "featureId": "assurance-checks",
+      "status": "beta"
     },
     {
       "path": "/audit",
@@ -3679,15 +3840,15 @@
   ],
   "excluded": [],
   "summary": {
-    "features": 47,
-    "pages": 92,
-    "routes": 405,
-    "mapped": 497,
+    "features": 48,
+    "pages": 93,
+    "routes": 428,
+    "mapped": 521,
     "excluded": 0,
     "unmapped": 0,
     "byStatus": {
       "live": 0,
-      "beta": 23,
+      "beta": 24,
       "simulation": 1,
       "internal": 19,
       "stub": 4,

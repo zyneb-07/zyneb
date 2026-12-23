@@ -17,6 +17,7 @@
 import "dotenv/config";
 
 import { prisma } from "../lib/db";
+import { startDocumentWorker, stopDocumentWorkerAsync } from "../lib/server/document-worker";
 import { startJobWorker, stopJobWorkerAsync } from "../lib/server/job-worker";
 import { startMailOutboxWorker, stopMailOutboxWorker } from "../lib/server/mail-outbox";
 import { maybeStartScheduler } from "../lib/server/scheduler";
@@ -34,6 +35,7 @@ process.stdout.write(
 );
 
 startJobWorker();
+startDocumentWorker();
 startMailOutboxWorker();
 maybeStartScheduler();
 
@@ -51,7 +53,7 @@ async function shutdown(signal: string): Promise<void> {
   clearInterval(heartbeat);
   stopMailOutboxWorker();
   // Stop claiming, finish the current batch, then mark the heartbeat stopped.
-  await stopJobWorkerAsync().catch(() => undefined);
+  await Promise.allSettled([stopJobWorkerAsync(), stopDocumentWorkerAsync()]);
   await stopHeartbeat().catch(() => undefined);
   await prisma.$disconnect().catch(() => undefined);
   process.stdout.write("[worker] graceful shutdown complete\n");

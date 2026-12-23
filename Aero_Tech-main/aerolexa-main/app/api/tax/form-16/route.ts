@@ -5,8 +5,11 @@
  * POST /api/tax/form-16?format=json - returns the same statement as JSON
  *
  * Accepts either a complete `statement` (employee, employer, months) or the
- * legacy `monthlyPayrollResults` rows emitted by POST /api/payroll. The PDF is
- * generated locally; no external renderer or vendor is involved.
+ * legacy `monthlyPayrollResults` rows emitted by POST /api/payroll. By default
+ * the PDF comes from the configured TRACES gateway when FORM16_TRACES_URL is
+ * set; otherwise the route renders a local working-document PDF labelled
+ * `generated-pdf`. Pass `mode=working` to force the local document or
+ * `mode=traces` to require the gateway (503 when unset).
  */
 
 import type { NextApiRequest, NextApiResponse } from "next";
@@ -21,6 +24,10 @@ import {
   renderForm16Pdf,
   type Form16StatementInput,
 } from "@/lib/server/form16-pdf";
+import {
+  form16TracesConfigured,
+  issueForm16FromTraces,
+} from "@/lib/server/form16-traces";
 
 
 const amount = z.union([z.number(), z.string()]);
@@ -99,6 +106,10 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
     if (format !== "pdf" && format !== "json") {
       return res.status(400).json({ error: "format must be pdf or json" });
     }
+    const mode = String(url.searchParams.get("mode") ?? body.mode ?? "auto").toLowerCase();
+    if (mode !== "auto" && mode !== "working" && mode !== "traces") {
+      return res.status(400).json({ error: "mode must be auto, working or traces" });
+    }
 
     let input: Form16StatementInput;
 
@@ -135,26 +146,45 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
 
     const statement = buildForm16Statement(input);
 
-    const meta = { capability: form16Capability() };
-
     if (format === "json") {
       return res.status(200).json({
         success: true,
         data: { ...statement, totals: form16Totals(statement) },
-        meta,
+        meta: {
+          capability: form16Capability(),
+          tracesConfigured: form16TracesConfigured(),
+          workingDocument: true,
+        },
       });
     }
 
-    const pdf = renderForm16Pdf(statement);
     const filename = `form16-${safeFilename(statement.employee.name)}-FY${safeFilename(statement.fy)}.pdf`;
+    const useTraces = mode !== "working" && (mode === "traces" || form16TracesConfigured());
+
+    if (useTraces) {
+      const issued = await issueForm16FromTraces(statement);
+      const meta = form16Capability("traces-certificate");
+      res.setHeader("Content-Type", "application/pdf");
+      res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+      res.setHeader("X-Ledgerly-Capability", meta.status);
+      res.setHeader("X-Ledgerly-Reference-Kind", meta.referenceKind);
+      res.setHeader("X-Ledgerly-Traces-Receipt", issued.receiptNumber);
+      return res.status(200).send(issued.pdf);
+    }
+
+    const pdf = renderForm16Pdf(statement);
+    const meta = form16Capability();
     res.setHeader("Content-Type", "application/pdf");
     res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
-    res.setHeader("X-Ledgerly-Capability", "beta");
-    res.setHeader("X-Ledgerly-Reference-Kind", "generated-pdf");
+    res.setHeader("X-Ledgerly-Capability", meta.status);
+    res.setHeader("X-Ledgerly-Reference-Kind", meta.referenceKind);
     return res.status(200).send(pdf);
   } catch (e: unknown) {
     if (e instanceof ApiError) {
-      return res.status(e.status).json({ error: e.message });
+      if (e.headers) {
+        for (const [key, value] of Object.entries(e.headers)) res.setHeader(key, value);
+      }
+      return res.status(e.status).json({ error: e.message, code: e.code });
     }
     console.error("Form 16 generation error:", e);
     return res.status(500).json({ error: "Internal server error" });

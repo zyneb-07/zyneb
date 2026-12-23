@@ -29,7 +29,16 @@ const nextConfig = {
   // runtime `import { chromium } from "playwright"` intact and removes the
   // bundling cost. It is a server-only, runtime-loaded dependency: nothing in a
   // client bundle may ever import it.
-  serverExternalPackages: ["@duckdb/duckdb-wasm", "apexcharts", "esbuild", "react-apexcharts", "playwright"],
+  serverExternalPackages: [
+    "@duckdb/duckdb-wasm",
+    "@napi-rs/canvas",
+    "apexcharts",
+    "esbuild",
+    "pdf-to-png-converter",
+    "pdfjs-dist",
+    "react-apexcharts",
+    "playwright",
+  ],
 
   experimental: {
     // optimizeCss was removed: it drives critters, which rewrites the

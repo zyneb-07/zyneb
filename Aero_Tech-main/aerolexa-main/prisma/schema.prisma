@@ -504,7 +504,13 @@ model ClientPortalUpload {
   /// Current version number. Every revision appends a DocumentVersion row.
   version        Int                @default(1)
   /// Best-effort extracted text used by document search. Never authoritative.
+  /// Filled by the background extraction job, not by the upload request.
   extractedText  String?
+  /// Background extraction state: pending | running | done | failed.
+  processingStatus   String    @default("pending")
+  processingAttempts Int       @default(0)
+  processingError    String?
+  processedAt        DateTime?
   /// Earliest instant a routine purge may remove this document.
   retentionUntil DateTime?
   /// Legal hold suspends purge regardless of the retention window.
@@ -522,6 +528,7 @@ model ClientPortalUpload {
   @@index([contentHash])
   @@index([engagementId, retentionUntil])
   @@index([engagementId, legalHold])
+  @@index([engagementId, processingStatus])
 }
 
 /// Immutable snapshot of one revision of a client document. The parent
@@ -563,6 +570,7 @@ model DocumentAuditEvent {
   /// RECEIVED | MALWARE_BLOCKED | SCANNED_CLEAN | SCAN_UNAVAILABLE | DUPLICATE
   /// | VERSION_CREATED | VERSION_RESTORED | RETENTION_SET | LEGAL_HOLD_SET
   /// | LEGAL_HOLD_RELEASED | DOWNLOADED | PURGED | PURGE_FAILED | TEXT_EXTRACTED
+  /// | REPROCESS_QUEUED
   action         String
   /// success | blocked | failed.
   outcome        String   @default("success")
@@ -576,6 +584,34 @@ model DocumentAuditEvent {
   @@index([organizationId, engagementId, createdAt])
   @@index([documentId, createdAt])
   @@index([action, createdAt])
+}
+
+/// Durable background queue for document work (text extraction, re-index).
+/// Same reliability contract as `JobQueue` (atomic claims, leases, exponential
+/// backoff, dead-letter) but scoped to an organization instead of a workspace,
+/// because client documents are organization/engagement rows.
+model DocumentJob {
+  id             String    @id @default(cuid())
+  organizationId String
+  engagementId   String
+  documentId     String
+  /// extract-text | reindex
+  kind           String    @default("extract-text")
+  /// pending | running | done | dead
+  status         String    @default("pending")
+  attempts       Int       @default(0)
+  maxAttempts    Int       @default(5)
+  runAt          DateTime  @default(now())
+  leaseUntil     DateTime?
+  lastError      String?
+  finishedAt     DateTime?
+  idempotencyKey String?   @unique
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([status, runAt])
+  @@index([engagementId, status])
+  @@index([documentId])
 }
 
 /// Per-client registration profile that drives the statutory compliance

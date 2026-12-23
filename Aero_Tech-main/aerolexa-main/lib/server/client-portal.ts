@@ -35,7 +35,7 @@ import {
 import { serverEnv } from "@/lib/env";
 import { renderDeliverableVersion } from "@/lib/server/deliverable-render";
 import { recordDocumentAudit } from "@/lib/server/document-audit";
-import { extractSearchableText } from "@/lib/server/document-text";
+import { enqueueDocumentProcessing } from "@/lib/server/document-jobs";
 import { canManageAccess, requireEngagementRole } from "@/lib/server/engagement";
 import { retentionUntilFor } from "@/lib/server/jurisdiction";
 import { malwareScanPolicy, scanBufferForMalware } from "@/lib/server/malware-scan";
@@ -177,7 +177,11 @@ export interface PortalUploadAccepted {
  * Validate an upload before a byte is written. Throws ApiError so the public
  * route returns the same envelope as every other API failure.
  */
-export function validatePortalUpload(candidate: PortalUploadCandidate): PortalUploadAccepted {
+export function validatePortalUpload(
+  candidate: PortalUploadCandidate,
+  opts: { maxBytes?: number } = {},
+): PortalUploadAccepted {
+  const maxBytes = opts.maxBytes ?? MAX_PORTAL_UPLOAD_BYTES;
   const filename = sanitizeUploadFilenameSafe(candidate.filename);
   const extension = filename.split(".").pop()?.toLowerCase() ?? "";
   const expectedMime = EXTENSION_MIME[extension];
@@ -191,11 +195,11 @@ export function validatePortalUpload(candidate: PortalUploadCandidate): PortalUp
   if (candidate.sizeBytes <= 0 || candidate.bytes.length === 0) {
     throw new ApiError(400, "EMPTY_FILE", "The uploaded file is empty.");
   }
-  if (candidate.sizeBytes > MAX_PORTAL_UPLOAD_BYTES || candidate.bytes.length > MAX_PORTAL_UPLOAD_BYTES) {
+  if (candidate.sizeBytes > maxBytes || candidate.bytes.length > maxBytes) {
     throw new ApiError(
       413,
       "PAYLOAD_TOO_LARGE",
-      `Files must be ${Math.round(MAX_PORTAL_UPLOAD_BYTES / 1024 / 1024)} MB or smaller.`,
+      `Files must be ${Math.round(maxBytes / 1024 / 1024)} MB or smaller.`,
     );
   }
   const declared = (candidate.mimeType.toLowerCase().split(";")[0] ?? "").trim();
@@ -1180,15 +1184,20 @@ export async function savePortalUpload(
     mimeType: string;
     note?: string | null;
     requestId?: string | null;
+    /** Raised limit for an assembled chunked upload. */
+    maxBytes?: number;
   },
 ): Promise<PortalUploadResult> {
   const { token, engagement } = await resolvePortalToken(raw);
-  const accepted = validatePortalUpload({
-    filename: input.filename,
-    mimeType: input.mimeType,
-    sizeBytes: input.bytes.length,
-    bytes: input.bytes,
-  });
+  const accepted = validatePortalUpload(
+    {
+      filename: input.filename,
+      mimeType: input.mimeType,
+      sizeBytes: input.bytes.length,
+      bytes: input.bytes,
+    },
+    { maxBytes: input.maxBytes },
+  );
 
   const sha256 = createHash("sha256").update(input.bytes).digest("hex");
 
@@ -1315,11 +1324,6 @@ export async function savePortalUpload(
   const note = input.note?.trim().slice(0, 1000) || null;
   const uploadedAt = new Date();
   const retentionUntil = retentionUntilFor(engagement.jurisdiction, uploadedAt);
-  const extraction = await extractSearchableText({
-    bytes: input.bytes,
-    filename: accepted.filename,
-    mimeType: accepted.mimeType,
-  });
 
   const key = `portal/${token.organizationId}/${engagement.id}/${Date.now()}-${sha256.slice(0, 12)}.${accepted.extension}`;
   await saveFile(key, input.bytes);
@@ -1340,7 +1344,10 @@ export async function savePortalUpload(
               contentHash: sha256,
               note,
               version,
-              extractedText: extraction.text || null,
+              // Text is extracted by the background worker for this revision.
+              extractedText: null,
+              processingStatus: "pending",
+              processingError: null,
               retentionUntil: existing.retentionUntil ?? retentionUntil,
               uploadedAt,
             },
@@ -1358,7 +1365,8 @@ export async function savePortalUpload(
               contentHash: sha256, // Enable duplicate protection across uploads
               note,
               version: 1,
-              extractedText: extraction.text || null,
+              extractedText: null,
+              processingStatus: "pending",
               retentionUntil,
               uploadedAt,
             },
@@ -1401,27 +1409,20 @@ export async function savePortalUpload(
       sizeBytes: row.sizeBytes,
       version,
       retentionUntil: row.retentionUntil ? row.retentionUntil.toISOString() : null,
-      textExtraction: extraction.source,
-      textExtractionError: extraction.error,
+      processingQueued: true,
       requestId,
     },
     contentHash: sha256,
   });
 
-  if (extraction.text) {
-    await recordDocumentAudit({
-      organizationId: token.organizationId,
-      engagementId: engagement.id,
-      documentId: row.id,
-      actorId: "system",
-      action: "TEXT_EXTRACTED",
-      detail: {
-        source: extraction.source,
-        characters: extraction.text.length,
-        truncated: extraction.truncated,
-      },
-    }).catch(() => undefined);
-  }
+  // Extraction is background work: the upload response never waits for a PDF
+  // or DOCX parse, and a queue outage cannot reject a received file.
+  await enqueueDocumentProcessing({
+    organizationId: token.organizationId,
+    engagementId: engagement.id,
+    documentId: row.id,
+    version: row.version,
+  });
 
   return {
     id: row.id,

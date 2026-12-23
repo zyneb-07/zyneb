@@ -2,22 +2,26 @@
  * E-invoicing.
  *
  * The GSTN Invoice Registration Portal (IRP) signs an invoice with the filer's
- * DSC and returns an IRN. This application does not hold that key and this build
- * has no IRP submission adapter, so the value generated here is an *internal*
- * SHA-256 reference over the canonical invoice payload. It is deterministic,
- * suitable for internal tracking and deduplication, and explicitly labelled
+ * DSC and returns an IRN. This app never holds that key. When the deployment
+ * activates the IRP gateway (FILING_GATEWAY=live or simulation and
+ * FILING_CHANNEL=irp-irn), `issueEInvoice` submits the invoice through that
+ * gateway and stores its IRN/acknowledgement. A live receipt is labelled
+ * `gstn-issued`; a simulation receipt is labelled `simulated-irn`.
+ *
+ * With the default `reference` gateway (no credentials), the value generated
+ * here is an *internal* SHA-256 reference over the canonical invoice payload.
+ * It is deterministic, suitable for tracking/dedup, and explicitly labelled
  * `internal-sha256-reference`. It is never presented as a GSTN-issued IRN, and
  * no request is made to the portal.
- *
- * When an IRP adapter is added, replace `referenceKind` with `gstn-issued` and
- * store the portal's acknowledgement — the persistence and API shapes here
- * already carry both fields.
  */
 
 import { Buffer } from "node:buffer";
 
 import { ApiError, type AuthContext } from "@/lib/auth/guard";
 import { prisma } from "@/lib/db";
+import { filingChannel, filingProviderKind, resolveFilingGateway } from "@/lib/engine/filing/gateway";
+import { onceToken } from "@/lib/engine/filing/signing";
+import type { FilingReceipt, FilingSubmissionRequest } from "@/lib/engine/filing/types";
 import { calculateIRNHash, type InvoiceForIRN } from "@/lib/engine/gst-portal-integration";
 import { stringifyJson } from "@/lib/json";
 import { appendAuditEntry } from "@/lib/server/audit-chain";
@@ -95,12 +99,14 @@ export function invoiceToIrnInput(invoice: EInvoiceSourceInvoice): InvoiceForIRN
   };
 }
 
+export type EInvoiceReferenceKind = "internal-sha256-reference" | "gstn-issued" | "simulated-irn";
+
 export interface EInvoiceReference {
   irn: string;
   irnDate: string;
   ackNumber: string | null;
-  referenceKind: "internal-sha256-reference";
-  portalSubmitted: false;
+  referenceKind: EInvoiceReferenceKind;
+  portalSubmitted: boolean;
   portalConfigured: boolean;
   qrPayload: string;
   warnings: string[];
@@ -138,7 +144,9 @@ export function generateEInvoiceReference(
     "No request was sent to the GSTN IRP. Submit through the portal or an IRP adapter to obtain a GSTN IRN.",
   ];
   if (options.portalConfigured) {
-    warnings.push("IRP credentials are configured, but this build has no IRP submission adapter.");
+    warnings.push(
+      "IRP credentials are configured, but the active filing channel is not irp-irn (or the gateway is off), so no IRP submission was made.",
+    );
   }
 
   return {
@@ -160,7 +168,7 @@ export interface EInvoiceStatus {
   irnDate: string | null;
   ackNumber: string | null;
   status: "generated" | "not-generated";
-  referenceKind: "internal-sha256-reference" | null;
+  referenceKind: EInvoiceReferenceKind | null;
 }
 
 export function resolveEInvoiceStatus(invoice: EInvoiceSourceInvoice): EInvoiceStatus {
@@ -171,7 +179,51 @@ export function resolveEInvoiceStatus(invoice: EInvoiceSourceInvoice): EInvoiceS
     irnDate: invoice.irnDate ?? null,
     ackNumber: invoice.ackNumber ?? null,
     status: invoice.irn ? "generated" : "not-generated",
-    referenceKind: invoice.irn ? "internal-sha256-reference" : null,
+    // A stored IRN with a portal acknowledgement is a gateway-issued IRN; an
+    // IRN without an acknowledgement is the legacy internal reference.
+    referenceKind: invoice.irn ? (invoice.ackNumber ? "gstn-issued" : "internal-sha256-reference") : null,
+  };
+}
+
+/**
+ * Map a filing-gateway receipt to the e-invoice response shape. Pure so the
+ * live/simulation labelling can be tested without a portal or database.
+ */
+export function eInvoiceFromReceipt(
+  invoice: EInvoiceSourceInvoice,
+  receipt: FilingReceipt,
+): EInvoiceReference {
+  const live = receipt.provider === "live";
+  const irn = receipt.irn ?? "";
+  const totalAmount = toRupees(
+    invoice.taxableValue + invoice.cgstAmount + invoice.sgstAmount + invoice.igstAmount + invoice.cessAmount,
+  );
+  const qrPayload = Buffer.from(
+    JSON.stringify({
+      irn,
+      supplierGstin: invoice.supplierGstin ?? "",
+      invoiceNumber: invoice.invoiceNumber,
+      invoiceDate: invoice.invoiceDate,
+      totalAmount,
+    }),
+    "utf8",
+  ).toString("base64url");
+
+  const warnings = live
+    ? ["IRN issued by the configured IRP gateway. Verify the IRN and acknowledgement in the GST portal."]
+    : ["Simulation provider produced this IRN offline. No request was sent to the GSTN IRP."];
+
+  return {
+    irn,
+    irnDate: receipt.ackDate ?? receipt.submittedAt,
+    // Simulation receipts keep the acknowledgement out of the stored invoice so
+    // they cannot be mistaken for a portal-issued IRN in status reads.
+    ackNumber: live ? receipt.ackNumber : null,
+    referenceKind: live ? "gstn-issued" : "simulated-irn",
+    portalSubmitted: live,
+    portalConfigured: true,
+    qrPayload,
+    warnings,
   };
 }
 
@@ -201,14 +253,19 @@ export async function issueEInvoice(ctx: AuthContext, invoiceId: string): Promis
       ...resolveEInvoiceStatus(invoice),
       irn: invoice.irn,
       irnDate: invoice.irnDate ?? new Date().toISOString(),
-      referenceKind: "internal-sha256-reference",
-      portalSubmitted: false,
+      referenceKind: invoice.ackNumber ? "gstn-issued" : "internal-sha256-reference",
+      portalSubmitted: Boolean(invoice.ackNumber),
       portalConfigured: false,
       qrPayload: "",
       warnings: ["This invoice already carries an e-invoice reference."],
       persisted: true,
       alreadyGenerated: true,
     };
+  }
+
+  const providerKind = filingProviderKind();
+  if (providerKind !== "reference" && filingChannel() === "irp-irn") {
+    return submitEInvoiceViaGateway(ctx, invoice, providerKind);
   }
 
   const config = eInvoiceConfigFromEnv();
@@ -231,6 +288,76 @@ export async function issueEInvoice(ctx: AuthContext, invoiceId: string): Promis
         irn: reference.irn,
         referenceKind: reference.referenceKind,
         portalSubmitted: reference.portalSubmitted,
+      }),
+      actorId: ctx.user.id,
+    });
+  });
+
+  return {
+    ...reference,
+    invoiceId: invoice.id,
+    invoiceNumber: invoice.invoiceNumber,
+    persisted: true,
+    alreadyGenerated: false,
+  };
+}
+
+/** Submit a stored invoice through the configured IRP gateway and persist the receipt. */
+async function submitEInvoiceViaGateway(
+  ctx: AuthContext,
+  invoice: EInvoiceSourceInvoice,
+  providerKind: "live" | "simulation",
+): Promise<IssuedEInvoice> {
+  const gateway = resolveFilingGateway();
+  const request: FilingSubmissionRequest = {
+    channel: "irp-irn",
+    payload: invoiceToIrnInput(invoice),
+    token: onceToken(),
+    gstin: invoice.supplierGstin ?? undefined,
+  };
+
+  let receipt: FilingReceipt;
+  try {
+    receipt = await gateway.submit(request);
+  } catch (err) {
+    throw new ApiError(
+      502,
+      "IRP_SUBMISSION_FAILED",
+      err instanceof Error ? err.message : "IRP submission failed.",
+    );
+  }
+
+  if (receipt.status === "rejected" || receipt.status === "error" || !receipt.irn) {
+    throw new ApiError(
+      422,
+      "IRP_REJECTED",
+      receipt.portalMessage ?? `IRP did not issue an IRN (status: ${receipt.status}).`,
+    );
+  }
+
+  const reference = eInvoiceFromReceipt(invoice, receipt);
+
+  await prisma.$transaction(async (tx) => {
+    await tx.gstInvoice.update({
+      where: { id: invoice.id },
+      data: {
+        irn: reference.irn,
+        irnDate: reference.irnDate,
+        ackNumber: reference.ackNumber,
+        ackDate: receipt.ackDate,
+      },
+    });
+    await appendAuditEntry(tx, {
+      bookId: invoice.bookId,
+      entityType: "GstInvoice",
+      entityId: invoice.id,
+      action: "update",
+      fieldChanges: stringifyJson({
+        irn: reference.irn,
+        ackNumber: reference.ackNumber,
+        referenceKind: reference.referenceKind,
+        portalSubmitted: reference.portalSubmitted,
+        gateway: providerKind,
       }),
       actorId: ctx.user.id,
     });

@@ -12,6 +12,7 @@ import { ApiError, type AuthContext } from "@/lib/auth/guard";
 import { prisma } from "@/lib/db";
 import { documentRetentionView, type DocumentRetentionView } from "@/lib/engine/document-retention";
 import { recordDocumentAudit } from "@/lib/server/document-audit";
+import { enqueueDocumentProcessing } from "@/lib/server/document-jobs";
 import { requireEngagementRole } from "@/lib/server/engagement";
 import { readFile } from "@/lib/server/storage";
 
@@ -207,6 +208,10 @@ export async function restoreDocumentVersion(
         contentHash: version.sha256,
         note: version.note,
         version: nextVersion,
+        // The restored bytes need their own extraction pass.
+        extractedText: null,
+        processingStatus: "pending",
+        processingError: null,
         deletedAt: null,
         purgedAt: null,
       },
@@ -241,6 +246,13 @@ export async function restoreDocumentVersion(
       sha256: version.sha256,
     },
     contentHash: version.sha256,
+  });
+
+  await enqueueDocumentProcessing({
+    organizationId: engagement.organizationId,
+    engagementId: engagement.id,
+    documentId: document.id,
+    version: created.version,
   });
 
   return {

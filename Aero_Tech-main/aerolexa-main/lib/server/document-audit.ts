@@ -28,6 +28,7 @@ export type DocumentAuditAction =
   | "VERSION_CREATED"
   | "VERSION_RESTORED"
   | "TEXT_EXTRACTED"
+  | "REPROCESS_QUEUED"
   | "RETENTION_SET"
   | "LEGAL_HOLD_SET"
   | "LEGAL_HOLD_RELEASED"

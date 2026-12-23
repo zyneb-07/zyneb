@@ -212,7 +212,9 @@ export const OcrProviderRegistry: Record<string, OcrProviderRegistryEntry> = {
 
 /** Get default provider. */
 export function getDefaultProvider(): OcrProviderRegistryEntry {
-  return OcrProviderRegistry.tesseract;
+  const entry = OcrProviderRegistry.tesseract;
+  if (!entry) throw new Error("Default OCR provider registry entry is missing.");
+  return entry;
 }
 
 /** Check if provider requires consent. */

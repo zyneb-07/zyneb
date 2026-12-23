@@ -4,16 +4,16 @@ Generated from `app/**/page.tsx + app/api/**/route.ts + lib/features/registry.ts
 
 ## Summary
 
-- Features: 47
-- Mapped pages: 92
-- Mapped API routes: 405
+- Features: 48
+- Mapped pages: 93
+- Mapped API routes: 428
 - Excluded surfaces: 0
 - Unmapped surfaces: 0
 
 ## Status counts
 
 - live: 0
-- beta: 23
+- beta: 24
 - simulation: 1
 - internal: 19
 - stub: 4
@@ -41,6 +41,7 @@ Generated from `app/**/page.tsx + app/api/**/route.ts + lib/features/registry.ts
 | compliance-operations | Compliance calendar and filing operations | page | beta | filing-platform | docs/feature-registry.md |
 | notices | GST notices | api | beta | gst-compliance | docs/feature-registry.md |
 | tds-recon | TDS credit reconciliation | page | beta | payroll-compliance | docs/feature-registry.md |
+| assurance-checks | Assurance checks | page | beta | audit-practice | __tests__/unit/statement-verification.test.ts<br>/api/ca/statement-verification<br>/assurance |
 | working-papers | Audit working papers | page | beta | audit-practice | docs/feature-registry.md |
 | deliverables | Deliverables and sign-off | page | beta | audit-practice | docs/feature-registry.md |
 | engagements | Engagements | page | beta | firm-platform | docs/feature-registry.md |
@@ -149,20 +150,26 @@ Generated from `app/**/page.tsx + app/api/**/route.ts + lib/features/registry.ts
 | /api/books/[id]/vehicles | api | books | internal |
 | /api/books/[id]/vouchers | api | books | internal |
 | /api/ca/compute | api | ca-compute | beta |
+| /api/ca/document-checklist | api | ca-compute | beta |
+| /api/ca/ledger-anomaly | api | ca-compute | beta |
 | /api/ca/mapping-profiles | api | ca-compute | beta |
 | /api/ca/mapping-profiles/[id] | api | ca-compute | beta |
+| /api/ca/party-recon | api | ca-compute | beta |
 | /api/ca/sources | api | ca-compute | beta |
 | /api/ca/sources/[id] | api | ca-compute | beta |
 | /api/ca/sources/[id]/documents | api | ca-compute | beta |
 | /api/ca/sources/[id]/ingest | api | ca-compute | beta |
 | /api/ca/sources/[id]/profile | api | ca-compute | beta |
 | /api/ca/sources/[id]/runs | api | ca-compute | beta |
+| /api/ca/statement-verification | api | ca-compute | beta |
 | /api/ca/tds-credit-recon | api | ca-compute | beta |
 | /api/chat | api | copilot | internal |
 | /api/chat/[id] | api | copilot | internal |
 | /api/chat/config | api | copilot | internal |
 | /api/client/documents | api | client-portal | beta |
 | /api/client/token | api | client-portal | beta |
+| /api/coa/accounts | api | coa | internal |
+| /api/coa/accounts/[id] | api | coa | internal |
 | /api/coa/tree | api | coa | internal |
 | /api/comments | api | projects | internal |
 | /api/comments/[id] | api | projects | internal |
@@ -258,6 +265,7 @@ Generated from `app/**/page.tsx + app/api/**/route.ts + lib/features/registry.ts
 | /api/gst/notices/[id]/responses | api | notices | beta |
 | /api/gst/notices/generate-response | api | notices | beta |
 | /api/gst/notices/link-reconciliation | api | notices | beta |
+| /api/gst/notices/sync | api | notices | beta |
 | /api/gst/notices/worklist | api | notices | beta |
 | /api/gst/rcm/calculate | api | gst-compliance | beta |
 | /api/gst/rcm/itc-eligibility | api | gst-compliance | beta |
@@ -358,6 +366,14 @@ Generated from `app/**/page.tsx + app/api/**/route.ts + lib/features/registry.ts
 | /api/organization/engagements/[id]/deliverables/[versionId]/render | api | firm-collaboration | beta |
 | /api/organization/engagements/[id]/deliverables/[versionId]/working-paper-trace | api | firm-collaboration | beta |
 | /api/organization/engagements/[id]/document-requests | api | firm-collaboration | beta |
+| /api/organization/engagements/[id]/documents | api | firm-collaboration | beta |
+| /api/organization/engagements/[id]/documents/[documentId] | api | firm-collaboration | beta |
+| /api/organization/engagements/[id]/documents/[documentId]/reprocess | api | firm-collaboration | beta |
+| /api/organization/engagements/[id]/documents/[documentId]/versions | api | firm-collaboration | beta |
+| /api/organization/engagements/[id]/documents/[documentId]/versions/[versionId] | api | firm-collaboration | beta |
+| /api/organization/engagements/[id]/documents/audit | api | firm-collaboration | beta |
+| /api/organization/engagements/[id]/documents/processing | api | firm-collaboration | beta |
+| /api/organization/engagements/[id]/documents/purge | api | firm-collaboration | beta |
 | /api/organization/engagements/[id]/erasure | api | firm-collaboration | beta |
 | /api/organization/engagements/[id]/export | api | firm-collaboration | beta |
 | /api/organization/engagements/[id]/filing-go-live | api | firm-collaboration | beta |
@@ -376,6 +392,8 @@ Generated from `app/**/page.tsx + app/api/**/route.ts + lib/features/registry.ts
 | /api/organization/engagements/[id]/working-papers/[wpId] | api | firm-collaboration | beta |
 | /api/organization/engagements/[id]/working-papers/[wpId]/upload | api | firm-collaboration | beta |
 | /api/organization/engagements/import | api | firm-collaboration | beta |
+| /api/organization/exceptions | api | firm-collaboration | beta |
+| /api/organization/exceptions/[id] | api | firm-collaboration | beta |
 | /api/organization/firm | api | firm-collaboration | beta |
 | /api/organization/members | api | firm-collaboration | beta |
 | /api/organization/members/[userId] | api | firm-collaboration | beta |
@@ -384,8 +402,10 @@ Generated from `app/**/page.tsx + app/api/**/route.ts + lib/features/registry.ts
 | /api/organization/partner/auto-assign | api | billing | internal |
 | /api/organization/practice | api | firm-collaboration | beta |
 | /api/organization/practice/economics | api | firm-collaboration | beta |
+| /api/organization/practice/expenses | api | firm-collaboration | beta |
 | /api/organization/practice/invoices | api | firm-collaboration | beta |
 | /api/organization/practice/invoices/[id] | api | firm-collaboration | beta |
+| /api/organization/practice/profitability | api | firm-collaboration | beta |
 | /api/organization/practice/time-entries | api | firm-collaboration | beta |
 | /api/organization/settings | api | firm-collaboration | beta |
 | /api/organization/settings/report-templates | api | firm-collaboration | beta |
@@ -403,6 +423,10 @@ Generated from `app/**/page.tsx + app/api/**/route.ts + lib/features/registry.ts
 | /api/portal/[token]/login/request | api | client-portal | beta |
 | /api/portal/[token]/login/verify | api | client-portal | beta |
 | /api/portal/[token]/uploads | api | client-portal | beta |
+| /api/portal/[token]/uploads/sessions | api | client-portal | beta |
+| /api/portal/[token]/uploads/sessions/[sessionId] | api | client-portal | beta |
+| /api/portal/[token]/uploads/sessions/[sessionId]/chunks | api | client-portal | beta |
+| /api/portal/[token]/uploads/sessions/[sessionId]/complete | api | client-portal | beta |
 | /api/presentations | api | analytics | internal |
 | /api/presentations/[id] | api | analytics | internal |
 | /api/projects | api | projects | internal |
@@ -487,6 +511,7 @@ Generated from `app/**/page.tsx + app/api/**/route.ts + lib/features/registry.ts
 | /analyses/[id] | page | analytics | internal |
 | /analyses/new | page | analytics | internal |
 | /apps/[shareToken] | page | apps | internal |
+| /assurance | page | assurance-checks | beta |
 | /audit | page | audit-evidence | beta |
 | /books | page | books | internal |
 | /ca-compute | page | ca-compute | beta |

@@ -9,9 +9,80 @@
  * generated it, lists the dates, and does not claim the client is compliant.
  */
 
-import type { ComplianceTask } from "@/lib/engine/compliance-calendar";
+import {
+  ENTITY_KINDS,
+  financialYearFor,
+  type ClientComplianceProfileInput,
+  type ComplianceTask,
+  type EntityKind,
+  type GstFrequency,
+} from "@/lib/engine/compliance-calendar";
 
 import { enqueueMail } from "./mail-outbox";
+
+export type ComplianceProfileSeed = Omit<ClientComplianceProfileInput, "clientId" | "clientName">;
+
+/** Parse a stored compliance profile; returns null when it is malformed. */
+export function parseProfileSeed(raw: string | undefined): ComplianceProfileSeed | null {
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw) as Record<string, unknown>;
+    if (typeof parsed.financialYear !== "string") return null;
+    if (!ENTITY_KINDS.includes(parsed.entityKind as EntityKind)) return null;
+    const frequency: GstFrequency = parsed.gstFrequency === "quarterly" ? "quarterly" : "monthly";
+    return {
+      entityKind: parsed.entityKind as EntityKind,
+      financialYear: parsed.financialYear,
+      gstRegistered: Boolean(parsed.gstRegistered),
+      gstFrequency: frequency,
+      tdsDeductor: Boolean(parsed.tdsDeductor),
+      taxAuditApplicable: Boolean(parsed.taxAuditApplicable),
+      transferPricingApplicable: Boolean(parsed.transferPricingApplicable),
+      listedCompany: Boolean(parsed.listedCompany),
+      state: typeof parsed.state === "string" ? parsed.state : null,
+      employsStaff: Boolean(parsed.employsStaff),
+    };
+  } catch {
+    return null;
+  }
+}
+
+/** Conservative defaults used when a client has no saved profile yet. */
+export function defaultProfileSeed(today: string, gstin: string | null): ComplianceProfileSeed {
+  return {
+    entityKind: "company",
+    financialYear: financialYearFor(today),
+    gstRegistered: Boolean(gstin),
+    gstFrequency: "monthly",
+    tdsDeductor: true,
+    taxAuditApplicable: false,
+    transferPricingApplicable: false,
+    listedCompany: false,
+    state: null,
+    employsStaff: false,
+  };
+}
+
+/** Active, unique, lower-cased client portal emails eligible for a digest. */
+export function activeNudgeRecipients(
+  accounts: Array<{ email: string; revokedAt?: Date | null }>,
+): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const account of accounts) {
+    if (account.revokedAt) continue;
+    const email = account.email.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || seen.has(email)) continue;
+    seen.add(email);
+    out.push(email);
+  }
+  return out;
+}
+
+/** Earliest timestamp a prior nudge may have and still suppress a new one. */
+export function nudgeDedupeCutoff(now: Date, intervalDays: number): Date {
+  return new Date(now.getTime() - Math.max(1, Math.trunc(intervalDays)) * 86_400_000);
+}
 
 export interface NudgeDigest {
   subject: string;

@@ -30,6 +30,10 @@ export interface DscStatusConfig {
   certPem?: string;
   certSerial?: string;
   allowInsecure?: boolean;
+  /** Optional CRL/OCSP gateway that answers whether the certificate is revoked. */
+  revocationUrl?: string;
+  revocationToken?: string;
+  revocationTimeoutMs?: number;
 }
 
 export interface DscStatusReport {
@@ -73,6 +77,9 @@ export function dscConfigFromEnv(): DscStatusConfig {
     certPem: process.env.FILING_SIGNING_CERT_PEM ?? "",
     certSerial: process.env.FILING_SIGNING_CERT_SERIAL ?? "",
     allowInsecure: process.env.DSC_ALLOW_INSECURE === "true",
+    revocationUrl: process.env.DSC_REVOCATION_URL ?? "",
+    revocationToken: process.env.DSC_REVOCATION_TOKEN ?? "",
+    revocationTimeoutMs: Number(process.env.DSC_REVOCATION_TIMEOUT_MS ?? 10_000) || 10_000,
   };
 }
 
@@ -173,4 +180,108 @@ export function buildDscStatus(config: DscStatusConfig, now: Date = new Date()):
 /** Status for the currently configured provider. */
 export function getDscStatus(now: Date = new Date()): DscStatusReport {
   return buildDscStatus(dscConfigFromEnv(), now);
+}
+
+export interface DscRevocationCheck {
+  checked: boolean;
+  revoked: boolean;
+  reason: string | null;
+  checkedAt: string | null;
+}
+
+/**
+ * Ask the configured revocation provider whether the certificate is revoked.
+ * Returns checked:false with a reason when no provider is configured or the
+ * call fails — never a false "not revoked".
+ */
+export async function checkDscRevocation(
+  config: DscStatusConfig,
+  deps: { fetchImpl?: typeof fetch } = {},
+): Promise<DscRevocationCheck> {
+  const url = (config.revocationUrl ?? "").trim();
+  if (!url) return { checked: false, revoked: false, reason: null, checkedAt: null };
+
+  const pem = config.certPem ? extractCertificatePEM(config.certPem) : "";
+  if (!pem) {
+    return { checked: false, revoked: false, reason: "No certificate PEM is available to check.", checkedAt: null };
+  }
+
+  const controller = new AbortController();
+  const timeoutMs = config.revocationTimeoutMs && config.revocationTimeoutMs > 0 ? config.revocationTimeoutMs : 10_000;
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const headers: Record<string, string> = { "content-type": "application/json", accept: "application/json" };
+    if (config.revocationToken) headers.authorization = `Bearer ${config.revocationToken}`;
+    const response = await (deps.fetchImpl ?? fetch)(url, {
+      method: "POST",
+      headers,
+      signal: controller.signal,
+      body: JSON.stringify({
+        certificatePem: pem,
+        certSerial: config.certSerial ?? null,
+        fingerprint: fingerprintCertificate(pem),
+      }),
+    });
+    if (!response.ok) {
+      return { checked: false, revoked: false, reason: `Revocation provider returned HTTP ${response.status}.`, checkedAt: null };
+    }
+    const body = (await response.json().catch(() => null)) as Record<string, unknown> | null;
+    if (!body || typeof body.revoked !== "boolean") {
+      return {
+        checked: false,
+        revoked: false,
+        reason: "Revocation provider response did not contain a boolean revoked field.",
+        checkedAt: null,
+      };
+    }
+    return {
+      checked: true,
+      revoked: body.revoked,
+      reason: typeof body.reason === "string" ? body.reason : null,
+      checkedAt: new Date().toISOString(),
+    };
+  } catch (err) {
+    return {
+      checked: false,
+      revoked: false,
+      reason: err instanceof Error ? err.message : "Revocation request failed.",
+      checkedAt: null,
+    };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** Merge a revocation check result into a status report. Pure. */
+export function applyDscRevocation(
+  report: DscStatusReport,
+  check: DscRevocationCheck,
+): DscStatusReport {
+  const warnings = report.warnings.filter((warning) => !/Revocation status not checked/i.test(warning));
+  const errors = [...report.errors];
+  let isValid = report.isValid;
+
+  if (check.checked) {
+    if (check.revoked) {
+      errors.push(
+        check.reason ? `DSC certificate is revoked: ${check.reason}` : "DSC certificate is revoked.",
+      );
+      isValid = false;
+    } else {
+      warnings.push("Revocation check passed with the configured provider; keep the CRL/OCSP receipt for your file.");
+    }
+  } else if (check.reason) {
+    warnings.push(`Revocation could not be checked: ${check.reason}`);
+  } else {
+    warnings.push("Revocation status not checked; verify against the CA's CRL/OCSP before filing.");
+  }
+
+  return {
+    ...report,
+    revocationChecked: check.checked,
+    isRevoked: check.revoked,
+    isValid,
+    warnings,
+    errors,
+  };
 }

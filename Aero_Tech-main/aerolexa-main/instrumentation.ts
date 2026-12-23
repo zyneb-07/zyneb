@@ -35,6 +35,11 @@ export async function register() {
     const { maybeStartJobWorker } = await import("@/lib/server/job-worker");
     maybeStartJobWorker();
 
+    // Document-processing worker: drains the organization-scoped DocumentJob
+    // queue (text extraction for search) with the same reliability contract.
+    const { maybeStartDocumentWorker } = await import("@/lib/server/document-worker");
+    maybeStartDocumentWorker();
+
     // Notification digest (ROADMAP 7.3) when DIGEST_ENABLED=true: bundles
     // each user's unread notifications into one periodic email. The in-app
     // bell stays the system of record; the digest is a convenience copy.

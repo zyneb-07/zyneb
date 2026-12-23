@@ -1,19 +1,22 @@
-import type { NextApiRequest, NextApiResponse } from 'next';
+import { requireAuth } from "@/lib/auth/guard";
+import { toErrorResponse } from "@/lib/server/api";
+import { loadCoaTree } from "@/lib/server/coa-hierarchy";
 
-import { legacyRoute } from "@/lib/server/app-route-adapter";
-import coaHandler from '@/lib/server/coa-hierarchy';
+export const dynamic = "force-dynamic";
 
-
-async function handler(
-  req: NextApiRequest,
-  res: NextApiResponse
-) {
-  return coaHandler(req, res);
-}
-
+/**
+ * GET /api/coa/tree[?bookId=…]
+ *
+ * Returns the real chart-of-accounts tree for the caller's organization, or
+ * for one book when bookId is supplied. Never returns sample/dummy rows.
+ */
 export async function GET(request: Request) {
-  return legacyRoute(handler, request);
-}
-export async function POST(request: Request) {
-  return legacyRoute(handler, request);
+  try {
+    const ctx = await requireAuth();
+    const bookId = new URL(request.url).searchParams.get("bookId");
+    const tree = await loadCoaTree(ctx, { bookId });
+    return Response.json(tree);
+  } catch (err) {
+    return toErrorResponse(err);
+  }
 }

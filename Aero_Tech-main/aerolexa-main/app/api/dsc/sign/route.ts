@@ -39,17 +39,29 @@ async function handler(
 
   try {
     await requireAuth();
-    const { signedBuffer, metadata } = await signPdf(buffer, { gstin, pan, certId });
+    const { signedBuffer, signatureBase64, algorithm, metadata } = await signPdf(buffer, {
+      gstin,
+      pan,
+      certId,
+    });
     const base64 = signedBuffer.toString('base64');
     return res.status(200).json({
       signedPdfBase64: base64,
+      signatureBase64,
+      algorithm,
       metadata,
       meta: { capability: signatureCapability(metadata.vendor) },
     });
   } catch (e: unknown) {
     if (e instanceof ApiError) return res.status(e.status).json({ error: e.message });
+    const message = e instanceof Error ? e.message : 'Internal server error';
+    // A partial or broken signing configuration is an operator fault, not a
+    // 500 mystery: answer 503 with the actionable message.
+    if (/DSC signing is partially configured|DSC signing needs/.test(message)) {
+      return res.status(503).json({ error: message, code: 'DSC_NOT_CONFIGURED' });
+    }
     console.error('DSC sign error', e);
-    return res.status(500).json({ error: e instanceof Error ? e.message : 'Internal server error' });
+    return res.status(500).json({ error: message });
   }
 }
 

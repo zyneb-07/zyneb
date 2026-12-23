@@ -209,6 +209,23 @@ export async function tick(): Promise<number> {
     } catch {
       // isolated: reminder problems never surface as scheduler errors
     }
+    // Automatic document chase: open requests near/overdue with a client email
+    // get one reminder per interval (deduped by lastRemindedAt). Isolated.
+    try {
+      const { runDueDocumentChases } = await import("./document-chase");
+      await runDueDocumentChases(new Date());
+    } catch {
+      // isolated: chase problems never surface as scheduler errors
+    }
+    // Automatic compliance-date nudges: clients with an active portal account
+    // get one digest per interval for overdue/approaching open obligations.
+    // Isolated.
+    try {
+      const { runDueComplianceNudges } = await import("./compliance-auto-nudge");
+      await runDueComplianceNudges(new Date());
+    } catch {
+      // isolated: nudge problems never surface as scheduler errors
+    }
     // Acknowledgement reconciliation: a filed run is checked against the live
     // portal when the gateway exposes status. Offline providers are marked
     // unverifiable — never silently treated as acknowledged. Isolated.

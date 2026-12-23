@@ -1,10 +1,11 @@
 /**
  * Mobile invoice capture.
  *
- * The mobile app runs OCR on the device and posts the extracted text here. The
- * server does not run image OCR (no OCR engine is bundled, and uploading a photo
- * to a third party is a data-protection decision, not a hidden default), so a
- * photo without text is rejected with a clear 422 rather than guessed at.
+ * The mobile app can run OCR on the device and post the extracted text here.
+ * A photo without text is accepted ONLY when server OCR is enabled
+ * (OCR_ENABLED=true) and the configured provider can read it. By default OCR is
+ * off and a photo without text is rejected with a clear 422 rather than
+ * guessed at or silently sent to a third party.
  *
  * Extraction is deterministic and conservative: every field it fills is parsed
  * from the text, missing fields are reported, and the caller decides whether a
@@ -14,6 +15,14 @@
 
 import { ApiError, type AuthContext } from "@/lib/auth/guard";
 import { prisma } from "@/lib/db";
+import {
+  OCR_IMAGE_MIMES,
+  OcrConfigError,
+  OcrLimitError,
+  resolveOcrProvider,
+  type OcrImageMime,
+  type ResolvedOcrProvider,
+} from "@/lib/engine/ocr/adapters";
 import { createGstInvoice, type GstInvoiceInput } from "@/lib/server/gst-invoices";
 
 export interface ExtractedInvoiceValues {
@@ -141,7 +150,11 @@ export function extractInvoiceFields(text: string): InvoiceExtraction {
 
 export interface MobileCaptureInput {
   /** OCR text produced on the device from the invoice photo. */
-  ocrText: string;
+  ocrText?: string;
+  /** Base64 invoice photo. Used only when server OCR is enabled. */
+  imageBase64?: string;
+  /** Mime type of the photo (image/jpeg, image/png, image/webp, image/bmp). */
+  mimeType?: string;
   bookId?: string;
   placeOfSupply?: string;
   invoiceType?: string;
@@ -149,29 +162,128 @@ export interface MobileCaptureInput {
   period?: string;
 }
 
+/** Where the capture text came from. Null when the device sent the text. */
+export interface MobileOcrMeta {
+  provider: string;
+  modelVersion: string;
+  language: string;
+  confidence: number;
+  pageCount: number;
+}
+
 export interface MobileCaptureResult {
   invoice: Awaited<ReturnType<typeof createGstInvoice>>;
   extraction: InvoiceExtraction;
   needsReview: boolean;
   bookId: string;
+  /** OCR provenance when the server read the photo; null for device text. */
+  ocr: MobileOcrMeta | null;
+}
+
+function decodeImageBase64(raw: string): Buffer {
+  const cleaned = raw.replace(/^data:[^,]+,/, "").replace(/\s+/g, "");
+  return Buffer.from(cleaned, "base64");
 }
 
 /**
- * Turn device OCR text into a draft GST invoice stored in the register.
- * Rejects (422) instead of creating a draft with invented identity or amounts.
+ * Resolve the text to extract fields from: device OCR text first, else a photo
+ * through the configured server OCR provider. Pure over an injected resolver so
+ * the flow can be tested without a live provider.
+ */
+export async function prepareInvoiceCaptureText(
+  input: Pick<MobileCaptureInput, "ocrText" | "imageBase64" | "mimeType">,
+  resolve: () => ResolvedOcrProvider = resolveOcrProvider,
+): Promise<{ text: string; ocr: MobileOcrMeta | null }> {
+  const text = (input.ocrText ?? "").trim();
+  if (text) return { text, ocr: null };
+
+  if (!input.imageBase64) {
+    throw new ApiError(
+      422,
+      "OCR_REQUIRED",
+      "Send the OCR text extracted on the device. Server OCR is off by default; a photo without text cannot be captured.",
+    );
+  }
+
+  const mime = (input.mimeType ?? "").trim().toLowerCase();
+  if (!OCR_IMAGE_MIMES.includes(mime as OcrImageMime)) {
+    throw new ApiError(
+      422,
+      "OCR_UNSUPPORTED_MIME",
+      `Server OCR accepts ${OCR_IMAGE_MIMES.join(", ")}. Got "${mime || "unknown"}".`,
+    );
+  }
+
+  const buffer = decodeImageBase64(input.imageBase64);
+  if (buffer.length === 0) {
+    throw new ApiError(400, "OCR_INVALID_IMAGE", "The image payload is empty or not valid base64.");
+  }
+
+  try {
+    const resolved = resolve();
+    if (!resolved.enabled) {
+      throw new ApiError(
+        422,
+        "OCR_REQUIRED",
+        "Server OCR is disabled (OCR_ENABLED=false). Send the OCR text from the device, or enable server OCR.",
+      );
+    }
+    if (buffer.length > resolved.maxFileBytes) {
+      throw new ApiError(
+        413,
+        "OCR_FILE_TOO_LARGE",
+        `The image is ${buffer.length} bytes; the OCR limit is ${resolved.maxFileBytes} bytes.`,
+      );
+    }
+
+    const result = await resolved.provider.extract(buffer, mime, {
+      maxPages: resolved.maxPages,
+      timeoutMs: resolved.timeoutMs,
+    });
+    const extracted = result.pages
+      .map((page) => page.text)
+      .join("\n")
+      .trim();
+    if (!result.hasText || !extracted) {
+      throw new ApiError(422, "OCR_NO_TEXT", "No readable text was found in the invoice photo.");
+    }
+
+    return {
+      text: extracted,
+      ocr: {
+        provider: result.provider,
+        modelVersion: result.modelVersion,
+        language: result.language,
+        confidence: Math.round(result.overallConfidence),
+        pageCount: result.pages.length,
+      },
+    };
+  } catch (err) {
+    if (err instanceof ApiError) throw err;
+    if (err instanceof OcrConfigError) {
+      throw new ApiError(503, "OCR_NOT_CONFIGURED", err.message);
+    }
+    if (err instanceof OcrLimitError) {
+      throw new ApiError(413, "OCR_FILE_TOO_LARGE", err.message);
+    }
+    throw new ApiError(
+      502,
+      "OCR_FAILED",
+      `Server OCR failed: ${err instanceof Error ? err.message : "unknown provider error"}`,
+    );
+  }
+}
+
+/**
+ * Turn device OCR text (or an OCR-enabled photo) into a draft GST invoice stored
+ * in the register. Rejects (422) instead of creating a draft with invented
+ * identity or amounts.
  */
 export async function captureMobileInvoice(
   ctx: AuthContext,
   input: MobileCaptureInput,
 ): Promise<MobileCaptureResult> {
-  const text = (input.ocrText ?? "").trim();
-  if (!text) {
-    throw new ApiError(
-      422,
-      "OCR_REQUIRED",
-      "Send the OCR text extracted on the device. The server does not run image OCR; a photo without text cannot be captured.",
-    );
-  }
+  const { text, ocr } = await prepareInvoiceCaptureText(input);
 
   const book = input.bookId
     ? await prisma.book.findFirst({ where: { id: input.bookId, workspaceId: ctx.workspace.id } })
@@ -246,5 +358,6 @@ export async function captureMobileInvoice(
     extraction,
     needsReview: extraction.confidence < 80,
     bookId: book.id,
+    ocr,
   };
 }

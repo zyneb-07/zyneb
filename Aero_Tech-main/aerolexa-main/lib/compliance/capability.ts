@@ -62,15 +62,30 @@ export function unknownCapability(reason: string): CapabilityMeta {
 
 /** Machine-readable summary for an e-invoice reference. */
 export function eInvoiceCapability(referenceKind: string): CapabilityMeta {
-  const internal = referenceKind === "internal-sha256-reference";
+  if (referenceKind === "internal-sha256-reference") {
+    return capability({
+      status: "simulation",
+      provider: "internal-sha256",
+      referenceKind,
+      simulated: true,
+      reason: "Generated an internal SHA-256 reference only; no IRP request was made and no GSTN IRN exists.",
+    });
+  }
+  if (referenceKind === "simulated-irn") {
+    return capability({
+      status: "simulation",
+      provider: "filing-simulator",
+      referenceKind,
+      simulated: true,
+      reason: "Simulation provider produced an offline IRN; no request reached the GSTN IRP.",
+    });
+  }
   return capability({
-    status: internal ? "simulation" : "live",
-    provider: internal ? "internal-sha256" : "irp",
+    status: "live",
+    provider: "irp",
     referenceKind,
-    simulated: internal,
-    reason: internal
-      ? "Generated an internal SHA-256 reference only; no IRP request was made and no GSTN IRN exists."
-      : "Issued by the configured IRP provider; verify the IRN and acknowledgement in the portal.",
+    simulated: false,
+    reason: "Issued by the configured IRP provider; verify the IRN and acknowledgement in the portal.",
   });
 }
 
@@ -158,7 +173,19 @@ export function payrollCapability(): CapabilityMeta {
   });
 }
 
-export function form16Capability(): CapabilityMeta {
+export function form16Capability(
+  referenceKind: "generated-pdf" | "traces-certificate" = "generated-pdf",
+): CapabilityMeta {
+  if (referenceKind === "traces-certificate") {
+    return capability({
+      status: "live",
+      provider: "traces-gateway",
+      referenceKind: "traces-certificate",
+      simulated: false,
+      reason:
+        "Issued by the configured TRACES gateway. Verify the receipt number on the TRACES portal.",
+    });
+  }
   return capability({
     status: "beta",
     provider: "ledgerly-form16-renderer",

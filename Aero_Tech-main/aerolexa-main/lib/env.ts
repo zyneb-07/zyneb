@@ -374,8 +374,60 @@ const serverSchemaBase = z.object({
   /** Public certificate (PEM) used to VERIFY detached signatures offline. */
   FILING_SIGNING_CERT_PEM: z.string().optional().default(""),
   FILING_SIGNING_TIMEOUT_MS: z.coerce.number().int().min(100).max(120_000).default(20_000),
+  // Optional certificate revocation check provider (CRL/OCSP gateway). When
+  // set, /api/dsc/validate asks it whether the certificate is revoked; when
+  // unset the report says revocation was not checked.
+  DSC_REVOCATION_URL: z.string().optional().default(""),
+  DSC_REVOCATION_TOKEN: z.string().optional().default(""),
+  DSC_REVOCATION_TIMEOUT_MS: z.coerce.number().int().min(500).max(60_000).default(10_000),
+  // Optional GST notice pull source (a portal/GSP notice API returning JSON).
+  // Unset means notices are entered manually and sync returns 503.
+  GST_NOTICE_SYNC_URL: z.string().optional().default(""),
+  GST_NOTICE_SYNC_TOKEN: z.string().optional().default(""),
+  GST_NOTICE_SYNC_TIMEOUT_MS: z.coerce.number().int().min(500).max(60_000).default(15_000),
+  // Optional Form 16 TRACES issuance gateway (GSP/agent). When set,
+  // POST /api/tax/form-16 requests a TRACES-issued certificate; when unset the
+  // route renders a working-document PDF and labels it as not TRACES-issued.
+  FORM16_TRACES_URL: z.string().optional().default(""),
+  FORM16_TRACES_TOKEN: z.string().optional().default(""),
+  FORM16_TRACES_TIMEOUT_MS: z.coerce.number().int().min(500).max(120_000).default(30_000),
   /** Upper bound for a single portal round-trip; transport retries are bounded separately. */
   FILING_TIMEOUT_MS: z.coerce.number().int().min(100).max(120_000).default(20_000),
+  // -------------------------------------------------------------------------
+  // Server-side OCR for invoice photos and scanned PDFs (optional, off by
+  // default). "tesseract" runs locally (tesseract.js; images only) and sends
+  // nothing off the server. "http" posts the file to OCR_HTTP_URL and expects
+  // JSON back; it supports PDFs, so it needs a recorded consent decision
+  // (OCR_CONSENT_RECORDED=true). With OCR_ENABLED=false the existing honest
+  // 422 "send OCR text" response is preserved.
+  // -------------------------------------------------------------------------
+  OCR_ENABLED: bool(false),
+  OCR_PROVIDER: z.enum(["", "tesseract", "http"]).optional().default(""),
+  /** Tesseract language code(s), e.g. "eng" or "eng+hin". */
+  OCR_LANG: z.string().optional().default("eng"),
+  /** Folder holding <lang>.traineddata.gz; blank uses data/tessdata when present. */
+  OCR_LANG_PATH: z.string().optional().default(""),
+  OCR_HTTP_URL: z.string().optional().default(""),
+  OCR_HTTP_TOKEN: z.string().optional().default(""),
+  OCR_HTTP_TIMEOUT_MS: z.coerce.number().int().min(1_000).max(120_000).default(30_000),
+  OCR_TIMEOUT_MS: z.coerce.number().int().min(1_000).max(300_000).default(60_000),
+  /** Keep below MAX_JSON_BODY_BYTES after base64 inflation (~4/3). */
+  OCR_MAX_FILE_BYTES: z.coerce.number().int().min(1_024).max(50 * 1024 * 1024).default(3 * 1024 * 1024),
+  OCR_MAX_PAGES: z.coerce.number().int().min(1).max(50).default(5),
+  OCR_CONSENT_RECORDED: bool(false),
+  // Automatic document-request chase on the scheduler tick: emails/reminder
+  // trail for open requests near/overdue, at most once per interval.
+  DOCUMENT_CHASE_ENABLED: bool(true),
+  DOCUMENT_CHASE_INTERVAL_DAYS: z.coerce.number().int().min(1).max(90).default(3),
+  DOCUMENT_CHASE_LOOKAHEAD_DAYS: z.coerce.number().int().min(0).max(30).default(3),
+  DOCUMENT_CHASE_BATCH: z.coerce.number().int().min(1).max(200).default(50),
+  // Automatic compliance-date nudges: the scheduler queues one digest per
+  // client portal account at most once per interval while any open obligation
+  // is overdue or inside the lookahead window.
+  COMPLIANCE_NUDGE_ENABLED: bool(true),
+  COMPLIANCE_NUDGE_INTERVAL_DAYS: z.coerce.number().int().min(1).max(90).default(7),
+  COMPLIANCE_NUDGE_LOOKAHEAD_DAYS: z.coerce.number().int().min(0).max(90).default(14),
+  COMPLIANCE_NUDGE_BATCH: z.coerce.number().int().min(1).max(200).default(50),
   // Scheduled live-filing credential monitor: the scheduler tick runs the
   // credential preflight and alerts firm admins when the live handshake stops
   // working, so a revoked/rotated credential surfaces BEFORE a due date rather
@@ -608,6 +660,29 @@ const serverSchema = serverSchemaBase.superRefine((env, ctx) => {
             message: `FILING_CHANNEL=efiling-audit requires a DSC signing service: set ${signingMissing.join(", ")} (see docs/filing-go-live-runbook.md).`,
           });
         }
+      }
+    }
+  }
+
+  // OCR is off unless enabled. An enabled HTTP provider is an external send,
+  // so it must name its endpoint and have a recorded consent decision.
+  if (env.OCR_ENABLED) {
+    const provider = (env.OCR_PROVIDER || "tesseract").trim();
+    if (provider === "http") {
+      if (!env.OCR_HTTP_URL) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["OCR_HTTP_URL"],
+          message: "OCR_PROVIDER=http requires OCR_HTTP_URL (the OCR provider endpoint).",
+        });
+      }
+      if (!env.OCR_CONSENT_RECORDED) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["OCR_CONSENT_RECORDED"],
+          message:
+            "OCR_PROVIDER=http sends documents to an external service. Record tenant consent and set OCR_CONSENT_RECORDED=true first.",
+        });
       }
     }
   }

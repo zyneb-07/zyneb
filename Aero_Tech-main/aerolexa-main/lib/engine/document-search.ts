@@ -88,7 +88,33 @@ function snippetFor(doc: SearchableDocument, terms: string[]): string {
 }
 
 /**
- * Search documents against a query.
+ * A document index tokenises each document once. The server keeps it between
+ * queries (see lib/server/document-search.ts), so a repeated search does not
+ * re-tokenise thousands of extracted-text pages.
+ */
+export interface DocumentIndexEntry {
+  doc: SearchableDocument;
+  fields: { field: keyof typeof FIELD_WEIGHTS; terms: string[] }[];
+}
+
+export interface DocumentIndex {
+  entries: DocumentIndexEntry[];
+  /** Number of tokenised terms across every document and field. */
+  termCount: number;
+}
+
+/** Tokenise every document once, up front. */
+export function buildDocumentIndex(documents: SearchableDocument[]): DocumentIndex {
+  const entries = documents.map((doc) => ({ doc, fields: fieldTerms(doc) }));
+  const termCount = entries.reduce(
+    (sum, entry) => sum + entry.fields.reduce((fieldSum, field) => fieldSum + field.terms.length, 0),
+    0,
+  );
+  return { entries, termCount };
+}
+
+/**
+ * Search a pre-built index against a query.
  *
  * Rules:
  *  - a term matches exactly, by stem, or as a prefix of a document term
@@ -97,8 +123,8 @@ function snippetFor(doc: SearchableDocument, terms: string[]): string {
  *  - terms in the filename weigh most, then note, category, extracted text;
  *  - a document matching every query term gets a 1.5x boost.
  */
-export function searchDocuments(
-  documents: SearchableDocument[],
+export function searchDocumentIndex(
+  index: DocumentIndex,
   query: string,
   opts: { limit?: number } = {},
 ): DocumentSearchResult {
@@ -107,8 +133,8 @@ export function searchDocuments(
 
   const matches: DocumentSearchMatch[] = [];
 
-  for (const doc of documents) {
-    const fields = fieldTerms(doc);
+  for (const entry of index.entries) {
+    const { doc, fields } = entry;
     const scores = new Map<string, number>();
     const matched = new Set<string>();
 
@@ -148,4 +174,13 @@ export function searchDocuments(
     terms: queryTerms,
     matches: opts.limit ? matches.slice(0, opts.limit) : matches,
   };
+}
+
+/** Convenience: build an index for a one-off search. */
+export function searchDocuments(
+  documents: SearchableDocument[],
+  query: string,
+  opts: { limit?: number } = {},
+): DocumentSearchResult {
+  return searchDocumentIndex(buildDocumentIndex(documents), query, opts);
 }
